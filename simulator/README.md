@@ -101,12 +101,6 @@ agree; the color is unspecified and does not change these dimensions/ratings.
 two wheels, 0.008 m width, and approximately 0.014175 kg per wheel (0.028350 kg
 per pair). Trial output includes these facts as `wheel_specs`.
 
-The existing radius was already 35 mm, so this confirmation does not change
-derived force or speed. Wheel masses are retained without adding them again
-to aggregate body/base estimates. Their rotational inertia remains part of
-the estimated effective base mass; a measured inertia is not available from
-diameter and total mass alone.
-
 Select a different robot description with:
 
 ```sh
