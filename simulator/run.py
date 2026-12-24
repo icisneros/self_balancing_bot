@@ -20,8 +20,8 @@ RUN_LIMIT = threading.BoundedSemaphore(4)
 
 # default, minimum, maximum; shared by API validation and frontend controls.
 PARAMETERS = {
-    'kp': (40, 0, 200), 'ki': (0, 0, 200), 'kd': (.7, 0, 20),
-    'setpoint': (88.5, -180, 180), 'sample_ms': (15, 1, 100),
+    'kp': (108, 0, 200), 'ki': (69, 0, 200), 'kd': (.76, 0, 20),
+    'setpoint': (88.5, -180, 180), 'sample_ms': (10, 1, 100),
     'min_pwm': (0, 0, 100), 'prime_pid': (0, 0, 1),
     # Accepted for older saved settings; wheel synchronization is now in the sketch.
     'sync_motors': (0, 0, 1),
@@ -98,7 +98,15 @@ def simulate(values, robot_path=DEFAULT_ROBOT):
     if result.returncode:
         raise RuntimeError(result.stderr or 'Native simulation failed')
     data = json.loads(result.stdout)
-    data.update(settings=settings, build=fingerprint, motor_specs=motor_spec_summary(robot.motor_specs),
+    assembly = dict(robot.assembly_specs)
+    above = settings['body_height'] - settings['body_below_axle']
+    assembly.update(axle_to_roof_m=above,
+                    standing_height_m=above + settings['wheel_radius'],
+                    ground_clearance_m=settings['wheel_radius'] - settings['body_below_axle'])
+    if 'nominal_wheel_track_m' in assembly:
+        assembly['nominal_width_across_tires_m'] = assembly['nominal_wheel_track_m'] + robot.wheel_specs['width_m']
+    data.update(assembly_specs=assembly, battery_specs=robot.battery_specs,
+                settings=settings, build=fingerprint, motor_specs=motor_spec_summary(robot.motor_specs),
                 wheel_specs=wheel_spec_summary(robot.wheel_specs, robot.values['wheel_radius']),
                 robot_config={'path': str(robot.path), 'sha256': robot.sha256})
     return data

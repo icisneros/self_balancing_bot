@@ -41,6 +41,25 @@ writing to the file. Existing exported settings include physical parameters;
 loading one overrides those parameters even if YAML has subsequently changed.
 Each trial includes the YAML path and SHA-256 hash alongside the resolved settings.
 
+### V1 geometry and battery
+
+The [FreeCAD assembly](../mechanical/README.md) gives a **201.5 mm** printed
+body height, **38 mm** depth and **135 mm** width across the motor plates.
+The body extends 15 mm below the axle, leaving 186.5 mm above it. With a
+35 mm wheel radius, the upright roof is 221.5 mm above the floor and the
+base has 20 mm clearance. The side view uses this axle offset. Trial output
+reports these vertical dimensions in metres under `assembly_specs` using
+the resolved trial settings. The 159.7 mm track and 167.7 mm width across
+tires assume the CAD hub placement. Actual shaft insertion is unmeasured.
+
+The Turnigy 3S pack weighs 0.087 kg and is rated 11.1 V nominal. Its
+77 × 33 × 20 mm body is centered 164.97 mm above the axle in the assumed
+top-cover placement. Trial output records the pack under `battery_specs`.
+These are reference values. Adding the pack again could double-count mass,
+and its geometric center does not locate the complete robot's center of mass.
+The simulator still uses the prior 12 V motor-terminal assumption. To explore
+an ideal 11.1 V supply, set Motor terminal voltage to 11.1 in the UI.
+
 ### Motor specifications and derived limits
 
 The motor section now describes the user-confirmed **Pololu #3264, 34:1
@@ -53,8 +72,8 @@ Recorded per motor: 101 g, 34.014:1 reduction, 150 RPM no-load output speed,
 100 mA no-load current, 1.1 A extrapolated stall current, and 3 kgf·cm
 extrapolated stall output torque at 12 V. The torque is approximately
 0.294 N·m; the manufacturer's 43 oz·in figure is a separately rounded rating.
-The 25 mm diameter and 64 mm housing/encoder length are nominal catalog
-dimensions; the encoder drawing's axial dimensions sum to 63.5 mm. Output
+The motor diameter is 25 mm. The STEP model and encoder drawing give
+63.5 mm excluding the shaft, rounded to 64 mm in the catalog. Output
 shaft diameter is 4 mm and extension is 12.5 mm. Gearbox length is 21 mm.
 
 The 48 encoder counts are per **motor shaft** revolution with both edges of
@@ -81,8 +100,8 @@ The motor time constant and deadband remain estimates. Current, mass, and
 motor dimensions are retained as reference facts, not used by an electrical
 or component-by-component inertia model that the simulator does not include.
 The two motors total 202 g, but this is not added to estimated body/base masses
-because those aggregates may already include them; their actual placements
-and the robot's total mass distribution remain unknown.
+because those aggregates may already include them. The complete mass
+distribution remains unknown.
 
 Trial/API wheel-radius and voltage overrides recalculate force and speed unless
 those limits are explicitly supplied. The browser rescales the displayed force
@@ -96,7 +115,7 @@ trial output as `motor_specs`.
 The user confirmed **Pololu Wheel 70×8mm Pair**, with a 70 mm diameter and
 0.5 oz mass **per wheel**, including the tire. The
 [manufacturer's specifications](https://www.pololu.com/product/1425/specs)
-agree; the color is unspecified and does not change these dimensions/ratings.
+agree with the dimensions of the black wheels in the assembly.
 `base.wheel_radius_m` is therefore confirmed as 0.035 m. `base.wheels` records
 two wheels, 0.008 m width, and approximately 0.014175 kg per wheel (0.028350 kg
 per pair). Trial output includes these facts as `wheel_specs`.
@@ -110,7 +129,9 @@ simulator/.venv/bin/python simulator/run.py --headless --robot /path/to/my-robot
 
 The default path resolves relative to the script, so launch from any working
 directory. Custom relative paths resolve from the current working directory.
-All YAML fields are required. Unknown/duplicate keys, non-finite values,
+Older files may omit the entire `assembly` or `battery` section and default
+to zero below-axle extension if `body.below_axle_m` is absent. Other fields
+are required. Unknown/duplicate keys, non-finite values,
 invalid types, and out-of-range values produce descriptive errors.
 
 The body frame has its origin at the axle center, with x forward, y left,
@@ -221,7 +242,7 @@ Default assumptions: body 0.7 kg, effective base 0.5 kg, center of mass 0.15 m
 above axle, 12 V motor-terminal supply, motor lag 35 ms,
 IMU 100 Hz, angle delay 10 ms. Initial tilt is 3°. Motor force/speed limits
 are derived from the confirmed motor ratings and wheel radius (0.035 m), and assumed voltage
-(16.81 N and 0.550 m/s). Other robot values remain illustrative estimates.
+(16.81 N and 0.550 m/s). The aggregate masses, center of mass, pitch inertia and losses remain estimates.
 
 The IMU adapter supplies delayed/noisy final pitch values directly, rather than
 reimplementing DMP fusion. With the default mounting, continuous pitch is

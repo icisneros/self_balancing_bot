@@ -13,3 +13,8 @@ simulator/.venv/bin/python simulator/run.py
 Open **http://127.0.0.1:8765**. See [simulator/README.md](simulator/README.md)
 for setup, model assumptions, and limitations. The simulator runs the current Arduino firmware.
 Physical parameters and IMU mounting are configured in [simulator/robot.yaml](simulator/robot.yaml).
+
+## Mechanical design
+
+Use **millimeters (mm)** for lengths and **kilograms (kg)** for mass in all
+mechanical designs. See the [V1 FreeCAD reference and measurement notes](mechanical/README.md).

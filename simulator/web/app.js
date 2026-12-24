@@ -25,8 +25,9 @@ const fields = [
   ['sensor','dropout_ms','Dropout duration',0,2000,10,'ms; 0 disables missing sensor events.'],
   ['sensor','corrupt_every','Reject every Nth packet',0,1000,1,'0 disables; 1 rejects every sample.'],
   ['plant','body_mass','Body mass',.1,5,.05,'kg'],
-  ['plant','body_height','Body height',.05,1,.005,'m; drawing dimension, inertia is specified separately.'],
-  ['plant','body_depth','Body depth',.01,.5,.005,'m front to back; drawing dimension.'],
+  ['plant','body_height','Body height',.05,1,.0005,'m, full chassis excluding wheels. Inertia is specified separately.'],
+  ['plant','body_below_axle','Body below axle',0,1,.0005,'m from axle to bottom of chassis.'],
+  ['plant','body_depth','Body depth',.01,.5,.001,'m front to back; drawing dimension.'],
   ['plant','axle_mass','Axle / wheel mass',.1,5,.05,'kg; effective translating base mass.'],
   ['plant','com_height','Center of mass height',.05,.5,.005,'m above axle'],
   ['plant','com_x','Center of mass · x',-.3,.3,.001,'m forward of axle; affects gravitational torque.'],
@@ -177,7 +178,7 @@ function robot() {
   c.setLineDash([]);
   c.save();c.translate(cx,axle);c.rotate(theta);
   c.fillStyle='#1d3d3b';c.strokeStyle=colors.cyan;c.lineWidth=2;
-  c.beginPath();c.roundRect(-bodyDepth/2,-bodyHeight,bodyDepth,bodyHeight,Math.min(10,bodyDepth/4));c.fill();c.stroke();
+  c.beginPath();c.roundRect(-bodyDepth/2,config.body_below_axle*scale-bodyHeight,bodyDepth,bodyHeight,Math.min(10,bodyDepth/4));c.fill();c.stroke();
   const imuX=config.imu_x*scale, imuZ=-config.imu_z*scale;
   c.fillStyle=colors.amber;c.beginPath();c.arc(config.com_x*scale,-config.com_height*scale,4,0,Math.PI*2);c.fill();
   c.font='9px ui-monospace,monospace';c.fillStyle=colors.muted;c.textAlign='center';c.fillText('COM',config.com_x*scale,-config.com_height*scale+16);

@@ -36,6 +36,47 @@ class RobotConfigTests(unittest.TestCase):
         self.assertEqual(defaults['imu_z'], .22)
         self.assertEqual(validate({'body_mass': 1.3}, robot)['body_mass'], 1.3)
 
+    def test_v1_geometry_and_battery_are_reported_without_changing_dynamics(self):
+        data = simulate({'duration': 1}, self.path)
+        geometry = data['assembly_specs']
+        self.assertEqual(data['settings']['body_height'], .2015)
+        self.assertEqual(data['settings']['body_depth'], .038)
+        self.assertAlmostEqual(geometry['axle_to_roof_m'], .1865)
+        self.assertAlmostEqual(geometry['standing_height_m'], .2215)
+        self.assertAlmostEqual(geometry['ground_clearance_m'], .020)
+        self.assertAlmostEqual(geometry['nominal_width_across_tires_m'], .1677)
+        self.assertEqual(data['motor_specs']['length_excluding_output_shaft_m'], .0635)
+        self.assertEqual(data['battery_specs']['mass_kg'], .087)
+        self.assertEqual(data['battery_specs']['nominal_voltage_v'], 11.1)
+        self.data['battery'].update(mass_kg=.12, nominal_voltage_v=7.4)
+        self.write()
+        changed = simulate({'duration': 1}, self.path)
+        self.assertEqual(changed['settings'], data['settings'])
+        self.assertEqual(changed['samples'], data['samples'])
+        self.assertEqual(changed['battery_specs']['mass_kg'], .12)
+
+    def test_legacy_geometry_and_trial_dimensions(self):
+        del self.data['battery'], self.data['assembly'], self.data['body']['below_axle_m']
+        self.write()
+        data = simulate({'duration': 1, 'body_height': .3, 'wheel_radius': .05}, self.path)
+        self.assertEqual(data['battery_specs'], {})
+        self.assertEqual(data['settings']['body_below_axle'], 0)
+        self.assertAlmostEqual(data['assembly_specs']['standing_height_m'], .35)
+        self.assertNotIn('nominal_wheel_track_m', data['assembly_specs'])
+
+    def test_invalid_v1_dimensions_and_component_ratings(self):
+        with self.assertRaisesRegex(ValueError, 'below_axle_m'):
+            validate({'body_below_axle': .25}, load_robot(self.path))
+        for section,key,value in [('assembly', 'nominal_wheel_track_m', -1),
+                                  ('battery', 'series_cells', 2.5),
+                                  ('battery', 'peak_discharge_c', 10)]:
+            with self.subTest(key=key):
+                self.data = yaml.safe_load(DEFAULT_ROBOT.read_text())
+                self.data[section][key] = value
+                self.write()
+                with self.assertRaisesRegex(ValueError, key):
+                    load_robot(self.path)
+
     def test_yaml_changes_are_reread_and_reach_native_physics(self):
         trial = dict(kp=0, ki=0, kd=0, min_pwm=0, initial_angle=0, duration=1)
         centered = simulate(trial, self.path)

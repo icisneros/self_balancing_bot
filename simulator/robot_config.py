@@ -17,6 +17,7 @@ ROBOT_FIELDS = {
     'gravity': ('environment.gravity_m_s2', .1, 30),
     'body_mass': ('body.mass_kg', .1, 5),
     'body_height': ('body.height_m', .05, 1),
+    'body_below_axle': ('body.below_axle_m', 0, 1),
     'body_depth': ('body.depth_m', .01, .5),
     'com_x': ('body.center_of_mass_m.x', -.3, .3),
     'com_height': ('body.center_of_mass_m.z', .05, .5),
@@ -64,6 +65,28 @@ WHEEL_SPEC_FIELDS = {
     'width_m': ('base.wheels.width_m', .001, .2),
     'mass_each_kg': ('base.wheels.mass_each_kg', .001, 5),
 }
+# Optional reference sections keep pre-CAD robot files usable. When present,
+# each section is validated in full and carried alongside the trial settings.
+ASSEMBLY_FIELDS = {
+    'width_across_plates_m': ('assembly.width_across_plates_m', .01, 2),
+    'shell_width_m': ('assembly.shell_width_m', .01, 2),
+    'nominal_wheel_track_m': ('assembly.nominal_wheel_track_m', .01, 2),
+    'hub_diameter_m': ('assembly.hub_diameter_m', .001, .5),
+    'hub_thickness_m': ('assembly.hub_thickness_m', .001, .5),
+}
+BATTERY_FIELDS = {
+    'mass_kg': ('battery.mass_kg', .001, 5),
+    'nominal_voltage_v': ('battery.nominal_voltage_v', .1, 48),
+    'capacity_mah': ('battery.capacity_mah', 1, 100000),
+    'series_cells': ('battery.series_cells', 1, 24),
+    'continuous_discharge_c': ('battery.continuous_discharge_c', .1, 500),
+    'peak_discharge_c': ('battery.peak_discharge_c', .1, 500),
+    'peak_duration_s': ('battery.peak_duration_s', .01, 3600),
+    'length_m': ('battery.length_m', .001, 1),
+    'height_m': ('battery.height_m', .001, 1),
+    'depth_m': ('battery.depth_m', .001, 1),
+    'modeled_center_z_m': ('battery.modeled_center_z_m', -1, 1),
+}
 DERIVED_FIELDS = {
     'max_force': ('derived combined stall force (N)', .001, 500),
     'free_speed': ('derived wheel no-load speed (m/s)', .001, 20),
@@ -104,7 +127,7 @@ def read_specification(leaves, schema):
             raise ValueError(f'{name} must be a finite number')
         if not low <= value <= high:
             raise ValueError(f'{name} must be between {low} and {high}')
-        if key in ('count', 'encoder_counts_per_motor_rev') and value != int(value):
+        if key in ('count', 'encoder_counts_per_motor_rev', 'series_cells') and value != int(value):
             raise ValueError(f'{name} must be an integer')
     return specs
 
@@ -117,6 +140,8 @@ def validate_physical(values):
         if not low <= value <= high or (key == 'polarity' and value not in (-1, 1)):
             raise ValueError(f'{path} must be between {low} and {high}'
                              + (' and equal -1 or 1' if key == 'polarity' else ''))
+    if values['body_below_axle'] >= values['body_height']:
+        raise ValueError('body.below_axle_m must be less than body.height_m')
     roll, pitch = map(math.radians, (values['imu_roll_deg'], values['imu_pitch_deg']))
     if math.hypot(math.sin(pitch), math.cos(pitch)*math.cos(roll)) < 1e-6:
         raise ValueError('imu.mounting_deg makes pitch undefined at upright (sensor y axis is vertical)')
@@ -129,6 +154,8 @@ class RobotConfig:
     sha256: str
     motor_specs: dict
     wheel_specs: dict
+    assembly_specs: dict
+    battery_specs: dict
 
 
 def load_robot(path=DEFAULT_ROBOT):
@@ -164,7 +191,12 @@ def load_robot(path=DEFAULT_ROBOT):
                     leaves[name] = value
 
         flatten(data)
-        expected = {field[0] for field in [*ROBOT_FIELDS.values(), *MOTOR_SPEC_FIELDS.values(), *WHEEL_SPEC_FIELDS.values()]}
+        # The original side view started at the axle.
+        leaves.setdefault('body.below_axle_m', 0.0)
+        assembly = ASSEMBLY_FIELDS if 'assembly' in data else {}
+        battery = BATTERY_FIELDS if 'battery' in data else {}
+        schemas = (ROBOT_FIELDS, MOTOR_SPEC_FIELDS, WHEEL_SPEC_FIELDS, assembly, battery)
+        expected = {field[0] for schema in schemas for field in schema.values()}
         missing, unknown = expected - leaves.keys(), leaves.keys() - expected
         if missing:
             raise ValueError('Missing robot YAML fields: ' + ', '.join(sorted(missing)))
@@ -173,6 +205,10 @@ def load_robot(path=DEFAULT_ROBOT):
         values = {key: leaves[field[0]] for key, field in ROBOT_FIELDS.items()}
         specs = read_specification(leaves, MOTOR_SPEC_FIELDS)
         wheel_specs = read_specification(leaves, WHEEL_SPEC_FIELDS)
+        assembly_specs = read_specification(leaves, assembly)
+        battery_specs = read_specification(leaves, battery)
+        if battery_specs and battery_specs['peak_discharge_c'] < battery_specs['continuous_discharge_c']:
+            raise ValueError('battery.peak_discharge_c must be at least battery.continuous_discharge_c')
         if specs['no_load_current_a'] >= specs['stall_current_a']:
             raise ValueError('motors.specification.stall_current_a must exceed no_load_current_a')
         # Validate radius and voltage before using them as divisors/scales.
@@ -185,4 +221,5 @@ def load_robot(path=DEFAULT_ROBOT):
         validate_physical(values)
     except (OSError, yaml.YAMLError, ValueError) as error:
         raise ValueError(f'{path}: {error}') from error
-    return RobotConfig(values, path, hashlib.sha256(content).hexdigest(), specs, wheel_specs)
+    return RobotConfig(values, path, hashlib.sha256(content).hexdigest(), specs, wheel_specs,
+                       assembly_specs, battery_specs)
