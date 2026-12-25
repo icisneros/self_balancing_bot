@@ -2,6 +2,10 @@
 from b2_recess import A,V,Part,box,rounded,out
 import sys,os
 folder=out/'review8'
+def cable_port():
+    # Full clear width of the bay, with radiused ends inside the side walls.
+    return rounded(5,-53,141,13,106,5,2.5)
+
 def main():
     import FreeCADGui as G
     G.showMainWindow()
@@ -21,7 +25,7 @@ def main():
     for o in src.Objects:
         if not hasattr(o,'Tint') or o.Module in ('Crown','Hatch'):continue
         add(o.Name,o.Shape.copy(),o.Tint,o.Module,o.ViewObject.Transparency)
-    # Preserve the external shoulders, fastener seats, floor port and joint interfaces.
+    # Preserve the external shoulders, fastener seats, joint interfaces and fastener access.
     shell=src.CrownFrame.Shape.fuse(src.BatteryFace.Shape).removeSplitter()
     for y in (-32,32):
         shell=shell.cut(box(-5,y-7,190,10,14,11))
@@ -35,6 +39,8 @@ def main():
     for y in (-26,0,26):
         bridge=bridge.cut(box(-20,y-7,154,3,14,24))
     shell=shell.fuse(bridge).removeSplitter()
+    # One common cut before the hatch split keeps the two edges aligned.
+    shell=shell.cut(cable_port()).removeSplitter()
     face=box(12,-80,144,30,160,43)
     cap=shell.cut(face).removeSplitter()
     door=shell.common(face).removeSplitter()

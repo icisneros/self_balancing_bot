@@ -8,6 +8,10 @@
 
 ## Start here
 
+- [Battery cable opening](concepts/review12/CablePort.png) · [Clearance check](concepts/review12/Port.json). Use the updated crown and hatch together for the 106 × 13 mm passage.
+
+- [Full-size STL files](stl_files/) · [Slicer guide](stl_files/README.md) · [Download ZIP](stl_files/B2_Rev12_STLs.zip). Run scripts/export_stl.py with FreeCAD Python to regenerate from the selected assembly.
+
 - [Current implementation and hardware](concepts/review12/README.md) · [Exploded and side views](documentation/B2_Layout.png) · [Measured CAD bounds](analysis/Rev12_bounds.json)
 - [Assembly checks](concepts/review12/Checks.json) · [Service probes](concepts/review12/Service.json) · [Local test samples](concepts/review12/Fit_samples.zip)
 - Open the standalone assembly and use Fit all. Hide Skin and Clamps to inspect the wired carrier. Hide Hatch and HatchClamps to expose the pack. Routing contains estimated volumes. The IMU plug now clears the switch during the modeled tray pull. Park actual leads before moving the tray.
@@ -26,6 +30,7 @@ From mechanical/v2 on the project Mac, run the checks on the existing assembly b
   export FREECAD_USER_HOME="$temp" FREECAD_USER_DATA="$temp" FREECAD_USER_TEMP="$temp"
   "$F/bin/python" scripts/retention_check.py --service
   "$F/bin/python" scripts/service_check.py
+  "$F/bin/python" scripts/port_check.py
   "$F/bin/python" scripts/service_views.py
   "$F/bin/python" scripts/phase6_views.py
 )

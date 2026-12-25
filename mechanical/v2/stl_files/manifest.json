@@ -1,0 +1,157 @@
+{
+  "01_MotorTub.stl": {
+    "objects": [
+      "MotorTub"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      48.0,
+      136.0,
+      67.0
+    ],
+    "facets": 3828,
+    "volume_mm3": 66947.9922,
+    "volume_error_percent": 0.00205
+  },
+  "02_LeftMotorPlate.stl": {
+    "objects": [
+      "EndPlate001"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      44.0,
+      37.0,
+      2.5
+    ],
+    "facets": 1712,
+    "volume_mm3": 3772.1367,
+    "volume_error_percent": 0.00726
+  },
+  "03_RightMotorPlate.stl": {
+    "objects": [
+      "EndPlate"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      44.0,
+      37.0,
+      2.5
+    ],
+    "facets": 1712,
+    "volume_mm3": 3772.1414,
+    "volume_error_percent": 0.00738
+  },
+  "04_MiddleFrame.stl": {
+    "objects": [
+      "Frame"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      118.0,
+      136.0,
+      34.0
+    ],
+    "facets": 9180,
+    "volume_mm3": 96992.4688,
+    "volume_error_percent": 0.00126
+  },
+  "05_MiddleCover.stl": {
+    "objects": [
+      "SeatedCover",
+      "FlushField"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      104.0,
+      136.0,
+      17.0
+    ],
+    "facets": 7554,
+    "volume_mm3": 63370.3008,
+    "volume_error_percent": 0.00109
+  },
+  "06_ElectronicsTray.stl": {
+    "objects": [
+      "RigidTray"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      84.5,
+      105.0,
+      4.35
+    ],
+    "facets": 4536,
+    "volume_mm3": 24503.2656,
+    "volume_error_percent": 0.00138
+  },
+  "07_RockerKeeper.stl": {
+    "objects": [
+      "BezelKeeper"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      17.6,
+      42.8,
+      2.0
+    ],
+    "facets": 1056,
+    "volume_mm3": 1051.9003,
+    "volume_error_percent": 0.00133
+  },
+  "08_BluetoothBridge.stl": {
+    "objects": [
+      "RadioBridge"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      24.6,
+      32.2,
+      5.2
+    ],
+    "facets": 1340,
+    "volume_mm3": 1142.8925,
+    "volume_error_percent": 0.02954
+  },
+  "09_BatteryCrown.stl": {
+    "objects": [
+      "CrownFrame"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      58.0,
+      136.0,
+      48.0
+    ],
+    "facets": 11638,
+    "volume_mm3": 115526.6016,
+    "volume_error_percent": 0.02318
+  },
+  "10_BatteryHatch.stl": {
+    "objects": [
+      "BatteryFace"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      43.0,
+      136.0,
+      14.0
+    ],
+    "facets": 4762,
+    "volume_mm3": 28413.1387,
+    "volume_error_percent": 0.00339
+  },
+  "optional/IMU_InsulatingRing_x2.stl": {
+    "objects": [
+      "InsulatingRing"
+    ],
+    "quantity": 2,
+    "size_mm": [
+      4.0,
+      4.0,
+      1.0
+    ],
+    "facets": 672,
+    "volume_mm3": 6.8344,
+    "volume_error_percent": 0.09348
+  }
+}

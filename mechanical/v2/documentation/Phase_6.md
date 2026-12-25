@@ -258,7 +258,9 @@ The owner deferred changes to the Arduino fixing and reset. One modeled nut clea
 
 # Battery access and suspension
 
-![Adaptable bay, stock support arrangement and trial pack, from Review 08](figures/Battery.png)
+![Rev 12 cable passage with closed and separated hatch](../concepts/review12/CablePort.png)
+
+**Updated floor opening.** The 36 × 13 passage now spans 106 × 13, with R2.5 corners. Both the fixed crown and the removable hatch lip share the cut. Print parts 09 and 10 as a pair. The middle frame and cover already clear the full opening. A probe from Z 135 to 148 cleared the installed assembly with the intended power route excluded. Check rail stiffness and wire abrasion on the print.
 
 **Pack.** The retained Turnigy 1000 mAh 3S 20C body is 20 × 77 × 33, approximately 0.087 including leads. The stock placement uses a 12 wide hook-and-loop strap behind a fixed bridge at Y −26, replaceable back, floor and end supports, and a hatch pad. There are no adhesive patches on the pack. The other threading positions are Y 0 and +26.
 
@@ -293,7 +295,7 @@ Quantities count screw positions across the robot. Unless stated otherwise, the 
 
 Print the tub floor down, plates flat, carrier rear down and middle frame on its rear web. Start the cover outside down. Fuse the color field to the cover before slicing. Its separately colored geometry contributes to the skin thickness. Check pocket roofs, seams, first-layer flare and locating features.
 
-Test the crown floor down and hatch on its broad face. Inspect cord access, bridges and layer direction at both anchor roots. Try the four supplied interface samples first. Record printer, material, nozzle, line width, layer height, settings, support removal, time and finished mass. Adjust fits by feature. Do not pull warped parts into alignment with the bolts.
+Compare rear-down and floor-down crown slices and hatch on its broad face. Inspect cord access, bridges and layer direction at both anchor roots. Try the four supplied interface samples first. Record printer, material, nozzle, line width, layer height, settings, support removal, time and finished mass. Adjust fits by feature. Do not pull warped parts into alignment with the bolts.
 
 ---
 

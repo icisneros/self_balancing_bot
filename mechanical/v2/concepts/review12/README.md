@@ -2,6 +2,16 @@
 
 The owner selected this assembly for detailed engineering. [Decision report](../../documentation/Phase_6.pdf) · [Markdown](../../documentation/Phase_6.md) · [Prototype plan](../../prototypes/README.md)
 
+## Battery cable passage
+
+![Assembled and separated floor section](CablePort.png)
+
+The opening now runs the full 106 mm internal width of the 136 mm crown. Its depth remains 13 mm. One cut at X 5…18 and Y −53…+53 with R2.5 corners crosses the 3 mm crown floor and the overlapping hatch lip. The opening spans both sides of the split at X 12. Use the new crown and hatch together. The middle frame and cover were already clear under the entire opening.
+
+The [assembled clearance check](Port.json) sweeps the rounded footprint from Z 135 to 148 with the hatch seated. It excludes only the intended FromPack cable route. The installed strap and battery limit access above that zone. The floor pads, strap bridge, seam keys and fasteners retain their positions.
+
+Rebuild with scripts/rebuild.py, then run scripts/port_check.py to verify the passage and regenerate this view. Check the longer front rail for flex, inspect printed edges and verify wire bends and pull relief with a dummy pack before closing the hatch. Prevent the moving hatch lip from catching the harness.
+
 ## Rocker and HC-05 retention
 
 [FreeCAD assembly](B2_Service.FCStd) · [CAD views](Mounts.png) · [Fit samples](samples/) · [Service measurements](Service.json) · [Assembly checks](Checks.json)

@@ -1,0 +1,12 @@
+{
+  "span_mm": 106,
+  "depth_mm": 13,
+  "corner_radius_mm": 2.5,
+  "z_test_mm": [
+    135,
+    148
+  ],
+  "area_mm2": 1372.63,
+  "excluded_route": "FromPack",
+  "intrusions": []
+}
