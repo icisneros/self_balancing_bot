@@ -53,8 +53,10 @@ the resolved trial settings. The 159.7 mm track and 167.7 mm width across
 tires assume the CAD hub placement. Actual shaft insertion is unmeasured.
 
 The Turnigy 3S pack weighs 0.087 kg and is rated 11.1 V nominal. Its
-77 × 33 × 20 mm body is centered 164.97 mm above the axle in the assumed
-top-cover placement. Trial output records the pack under `battery_specs`.
+77 × 33 × 20 mm body is centered approximately 148 mm above the axle using
+the [installed pack](../mechanical/README.md#phase-48--installed-battery-and-redboard-hardware)
+and the owner's 5 mm rim recess. The CAD center is 2.5 mm toward the rail wall.
+Trial output records the pack under `battery_specs`.
 These are reference values. Adding the pack again could double-count mass,
 and its geometric center does not locate the complete robot's center of mass.
 The simulator still uses the prior 12 V motor-terminal assumption. To explore

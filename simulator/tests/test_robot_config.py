@@ -48,6 +48,7 @@ class RobotConfigTests(unittest.TestCase):
         self.assertEqual(data['motor_specs']['length_excluding_output_shaft_m'], .0635)
         self.assertEqual(data['battery_specs']['mass_kg'], .087)
         self.assertEqual(data['battery_specs']['nominal_voltage_v'], 11.1)
+        self.assertEqual(data['battery_specs']['modeled_center_z_m'], .148)
         self.data['battery'].update(mass_kg=.12, nominal_voltage_v=7.4)
         self.write()
         changed = simulate({'duration': 1}, self.path)

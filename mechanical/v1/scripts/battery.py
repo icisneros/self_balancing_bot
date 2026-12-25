@@ -17,7 +17,7 @@ def pack():
     p.addProperty('App::PropertyString','Rating','Electrical')
     p.Rating='3S1P | 11.1 V | 1000 mAh | 20C continuous | 30C for 10 s'
     p.addProperty('App::PropertyString','Connections','Electrical')
-    p.Connections='JST 2-pin discharge, JST-XH balance | flexible leads and plugs excluded'
+    p.Connections='XT60 discharge (as installed), JST-XH balance | flexible leads and plugs excluded'
     box=doc.addObject('Part::Box','Envelope')
     for axis,dim,key in [('x','Length','PackDepth'),('y','Width','PackLength'),('z','Height','PackHeight')]:
         box.setExpression(dim,'Pack.'+key)

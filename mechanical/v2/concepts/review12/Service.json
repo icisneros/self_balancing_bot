@@ -1,0 +1,306 @@
+{
+  "baseline IMU socket to rocker": 2.36,
+  "new IMU socket to rocker": 4.8105,
+  "IMU socket to switch blades": 9.1128,
+  "socket to radio": 3.1208,
+  "switch from tray at rest": 5.4128,
+  "socket +X 50 sweep, lead extension 0": {
+    "hits": [],
+    "gap_to_rocker": 4.8105,
+    "gap_to_structure": 4.8105
+  },
+  "socket +X 50 sweep, lead extension 8": {
+    "hits": [],
+    "gap_to_rocker": 1.585,
+    "gap_to_structure": 1.585
+  },
+  "switch into frame": {
+    "samples": [
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20,
+      25,
+      30
+    ],
+    "hits": {}
+  },
+  "keeper onto switch": {
+    "samples": [
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20,
+      25,
+      30
+    ],
+    "hits": {}
+  },
+  "outward switch travel blocked by keeper": [
+    "BezelKeeper"
+  ],
+  "inward switch travel blocked by frame": [
+    "Frame"
+  ],
+  "IMU socket disconnect": {
+    "samples": [
+      -0.1,
+      -0.25,
+      -0.5,
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -6,
+      -8,
+      -10
+    ],
+    "hits": {}
+  },
+  "radio slides off bench tray": {
+    "samples": [
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20,
+      25,
+      30
+    ],
+    "hits": {}
+  },
+  "radio bridge off populated bench tray": {
+    "samples": [
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20,
+      25,
+      30
+    ],
+    "hits": {}
+  },
+  "radio plug off tray": {
+    "samples": [
+      -0.1,
+      -0.25,
+      -0.5,
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -6,
+      -8,
+      -10,
+      -12,
+      -14,
+      -16,
+      -20,
+      -25,
+      -30
+    ],
+    "hits": {}
+  },
+  "radio stop x-1": [
+    "RigidTray"
+  ],
+  "radio stop x1": [
+    "RadioBridge"
+  ],
+  "radio stop y-1": [
+    "RadioBridge"
+  ],
+  "radio stop y1": [
+    "RadioBridge"
+  ],
+  "radio stop z-1": [
+    "RigidTray"
+  ],
+  "radio stop z1": [
+    "RadioBridge"
+  ],
+  "clearance over module": 0.4,
+  "BezelBolt": {
+    "samples": [
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20,
+      25,
+      30
+    ],
+    "hits": {}
+  },
+  "BezelBolt nut OD8 x18 from inside": [],
+  "BezelBolt nut + washer from front": [],
+  "BezelBolt head access": [],
+  "BezelBolt001": {
+    "samples": [
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      20,
+      25,
+      30
+    ],
+    "hits": {}
+  },
+  "BezelBolt001 nut OD8 x18 from inside": [],
+  "BezelBolt001 nut + washer from front": [],
+  "BezelBolt001 head access": [],
+  "RadioBolt": {
+    "samples": [
+      -0.1,
+      -0.25,
+      -0.5,
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -6,
+      -8,
+      -10,
+      -12,
+      -14,
+      -16,
+      -20,
+      -25,
+      -30
+    ],
+    "hits": {}
+  },
+  "RadioBolt OD8 bench nut tool": [],
+  "RadioBolt001": {
+    "samples": [
+      -0.1,
+      -0.25,
+      -0.5,
+      -1,
+      -2,
+      -3,
+      -4,
+      -5,
+      -6,
+      -8,
+      -10,
+      -12,
+      -14,
+      -16,
+      -20,
+      -25,
+      -30
+    ],
+    "hits": {}
+  },
+  "RadioBolt001 OD8 bench nut tool": [],
+  "tray and sockets across switch hardware": {
+    "samples": [
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      36,
+      42,
+      50
+    ],
+    "hits": {}
+  },
+  "motion note": "Power harness disconnected and parked. Socket sweep includes no wire bends."
+}

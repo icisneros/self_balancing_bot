@@ -10,12 +10,16 @@ def check(file):
     assert all(o.isValid() for o in doc.Objects)
     frame=doc.Chassis.LinkedObject.Document
     pack=doc.Battery.LinkedObject.Document
+    assert pack.Pack.Connections.startswith('XT60 discharge')
     assert abs(pack.Pack.PackMass.getValueAs('kg').Value-.087)<1e-7
     assert frame.Layout.Separation.Value==0
     components={o.Name:o.Shape for group in (doc.Chassis,doc.LeftDrive,doc.RightDrive)
                 for o in group.LinkedObject.Group}
     assert len(components)==11 and sum(len(o.Shape.Solids) for o in
         [doc.Chassis,doc.LeftDrive,doc.RightDrive,doc.Battery])==12
+    if doc.getObject('BatteryHarness'):
+        from verify_power import installed
+        return installed(doc, frame, pack, components)
     def inspect():
         doc.recompute()
         s=doc.Battery.Shape

@@ -37,11 +37,11 @@ battery:
   continuous_discharge_c: 20
   peak_discharge_c: 30
   peak_duration_s: 10
-  # Pack body, excluding leads. V1_Full.FCStd assumes a 1 mm roof gap.
+  # Pack body, excluding leads. V1_Full.FCStd uses 5 mm recess from the cap rim.
   length_m: 0.077
   height_m: 0.033
   depth_m: 0.020
-  modeled_center_z_m: 0.164967
+  modeled_center_z_m: 0.148
 
 base:
   # Estimated aggregate mass; do not add motor/wheel masses again unless

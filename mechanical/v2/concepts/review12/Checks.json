@@ -1,0 +1,112 @@
+{
+  "static": [],
+  "tools": [],
+  "motion": [],
+  "areas": [
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306,
+    28.306
+  ],
+  "gaps": {
+    "Tie-BatteryHarness": 3.132,
+    "Tie-FromPack": 28.499,
+    "Overlap-BatteryFace": 7.159
+  },
+  "cover_gaps_mm": {
+    "ShieldPlug": 2.04,
+    "ShieldTurn": 2.0,
+    "MotorShield": 4.665,
+    "IMUPlug": 17.39
+  },
+  "after": {
+    "void_mm3": 195621,
+    "crown_plus_door_mm3": 146681
+  },
+  "bar_clearance_mm": [
+    0.5,
+    0.5
+  ],
+  "unlined_trials": [
+    {
+      "xyz": [
+        26,
+        90,
+        33
+      ],
+      "rear_x": -12.5,
+      "insertion": true,
+      "closed": true
+    },
+    {
+      "xyz": [
+        30,
+        80,
+        36
+      ],
+      "rear_x": -12.5,
+      "insertion": true,
+      "closed": true
+    },
+    {
+      "xyz": [
+        22,
+        96,
+        35
+      ],
+      "rear_x": -12.5,
+      "insertion": true,
+      "closed": true
+    },
+    {
+      "xyz": [
+        36,
+        86,
+        38
+      ],
+      "rear_x": -12.5,
+      "insertion": true,
+      "closed": false
+    },
+    {
+      "xyz": [
+        36,
+        86,
+        38
+      ],
+      "rear_x": -13.5,
+      "insertion": true,
+      "closed": true
+    }
+  ],
+  "door_stop_to_leads_mm": 1.4,
+  "strap_to_roof_mm": 2.5,
+  "bare_prism": {
+    "after": [
+      0.0,
+      0.0
+    ]
+  }
+}

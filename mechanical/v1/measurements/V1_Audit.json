@@ -1,0 +1,106 @@
+{
+  "solids": {
+    "Chassis": 5,
+    "LeftDrive": 3,
+    "RightDrive": 3,
+    "Battery": 1,
+    "Electronics": 95,
+    "PowerSwitch": 14,
+    "BatteryHarness": 11,
+    "UsbSidePad": 1,
+    "SwitchSidePad": 1,
+    "Fasteners": 40,
+    "WireSpace": 21
+  },
+  "pairs": 18915,
+  "booleans": 460,
+  "overlaps_mm3": [
+    [
+      "Base",
+      0,
+      "LeftPlateFrontNut",
+      0,
+      0.522065
+    ],
+    [
+      "Base",
+      0,
+      "LeftPlateRearNut",
+      0,
+      6.097508
+    ],
+    [
+      "Base",
+      0,
+      "RightPlateFrontNut",
+      0,
+      0.521539
+    ],
+    [
+      "Base",
+      0,
+      "RightPlateRearNut",
+      0,
+      0.521539
+    ]
+  ],
+  "regression_exit_codes": {
+    "installation": 0,
+    "carrier": 0,
+    "battery": 0,
+    "rocker": 0,
+    "electronics": 0,
+    "drive": 0,
+    "chassis": 0,
+    "mount": 0,
+    "bottom": 0,
+    "upper": 0
+  },
+  "service_checks": [
+    "Left stationary half-span 69.00832329315811 hub margin 3.49167660684202 wheel margin 6.841676606841872",
+    "Left driver 0 8.5 ['hub', 'wheel']",
+    "Left driver 0 -8.5 ['hub', 'wheel']",
+    "Left driver 10.6 12.2 []",
+    "Left driver -10.6 12.2 []",
+    "Left lower 8 mm socket conflicts ['Base']",
+    "Left upper 8 mm socket conflicts []",
+    "Left -10.6 8 mm socket conflicts ['base', 'motor']",
+    "Left 10.6 8 mm socket conflicts ['base', 'motor']",
+    "Right stationary half-span 69.00832329315811 hub margin 3.49167660684202 wheel margin 6.841676606841872",
+    "Right driver 0 8.5 ['hub', 'wheel']",
+    "Right driver 0 -8.5 ['hub', 'wheel']",
+    "Right driver 10.6 12.2 []",
+    "Right driver -10.6 12.2 []",
+    "Right lower 8 mm socket conflicts ['Base']",
+    "Right upper 8 mm socket conflicts []",
+    "Right -10.6 8 mm socket conflicts ['base', 'motor']",
+    "Right 10.6 8 mm socket conflicts ['base', 'motor']",
+    "Cap clears full lip and electronics above rim during vertical separation",
+    "Carrier travel clear of remaining hardware"
+  ],
+  "verified_archive_members_sha256": {
+    "assembly/V1_Full.FCStd": "6384c12d9c45a1e9ed8cbaa8bad94e2168cc3c999475b0350d42ba843ae88f53",
+    "assembly/V1_Chassis.FCStd": "a419361d89a6627eba50a5dd8f2faaae80aa765fb0551032f10a2ecf1ed06937",
+    "assembly/V1_Drivetrain.FCStd": "6891e82c9a0c3b0fe9896386c70f603b7261b1a2ff527f9c6f63928743ae82b8",
+    "assembly/V1_Electronics.FCStd": "177656a472c93a6803910e771dbb924eb46c23d46033275ff4a59ce3bd9b1cb9",
+    "assembly/V1_Fasteners.FCStd": "251269c296690836f4198221bc7da1511aa6c29f7919c59ce79e9f35d3304144",
+    "assembly/V1_FastenersAsFound.FCStd": "ee37758036f415a3eb612765d407e2b235bff55b157d227f3832dcbc57f5b519",
+    "assembly/V1_Wiring.FCStd": "b668e8e738d1883e7f1aa5aaf9af7e36c2b6e0b0bb913d7414ece5a646418646",
+    "parts/Bottom.FCStd": "57af19676776a7f49ef32201f048f9c3ed2dbdcd2a9b830faa08dcd19c793428",
+    "parts/MotorMount.FCStd": "06ef93e33a0a7f6f7dc18936d003c5214827173604c8456f963c467e9ad803ef",
+    "parts/Top.FCStd": "95a572521652dc01d1cdbeb72a8a4af94b0ce2c4e59dc849429a683105c917ee",
+    "parts/Torso.FCStd": "410ed5b7e83375d4e1b72eb22160abbef4eda6357e2a34765f0979c0c037139a",
+    "parts/Turnigy1000.FCStd": "fb04f285aec9881b09308e1bc2eea9a1e3644f18cd91fde4278b51604bd883de",
+    "parts/V1Hub.FCStd": "46921ddef3fcdb2b2df72d8179d2162a889bc50da0923caeb4ce73920ce1998f",
+    "parts/V1Motor.FCStd": "ed5a34cc0067a8b3b24ebf147f578e27aa3bee7134a68884649053d902f0735c",
+    "parts/V1Wheel.FCStd": "b6bcdc9b016227b923e1d652d2e790cbcfe303f840a4fbc9ef3fb5d0c7a846c7",
+    "parts/ElectronicsCarrier.FCStd": "89fca0ad86600edc44bc9eba472a36beb4a70a1d3c6e1936ac66b2a18da4722f",
+    "parts/ZupayipaRocker.FCStd": "35c148ab529d19416f901d2829e4a4ae7a799312c82e5a7253e030b60aa6e65f",
+    "parts/TurnigyHarness.FCStd": "fd1bc094338e3ffd2f91128772269b2b72a3430bd5865811f423fc36ba8cb1a9",
+    "assembly/V1_Battery.png": "db5caec01046bfc654d1ed0bc31f1fc447b82c5020dc7e1cf97f57a97e7208c4",
+    "assembly/V1_Carrier.png": "6bb46bcb634ce6ccb456afb77f314fc169263e23665c50eef4918fe2e30132ad",
+    "assembly/V1_Electronics.png": "9e3149aa464e344fc9beafa080a489ad11b669ef0a6b07e28ae054301f347633",
+    "assembly/V1_Rocker.png": "2d53b30bab197ea5c69fd5b672320127abdb9de65c4077ab7ab56be1d1564e24",
+    "assembly/V1_Installation.png": "73d5217290596e82137f17f53ab0b0f2e862b97ac9140748abc1dbb763c359b4"
+  }
+}

@@ -1,8 +1,31 @@
 # Mechanical design
 
+## V2 chassis design
+
+**Phase 6 complete.** The owner selected [B2 Revision 12](v2/concepts/review12/B2_Service.FCStd) as the baseline for detailed engineering. Its independent front covers allow wired inspection and battery exchange without releasing the structural seams. Physical qualification remains open.
+
+[Phase 6 report (PDF)](v2/documentation/Phase_6.pdf) · [Report source (Markdown)](v2/documentation/Phase_6.md) · [Engineering index](v2/README.md) · [Prototype log](v2/prototypes/README.md)
+
+[Phase 5 specification (PDF)](v2/V2_Mechanical_Specification.pdf) · [Editable specification (Markdown)](v2/V2_Mechanical_Specification.md)
+
+Revision A defines the retained hardware, module interfaces, print and service requirements, and verification plan for the first V2 prototype. Start with the motor plate tool-access test in section 04.
+
+## V1 reconstruction
+
+[Phase 4.10 verification and V2 design checks](v1/verification.md)
+
+The owner confirmed physical interference at the motor plate nuts and recalls
+likely hand trimming of the printed base. The location and amount removed
+are unknown. Keep the untrimmed V1 geometry as the reference. For V2,
+check nut insertion and tool access with the motor installed.
+
 Use **millimeters (mm)** for all mechanical lengths and **kilograms (kg)** for
 mass in CAD, drawings, measurements and parts lists. Label derived units explicitly.
 Convert mm to m when exporting to simulator fields ending in `_m`.
+
+[Full V1 assembly](v1/assembly/V1_Full.FCStd) · [Populated electronics](v1/assembly/V1_Electronics.FCStd) · [Portable ZIP](v1/V1_Full.zip)
+
+[V1 teardown, electronics fit checks and V2 constraints](v1/teardown.md)
 
 ## Linked V1 chassis
 
@@ -513,37 +536,324 @@ before reusing this detail in V2.
 ![Nominal pack position in two central sections](v1/assembly/V1_Battery.png)
 
 Open V1_Full.FCStd with the sibling parts directory intact. It links the V1
-chassis, both drive groups and the battery. The earlier assemblies remain
+chassis, both drive groups, the battery, the populated electronics package and the rocker switch. The earlier assemblies remain
 available separately. Keep the chassis Separation at zero when checking fit.
 
 The project workbook (Documents/parts_list.xlsx, Sheet1 B40:G40) lists one
 Turnigy 1000 mAh 3S 20C pack with JST connector. Datasheets/turnigy_spec.png
 gives 3S1P, 11.1 V, 0.087 kg and 77 × 33 × 20 mm. Both dimension sources
-agree on size. The spec and turnigy_photo.png support a JST two-pin discharge
-lead despite the XT60 entry in turnigy_dimensions.png. The spec identifies
-JST-XH for balance. No lead lengths or installed routing were supplied.
+agree on size. The installed pack has **XT60 discharge** per the owner and
+battery_connector.jpeg. This supersedes the workbook and catalog photo for
+the actual robot. The spec identifies JST-XH for the separate balance lead.
 
-The user confirms the top compartment and high placement intent. The exact
-orientation and mounting height are inferred. The pack is centered on X and
-Y, with 77 along Y, 33 vertical and 20 along X. Putting 33 along X would
-consume the entire nominal internal depth. The 2 mm vertical corner radius
-approximates the wrapping. Verification uses the full sharp-corner box.
+[Phase 4.8](#phase-48--installed-battery-and-redboard-hardware) replaces
+the earlier roof study with the measured rim recess and rail-side pads.
+Keep the pack's specified 0.087 kg inclusive of leads when estimating mass.
+Its geometric center is an approximation for its mass center.
 
-BatteryLayout.RoofGap sets the normal clearance to the roof (1 mm assumed).
-LowerBy moves the pack down an additional distance. Height follows the upper
-seam, the tighter of the flat and inclined roof limits, and the pack dimensions.
-At the defaults Z spans 148.467 to 181.467 mm. The geometric center is
-164.967 mm above the axle with 6.5 mm to each depth wall. Pack.PackMass
-stores the specified mass for future mass-property work. A uniform pack
-center is an approximation. Do not double count the cables or infer whole
-robot stability from this placement alone.
+## Phase 4.3 — Electronics carrier
 
-This is a packaging model. No support, padding, leads or connectors are
-included. The pack is positioned virtually. Verify physical retention and
-routing before treating this as an installed mass location. The 1 mm gap
-is a CAD assumption, not a battery installation specification.
+[Full assembly](v1/assembly/V1_Full.FCStd) · [Electronics package](v1/assembly/V1_Electronics.FCStd) · [Foam carrier](v1/parts/ElectronicsCarrier.FCStd) · [Portable ZIP](v1/V1_Full.zip)
 
-Using the FreeCAD Python setup above, run battery.py in v1/scripts to rebuild
-the two files, verify_battery.py to check the saved assembly and battery_view.py
-to render the nominal sections. Tests cover all 11 other solids, straight
-insertion into the removed cover, roof clearance, parameter edits and reset.
+![Foam carrier and sections through the rail stop and center](v1/assembly/V1_Carrier.png)
+
+Extract the ZIP with its folder structure intact. Open V1_Full and hide
+Chassis and Battery to inspect Electronics, or open V1_Electronics independently.
+Keep chassis Separation at zero for fit checks.
+
+* **ElectronicsCarrier → Foam** controls the 105 × 78 × 4 backing and 3.5 thick
+  edges. The owner confirmed lower corner compression. The installed shape
+  approximates this by shortening two 3 wide edge strips by 3.25 at the
+  bottom. These two dimensions are adjustable modeling assumptions. The
+  resulting 0.25 above each stop is a modeling clearance, not a measured gap
+  or a cutting instruction. Set CornerRise to zero to inspect the uncompressed ends.
+* **V1_Full → CarrierLayout → TopOffset** is zero for the observed flush
+  position. Positive values raise the board for USB alignment. The carrier
+  follows the torso lip and guide plane. Nominal limits are X −16 to −12,
+  Y −52.5 to 52.5 and Z 51.5 to 129.5. Recheck fit after adjustments.
+* **V1_Electronics → BoardLayout** stores the 5 RedBoard underside gap
+  including adhesive and the [estimated PCB centers](v1/teardown.md#approximate-component-positions).
+  Origin is the upper USB corner on the component plane. Across follows +Y
+  and Down follows −Z. The populated package below uses these parameters. The shield center has
+  been adjusted to align the RedBoard USB connector.
+
+The saved carrier clears the 12 existing solids. With the cap and battery
+removed, the three swept rectangular regions clear the remaining assembly
+through 80 upward travel. This tests removal of the bare carrier only.
+The installed battery clears the foam by 2 vertically.
+
+For a clean rebuild use the FreeCAD Python environment above. Run battery.py
+first if rebuilding the battery stage, then carrier.py to create the two
+carrier documents and extend V1_Full. The generators overwrite generated
+files. Run verify_carrier.py to check saved links, interference, withdrawal
+and parameter changes. It also accepts a relocated V1_Full.FCStd path.
+Run carrier_view.py for the figure, then call carrier.archive() in the scripts
+directory to refresh the ZIP after regenerating the figure.
+
+## Phases 4.4–4.6 — Populated V1 electronics
+
+[Full FreeCAD assembly](v1/assembly/V1_Full.FCStd) · [Electronics subassembly](v1/assembly/V1_Electronics.FCStd) · [Portable ZIP](v1/V1_Full.zip)
+
+![Electronics package with and without the motor shield and a side view](v1/assembly/V1_Electronics.png)
+
+**Saved view convention.** Keep all installed parts visible in V1_Full,
+including Cap in the linked chassis. Use the chassis link's material override
+(72% transparency) to see inside. Preserve the separate chassis appearance.
+The comparison illustration temporarily omits the shield in its first panel.
+The installed assembly keeps it visible.
+
+Edit **BoardLayout** in V1_Electronics. Across is measured from the USB edge
+toward the switch and Down from TOP. Both boards in the stack move together.
+The mounting heights, center locations, pin projection and effective adhesive
+thicknesses are native FreeCAD parameters. Component details imported or built
+as fixed solids can be regenerated with [electronics.py](v1/scripts/electronics.py).
+Dimensions below are mm. They describe a mechanical fit model.
+
+| Component | Basis and limitations |
+|---|---|
+| RedBoard and posts | Selected the detailed redboard.stl over the single-shell Sparkfun alternative. The detailed mesh resolves the socket and four separate headers. Reconstructed the 1.6 board with 53.34 height and an assumed 68.58 overall width to complete the clipped mounting end at 66.04. Four hex supports represent the 5 combined glue and standoff gap. Hole locations and support count are provisional, unsuitable as a drilling pattern. |
+| USB registration | Socket face center in body coordinates (−3.45, −49.35, 107.50). The wall opening center is X −3.3, Z 107.5. A straight path spanning the socket clears the wall. The face is recessed about 4.4 from the inside wall. Actual cable overmold fit remains open. |
+| Adafruit Motor Shield v2.3 | Photo-based PCB and component envelopes with mated headers, right-angle sockets, capacitors, drivers, screw terminals and servo pins. No dedicated model was found. Center (38.29, 34.192) on the foam follows USB alignment, about 6 higher than the photo estimate. StackPitch 11.5 between board undersides and PinProjection 8.5 above the shield face are estimates. |
+| MPU6050 | Center (89, 11). The supplied STEP provides the board, holes and selected face components. The straight connector is replaced by a downward elbow and pins. Holes face TOP. Assumed 0.7 adhesive and zero tilt. The observed small tilt has no measured angle. |
+| HC-05 | Center (90, 44). A 16 × 38 estimate with radio, antenna toward the IMU, downward header and 0.5 adhesive. The supplied SolidWorks part was not imported. Check physical dimensions before V2. |
+
+The populated package projects 26.6 from the foam face, leaving **1.9 estimated**
+to the inner wall. At fixed carrier depth each extra mm of post height,
+stack spacing or servo pin projection consumes one mm of this margin.
+The calculated gap between the IMU pin ends and the Bluetooth board is
+only 0.36 vertically. Check jumper housings around the antenna when adding
+wiring. A positive clearance between the bare solids does not validate
+a wired assembly. The shell-mounted switch is added in Phase 4.7. Cabling and actual adhesive
+shapes remain outside the model. See Phase 4.8 for the installed battery placement.
+
+### Verification and regeneration
+
+Use the FreeCAD Python environment above. Run scripts from v1/scripts in a
+working copy. The saved files need no macros. The portable ZIP includes the
+linked documents and diagrams. Keep the assembly and parts directories together.
+
+1. For a clean rebuild, generate the battery and phase 4.3 carrier first.
+   These generators replace downstream assemblies. Run electronics.py once
+   on the phase 4.3 package with the [local source models](v1/source/electronics).
+2. Run finish_electronics.py with FreeCAD GUI Python to set colors, show all
+   installed components, refresh links and save. Run electronics_camera.py
+   for the opening views. Run finish_electronics.py --verify in a fresh process
+   to read back visibility, colors and the chassis material.
+3. Run verify_carrier.py, verify_battery.py and verify_electronics.py. Each
+   accepts an optional full assembly path for testing a relocated archive.
+   The electronics check compares individual solids, tests the installed
+   assembly against existing parts and checks 80 of upward travel after cap
+   and battery removal using the bounding prisms of the populated parts.
+   It also checks USB access, mounting contact and edits to BoardLayout.
+4. Run carrier_view.py and electronics_view.py, then call carrier.archive()
+   from the scripts directory to refresh V1_Full.zip.
+
+## Phase 4.7 — Zupayipa rocker switch
+
+[Full assembly](v1/assembly/V1_Full.FCStd) · [Switch part](v1/parts/ZupayipaRocker.FCStd) · [Portable ZIP](v1/V1_Full.zip) · [Drawing](v1/source/rocker/zupayipa_rocker_switch_dimensions.png) · [Photo](v1/source/rocker/zupayipa_rocker_switch.png)
+
+![Rocker orientation, section through both terminal slots and Bluetooth clearance](v1/assembly/V1_Rocker.png)
+
+The owner confirmed **O toward the wheels**. The switch is a separate link
+in V1_Full. It follows the torso's +Y opening, independently of the sliding
+carrier. Its mounting face is centered at (0, 56.25, 93) in the axle frame.
+The assembly opens looking toward the switch side with all installed links
+visible. The illustration shows the O end raised for identification. It does
+not establish the electrical state or terminal assignments.
+
+| Dimension | Drawing (inches) | Nominal mm |
+|---|---:|---:|
+| Bezel height × width | 0.82 × 0.59 | 20.828 × 14.986 |
+| Straight bezel band | 0.078 | 1.9812 |
+| Body height × width | 0.63 × 0.49 | 16.002 × 12.446 |
+| Body depth below bezel | 0.43 | 10.922 |
+| Span over retention clips | 0.75 | 19.050 |
+
+**Fit in the existing 19 × 12.5 opening.** The rigid body has just 0.054
+total width allowance. The clip span exceeds the opening height by 0.05.
+These differences are smaller than the precision implied by drawing values
+rounded to hundredths of an inch. They do not establish a reliable snap fit.
+The bezel overlaps the opening by 0.914 at each end and 1.243 on each side.
+The model places expanded shoulders 2.6 behind the outer face, just beyond
+the 2.5 wall, with narrower necks inside the opening. The owner’s installed
+switch and the visible adhesive are the fit references. For V2, test the
+opening, edge retention and removal on a coupon printed at the actual wall
+thickness. Keep the switch on the shell and allow access to the tabs.
+
+**Model assumptions.** Edit Dims in the part for the principal dimensions,
+clip shoulder depth and terminal pitch. The fixed bevel, curved paddle,
+markings, simplified spring profiles, 4.8-wide slotted tabs and bosses
+approximate the drawing and photo. Tab projection beyond the body is
+estimated at 8, pitch at 6, with one central and one lower tab. They reach
+16.422 inside the inner wall. Recheck the fixed details after resizing.
+No solder, leads, adhesive fillet, flexible insertion or actuation simulation
+is included.
+
+**Checks.** Saved solids clear the other installed parts. The closest gap is
+2.99 to the modeled Bluetooth module. Bare tabs clear the package by at
+least 5.1. These are CAD distances based on estimated board locations. The
+80 upward removal sweep of the electronics clears the stationary switch
+with the cap off. Verify cable bends and unplugging separately. No battery
+placement changes were made.
+
+**Regeneration.** After Phase 4.6, run rocker.py using FreeCAD Python, then
+finish_rocker.py using FreeCAD GUI Python for appearance. Run rocker_view.py
+to frame the views and update the figure and archive. Run verify_rocker.py
+with an optional path to V1_Full.FCStd for relocation, orientation, fit,
+extraction and parameter checks. Use finish_rocker.py --verify for the
+saved color and visibility check.
+
+## Phase 4.8 — Installed battery and RedBoard hardware
+
+[Full assembly](v1/assembly/V1_Full.FCStd) · [Electronics](v1/assembly/V1_Electronics.FCStd) · [Lead and plug model](v1/parts/TurnigyHarness.FCStd) · [ZIP](v1/V1_Full.zip)
+
+**RedBoard mounting.** The [Geekworm kit](v1/source/electronics/standoffs.png)
+and owner identify M2.5 × 5+5 male/female posts. The brass body supports
+the PCB at 5. The stud runs 5 through the PCB and nut, as indicated by
+closeup_arduino_standoff.jpeg. The 1.6 board leaves 3.4 above it before
+the nut. BoardLayout.SpacerBody + GlueLift drives BoardStandoffHeight.
+Default GlueLift is zero because the measured combined gap was about 5.
+The effective support plane stays at X = −7. USB registration and the
+estimated 1.9 shield margin are unchanged.
+
+Four positions remain provisional. The studs are smooth diameter envelopes.
+The female bores, threads and adhesive fillets are omitted. Estimated nuts
+are 4 across flats and 2 thick. The nearest nut has only 0.013 nominal
+clearance to the simplified header. Verify actual nut width, orientation
+and header setback before deriving a V2 mounting pattern from this geometry.
+
+**BatteryLayout in V1_Full.** RimRecess = 5 from the cap opening and
+PadGap = 4 on the rail side (−X). Centered laterally, the installed pack
+center is (−2.5, 0, 148). Its bounds are X −12.5 to 7.5, Y ±38.5 and
+Z 131.5 to 164.5. The nominal cavity is 33 deep. A 20 pack and 4 pad gap
+leave 9 opposite, consistent within 1 with the ruler estimate. The two
+compressed hook-and-loop pairs are modeled as effective 4 × 18 × 20 pads
+with estimated 35 center spacing along Y. Edit PadSpacing, PadWidth and
+PadHeight to refine their footprint. Both pads touch the wall and pack.
+
+**Proposed cable placement.** The photos establish the XT60, separate
+balance lead and two pads. The closed-cap wire path is unknown. The model
+assumes +Y lead exit, two 3.2 diameter power wires, four 1.3 balance wires,
+a mated 8.2 × 32 × 16 XT60 envelope and a 6 × 9 × 12 four-position JST-XH
+envelope. Connector shapes and bends are space estimates. Short robot-side
+pigtails end before the torso wiring. The two connector levels share the
+9 gap. At the XT60 the modeled wall clearance is **0.4**. Confirm wire
+slack, physical connector dimensions and access for unplugging before
+using this routing for V2. The harness translates with the pack. Recheck
+wire exits after resizing the pack or adjusting the pad gap.
+
+**Verification.** The installed pack has 2 above the carrier. The bare pack
+can pass straight through the open cap. Tests include pad contact, housing
+and connector overlap, stud and nut geometry, and changes to the torso,
+recess and pad thickness. They do not simulate peeling the pads, connector
+separation, wire flex or a wired removal sequence.
+
+**Rebuild on a working copy.** After the Phase 4.7 scripts, use FreeCAD
+Python to run power_install.py. Run finish_power.py with FreeCAD GUI Python
+to apply appearance and --verify in a new process to read it back. Run
+electronics_view.py then battery_view.py to update the illustrations and ZIP.
+Run verify_battery.py, verify_rocker.py, verify_carrier.py and
+verify_electronics.py on the saved assembly or pass a relocated V1_Full.FCStd.
+The original battery.py is an early-stage generator that resets V1_Full.
+
+## Phase 4.9 — Motor hardware and wiring clearance
+
+[Full assembly](v1/assembly/V1_Full.FCStd) · [Complete hardware](v1/assembly/V1_Fasteners.FCStd) · [Missing-nut hypothesis](v1/assembly/V1_FastenersAsFound.FCStd) · [Wiring space](v1/assembly/V1_Wiring.FCStd) · [Portable ZIP](v1/V1_Full.zip)
+
+![Wiring reservations and nut interference in two sections](v1/assembly/V1_Installation.png)
+
+The [2017 sketch](v1/source/fasteners/IMG_3116.jpeg) labels the gearbox
+pair M3-8 and measures the M3 hex nut at 5.5 across flats. The
+[kit](v1/source/fasteners/mounting_fastener_dimensions.png) includes M3
+lengths 8, 12, 16 and 20. M4 and M5 shanks exceed the measured openings.
+These are reconstruction choices for the original V1 assembly. Preserve
+the source geometry and check the physical screws before reassembly.
+
+| Joint | Selected hardware for both sides | Evidence |
+|---|---|---|
+| Motor face to plate | 4 × M3×8, threaded gearbox | 17 pitch, 2.5 plate, 5.5 insertion. The sketch and fitting limit agree. |
+| Plate to end wall | 4 × M3×12 plus 4 nuts in the complete model | Two upper holes per side at X ±10.6 and Z 12.2. The grip is 2.5 + 2.5. The exposed ends in the motor 2 photos support the longer screw. |
+| Lower and upper module tabs | 4 × M3×12 plus 4 nuts | Two per seam at Y ±60.75. Both closeup_screw_mating photos show heads above and several mm extending below the nuts. |
+
+[Pololu #3264](https://www.pololu.com/product/3264) specifies a maximum
+6 insertion through the gearbox face. The nominal 8 screw leaves 0.5
+margin. The supplied 25D drawing shows the M3 pair at ±8.5. The motor STEP
+uses a plain diameter 2.5 bore for the first 2.85 of the threaded region.
+For collision checking each gearbox screw uses a diameter 3 grip, a
+diameter 2.5 mating core within that bore and a diameter 3 tip, retaining
+full axial length. This avoids treating intended thread engagement as a
+housing collision. No helical threads or internal gear motion are modeled.
+The estimated button head is diameter 5.7 by 1.65 with a 2 hex socket.
+The closest modeled head-to-hub gap is 3.49 on each side in the static pose.
+
+### Screw length comparison
+
+Edit Lengths in V1_Fasteners. Lengths are measured from under the head.
+The through joints use 5 grip and assumed 2.4 nut thickness. A longer
+screw cannot resolve interference at the seating face of a nut.
+
+| Kit length | Gearbox insertion | Beyond nut | Lower seam screw overlap with base per side (mm³) |
+|---:|---:|---:|---:|
+| 8 | 5.5 | 0.6 | 0 |
+| 12 | 9.5 | 4.6 | 0 |
+| 16 | 13.5 | 8.6 | 0.035 |
+| 20 | 17.5 | 12.6 | 11.173 |
+
+Only 8 satisfies the motor limit. All four end-wall shank lengths clear the
+bottom enclosure. For the lower seam, 16 and 20 reach the sloped base.
+The 12 selection for the upper seam also matches the photographed projection.
+Neither through-screw length was measured directly.
+
+### Interference left in the reconstruction
+
+**Four plate nuts overlap the original printed geometry.** The model keeps
+the intended complete set visible. Orange marks three locations with about
+0.52 mm³ overlap each. Red marks the rear switch-side location (−X,+Y) with
+6.10 mm³. These are sharp hex envelopes at one orientation. The 5.5 nut
+measures about 6.35 across corners, larger than the nominal 5.8 relief.
+Actual chamfers, nut orientation, hole play and print deformation can
+affect seating. The [asymmetric relief](#base-relief-exception) is present
+in the source STL. The model leaves the wall intact. No other positive
+volume collisions were found involving the new hardware or wire blocks.
+
+The motor 1 photo shows one missing nut. The separate V1_FastenersAsFound
+file omits the red nut as a **hypothesis**. The motor 1 side and cause are
+unconfirmed. Open that file separately. V1_Full links only the complete set.
+For V2, provide nut corner and tool clearance in all four locations, check
+the wall remaining around the relief and the motor can, and test a printed
+end-wall sample with the actual hardware. Keep external through fastening.
+
+### Wiring space
+
+V1_Wiring contains 21 native adjustable boxes in five colored groups.
+Inspect dimensions in Length, Width and Height and move individual boxes
+with Placement. These represent occupied or reserved space. Exclude them
+from mass calculations and manufacturing exports.
+
+* Encoder covers two lead exits and the region above the facing encoders.
+* Bundle reserves 62 across for inline connections and 88 for slack below
+  the foam. The upper face is Z = 51, 0.5 below the foam center section.
+* Shield covers the two motor terminal approaches, lower headers, power
+  input and jumper corridor.
+* Signal reserves the Bluetooth tail and IMU jumper turn.
+* Power reserves space from the XT60 pigtails across the upper seam to
+  the rocker, including an approach beside the terminals.
+
+The blocks use photo-based estimates and are fixed in the assembled axle
+frame. Keep chassis Separation and CarrierLayout.TopOffset at zero.
+The narrow USB-side motor-terminal approach is only 3.5 across Y. Check
+wire bends there, at the switch and at both seams with real connectors.
+The blocks do not assign nets, guarantee a continuous route or demonstrate
+that the wired carrier can slide out. Disconnect and move wiring before
+interpreting the earlier bare extraction test.
+
+### Rebuild and verify
+
+In a working copy after Phase 4.8, run installation.py with FreeCAD Python,
+then finish_installation.py with GUI Python for appearance. Run the latter
+with --verify to check the saved visibility. Run installation_view.py to
+frame the new files, generate the section figure and rebuild V1_Full.zip.
+Run verify_installation.py with an optional relocated V1_Full.FCStd path.
+It reports and asserts the four known overlaps explicitly, checks all other
+new pairs for clashes and cycles the screw lengths without saving edits.
+A successful test means the recorded conflicts were reproduced.
