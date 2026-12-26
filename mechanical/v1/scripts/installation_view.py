@@ -1,7 +1,6 @@
 """Render saved wire reservations and section the two switch-side nut pockets."""
 from installation import App, V, FULL, HARDWARE, SPACE
 from electronics_camera import camera
-from carrier import archive
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -76,4 +75,3 @@ for i,(label,value) in enumerate([('Gearbox   •   4 screws','M3 × 8'),('Plate
     fig.text(.94,.295-.065*i,value,ha='right',weight='bold')
 fig.text(.045,.05,'Complete hardware set shown. Wire blocks reserve space only. Nut thickness, head geometry and harness sizes are estimates.',size=10)
 fig.savefig(FULL.with_name('V1_Installation.png'),dpi=150)
-archive()

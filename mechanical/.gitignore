@@ -2,3 +2,5 @@ __pycache__/
 *.FCBak
 *.FCStd[0-9]*
 .DS_Store
+
+/dist/

@@ -1,41 +1,12 @@
-# V1 assembly verification and V2 design checks
+# V1 verification and teardown
 
-[Assembly](assembly/V1_Full.FCStd) · [Portable archive](V1_Full.zip) · [Audit data and file hashes](measurements/V1_Audit.json) · [Teardown evidence](teardown.md)
+[Full assembly](assembly/V1_Full.FCStd) · [Baseline audit and hashes](measurements/V1_Audit.json) · [Build instructions](../common/README.md)
 
-**Disposition — use V1 as the dimensional reference for V2.** Reprinting the
-original geometry will reproduce a known fit problem. The owner confirms
-that mounting the motor plate nuts was difficult because they fouled the
-bottom enclosure. They recall likely removing material by hand. No record
-establishes the shape or extent of the trimming. The saved CAD retains
-the original STL geometry. All lengths here are in mm and masses in kg.
+## Motor nut access
 
-## First V2 priority — motor plate access
+The owner confirmed interference at the plate nuts. A 5.5 AF nut spans about 6.35 across corners. The nominal relief is 5.8 and narrows at the switch-side rear joint. With axes at X = ±10.6 and Z = 12.2, a straight Ø8 tool hits the base and motor at all four locations. V2 must demonstrate actual insertion, tightening and removal on both ends with motors fitted.
 
-![Switch-side cross sections showing a socket intersecting both the enclosure and the motor](measurements/V1_NutAccess.png)
-
-The nut needs space to enter and seat. The tool also needs a path while
-the motor occupies the adjacent bore. The two requirements differ.
-
-* A regular 5.5 across-flats nut spans about 6.35 across corners. V1 has
-  nominal 5.8 relief, reduced further at the rear on the switch side.
-  Use the actual nut, including corners and insertion orientation, for the
-  printed test. Overlap volumes below do not specify how deep to cut.
-* An illustrative 8 outside-diameter socket extending 10 inward from the
-  bearing face hits **both the base and motor at all four positions**.
-  The center distance from axle to screw is √(10.6² + 12.2²) ≈ 16.16.
-  With a diameter 25 motor, a centered round tool has at most 7.32 diameter
-  before working clearance, even if the wall is removed. At the existing
-  centers an 8 tool intrudes about 0.34 radially into the motor.
-* For V2, first try an externally accessible wrench path or relocate the
-  through-bolt centers. For a straight 8 socket, the center distance must
-  exceed 16.5 plus the selected working allowance. Check the revised wall,
-  plate edge, hub and tire together. Keep nuts removable and threads out
-  of the printed plastic.
-* **Acceptance test.** Print both end-wall interfaces in the intended build
-  orientation. Fit actual motors and plates. Start, tighten and remove each
-  nut with the intended tool, with no carving or forced seating. Confirm the
-  motor remains located after repeated removal and that the wheel turns
-  without rubbing. Repeat on the switch-side rear joint specifically.
+![Nut access sections](measurements/V1_NutAccess.png)
 
 ## Whole assembly audit
 
@@ -72,25 +43,19 @@ the full assembly pair count.
 | Carrier withdrawal | After removing the cap and moving loose cables aside, an 80 upward slide clears the torso, switch and remaining fasteners. The model uses compressed lower corners. Actual connector housings and wire slack need a physical service test. |
 | Battery servicing | A bare pack passes through the cap opening. Peeling the two pads, finger access and unplugging the XT60 still require a physical check. |
 
-## Remaining checks before freezing V2 dimensions
+## Evidence and assumptions
 
-| Priority | Evidence and next check |
+| Observations | Reconstruction decision |
 |---|---|
-| Mounting hardware | Measure the actual nut and tool, inspect the trimmed end wall if accessible, and try the printed coupon above. Verify bolt lengths and available tightening access at both chassis seams. |
-| Electrical stack | Estimated RedBoard nut-to-header gap is 0.013. Measure the nut flats and header setback. Verify the 1.9 shield gap with the tallest pins and mated jumpers. Check the USB plug overmold. |
-| Battery and wiring | Proposed XT60 placement leaves 0.4 to the wall. Confirm the closed-cap path, connector grip, slack and lead bends. Test the 3.5 motor terminal corridor, switch leads and lower bundle during withdrawal. |
-| Switch and carrier | Test the opening and snap clips on a printed wall. The drawing implies 0.054 total body width allowance. Use a rigid tray coupon to validate sliding fit, corner relief and the USB stop independently of foam compression. |
-| Balancing and suspension | Verify IMU signs and tilt after mounting. Weigh each assembly and locate its mass center before changing simulator inertia or assessing V2 stability. Check the tether path and attachment separately. The geometry tests do not validate strength. |
+| 1–3, pack | The Turnigy pack has an XT60 pair and separate balance plug. Two hook-and-loop pads sit against the rail wall (−X). Reported gaps of 4 and 10 plus 20 pack depth exceed the 33 opening by 1. Use X = −2.5 and Z = 148 with a 5 recess. [Battery section](assembly/V1_Battery.png) |
+| 4–6, carrier | The 105 × 78 foam is about 4 thick, thinning to 3.5 at the edges. The rigid flush trial overlapped the two stops by 9.8 mm³. Resting on the stops raised the top by 3 and could interfere with the pack. The owner confirmed compressed lower corners and a flush top. The installed model leaves 2 below the battery. [Carrier](assembly/V1_Carrier.png) |
+| 7–11, electronics | The RedBoard sits about 5 above the foam on glued standoffs with an Adafruit Motor Shield v2.3. The MPU6050 and Bluetooth board were glued to the carrier. Model the sensor flat, header down, chip out. The arrows suggest sensor +X toward body +Z and sensor +Y toward body −Y. Check gravity and forward tilt before changing firmware. The actual glue angle is unknown. [Electronics](assembly/V1_Electronics.png) |
+| 12–13, routing | Inline connectors and taped slack cross the lower seam. The 3 encoder gap and 0.5 motor-to-shell clearance exclude flexible leads. Routing solids reserve space only. [Installation](assembly/V1_Installation.png) |
+| 14–15, drive | One exposed thread suggested a missing nut. Preserve the four-nut assembly for comparison. Use the alternate assembly only to study that observation. |
+| Switch | The [rocker model](assembly/V1_Rocker.png) estimates clip and blade profiles from [supplied evidence](../common/source/rocker/). Verify the real bezel and soldered terminals. |
 
-## Repeating the checks
+The measured torso height was about 94 versus 96 in CAD. Preserve the source geometry. The original photo index, rigid fit trials and measurement notes are in Git at `490327e:mechanical/v1/teardown.md`.
 
-Use the FreeCAD Python environment in the [mechanical guide](../README.md#verification-and-rebuild)
-with assertions enabled. From v1/scripts run verify_full.py and
-verify_service.py. Each accepts an optional path to V1_Full.FCStd in an
-extracted archive. The first checks the baseline counts and four known
-clashes. A change to those findings triggers review. The second reports
-tool conflicts and checks rotation bounds, cap separation and tray travel.
-Run service_view.py to regenerate the section image. Run the ten component
-verifiers listed in the [audit data](measurements/V1_Audit.json) as
-verify_NAME.py in separate processes. Keep Separation, HubOutset and
-TopOffset at zero. The audit covers the saved V1 parameter set.
+## Repeat the audit
+
+Run `python common/build.py v1 verify` from mechanical. The ten component tests run in fresh processes, followed by the whole assembly and service checks. The recorded hashes refer to the original file bytes. New FreeCAD saves can differ even when the solids match.

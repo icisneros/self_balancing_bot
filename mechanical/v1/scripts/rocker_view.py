@@ -1,7 +1,6 @@
 """Switch-side camera and presentation of installed dimensions in mm."""
 from rocker import App, FULL, V, SWITCH
 from electronics_camera import camera
-from carrier import archive
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -69,4 +68,3 @@ for x,line in zip([.18,.50,.815],['20.83 × 14.99 bezel','16.42 inside the wall 
     fig.text(x,.16,line,ha='center',weight='bold')
 fig.text(.04,.063,'Nominal installed geometry   /   Clip profile and terminal lengths are estimates. Adhesive around the switch and wiring are omitted.',size=10)
 fig.savefig(FULL.with_name('V1_Rocker.png'),dpi=155)
-archive()

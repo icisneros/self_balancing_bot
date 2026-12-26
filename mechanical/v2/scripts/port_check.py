@@ -1,10 +1,9 @@
 """Verify the shared passage and render its cutaway in Rev 12 assembly coordinates."""
 import views as v
-from battery_bay import cable_port,box,out
-from b2_recess import rounded
+from rebuild import cable_port,box,root,folder
+from rebuild import rounded
 from PIL import Image,ImageDraw,ImageFont
 import json
-folder=out/'review12'
 d=v.App.openDocument(str(folder/'B2_Service.FCStd'))
 # Include the entire seam and the approach on each side. The power route
 # intentionally occupies the aperture. Keep all installed physical objects.
@@ -18,7 +17,7 @@ for n in ('CrownFrame','BatteryFace','Frame','SeatedCover'):
     assert s.isValid() and len(s.Solids)==1
 report=dict(span_mm=106,depth_mm=13,corner_radius_mm=2.5,z_test_mm=[135,148],
             area_mm2=round(probe.Volume/13,2),excluded_route='FromPack',intrusions=hits)
-(folder/'Port.json').write_text(json.dumps(report,indent=2)+'\n')
+(root/'analysis/Port.json').write_text(json.dumps(report,indent=2)+'\n')
 im=Image.new('RGB',(2200,1030),'white')
 draw=ImageDraw.Draw(im)
 def label(x,y,msg,size):
@@ -37,4 +36,4 @@ for i in (0,1):
     label(x,80,['Closed   /   Top view','Hatch moved forward 20 mm'][i],46)
     label(x,898,['106 × 13 mm   •   R2.5 corners','Mint crown   /   Navy hatch lip'][i],37)
 label(1100,986,'B2 Rev 12    •    Floor section at Z 141–146 mm    •    Front toward bottom',33)
-im.save(folder/'CablePort.png')
+im.save(root/'documentation'/'CablePort.png')

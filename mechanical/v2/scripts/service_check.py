@@ -1,5 +1,5 @@
 """Local installation and retention checks in the saved Rev 12 assembly."""
-from service12 import *
+from rebuild import A, V, Part, folder, root, box, cx, cz, moved, bolts, anchors, bore
 import json
 d=A.openDocument(str(folder/'B2_Service.FCStd'))
 
@@ -59,7 +59,7 @@ for i,(y,z) in enumerate(anchors):
 local=[n for n in carrier+['IMUPlug','RadioSocket','ShieldPlug'] if shape(n).BoundBox.YMax>36]
 travel('tray and sockets across switch hardware',combine(local),[n for n in fixed if n!='Frame'],'x',[.25,.5]+list(range(1,32))+[36,42,50])
 put('motion note','Power harness disconnected and parked. Socket sweep includes no wire bends.')
-(folder/'Service.json').write_text(json.dumps(r,indent=2)+'\n')
+(root/'analysis/Service.json').write_text(json.dumps(r,indent=2)+'\n')
 # Positive stops are expected. All other probes must remain unobstructed.
 for name,value in r.items():
     if isinstance(value,dict):assert not value['hits'],name

@@ -99,28 +99,5 @@ def build():
                 out.writestr(name, data)
 
 
-def archive():
-    files = ['V1_Full', 'V1_Chassis', 'V1_Drivetrain', 'V1_Electronics']
-    parts = ['Bottom', 'MotorMount', 'Top', 'Torso', 'Turnigy1000',
-             'V1Hub', 'V1Motor', 'V1Wheel', 'ElectronicsCarrier']
-    with ZipFile(FULL) as full:
-        if b'V1_Fasteners.FCStd' in full.read('Document.xml'):
-            files.extend(['V1_Fasteners','V1_FastenersAsFound','V1_Wiring'])
-        if b'ZupayipaRocker.FCStd' in full.read('Document.xml'):
-            parts.append('ZupayipaRocker')
-        if b'TurnigyHarness.FCStd' in full.read('Document.xml'):
-            parts.append('TurnigyHarness')
-    with ZipFile(ROOT / 'V1_Full.zip', 'w', ZIP_DEFLATED) as z:
-        for folder, names in [('assembly', files), ('parts', parts)]:
-            for name in names:
-                path = ROOT / folder / (name + '.FCStd')
-                z.write(path, path.relative_to(ROOT))
-        for name in ['V1_Battery.png', 'V1_Carrier.png', 'V1_Electronics.png', 'V1_Rocker.png', 'V1_Installation.png']:
-            path = ROOT / 'assembly' / name
-            if path.exists():
-                z.write(path, path.relative_to(ROOT))
-
-
 if __name__ == '__main__':
     build()
-    archive()

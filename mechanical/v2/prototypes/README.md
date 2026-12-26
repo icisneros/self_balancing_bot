@@ -1,6 +1,6 @@
 # B2 Rev 12 • Prototype plan and bench log
 
-The owner selected [B2 Rev 12](../concepts/review12/B2_Service.FCStd). No physical passes are recorded. Start with the [four trial STLs](../concepts/review12/Fit_samples.zip) and [fit instructions](../concepts/review12/README.md). Continue with the [Phase 6 test plan](../documentation/Phase_6.md). Use one line per fit or trial, including failures. Record dimensions in mm, mass in kg and time in seconds.
+No physical passes are recorded. Start with the [four samples](samples/), [assembly guide](../assembly.md) and [acceptance criteria](../requirements.md). Record each trial, including failures, in mm, kg and seconds.
 
 | Revision and requirement | Part, side and tool | Profile and orientation | Nominal / measured | Travel or time | Play, interference, alignment | Pass, fail or open | Next change |
 |---|---|---|---|---|---|---|---|

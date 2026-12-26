@@ -1,8 +1,8 @@
 """Rev 12 cropped mechanical views and exploded radio clamp."""
 import views as v
 from views import mesh
-from service12 import A,V,folder as dest,moved
-from saddle import box,Part
+from rebuild import A,V,folder as dest,moved
+from rebuild import box,Part
 from PIL import Image, ImageDraw, ImageFont
 d=A.openDocument(str(dest/'B2_Service.FCStd'))
 def s(n):return d.getObject(n).Shape.copy()
@@ -46,4 +46,4 @@ radio=pieces(select(('RadioNut','RadioWasher','RadioBolt')),gold)
 tile(2,'HC-05   /   Installed on carrier','Bridge grips the PCB edges below the antenna.',[tray]+board+bridge+radio,(1,-.36,.18),3.4)
 tile(3,'HC-05   /   Exploded','Tray lands, radio, removable bridge and loose nuts.',[tray]+pieces(['Bluetooth'],dark,13)+pieces(['RadioBridge'],teal,31)+pieces(select('RadioNut'),gold,42)+pieces(select('RadioBolt'),gold,-13),(.55,-1,.44),3)
 draw.line((80,860,2240,860),fill='#bed0da',width=3)
-im.save(dest/'Mounts.png')
+im.save(dest.parent/'documentation'/'Mounts.png')

@@ -2,7 +2,7 @@
 from chassis import App, Part, ROOT, FILE, V, R
 from pathlib import Path
 
-SOURCE=ROOT/'source/drivetrain'
+SOURCE=ROOT.parent/'common/source/drivetrain'
 OUTPUT=FILE.with_name('V1_Drivetrain.FCStd')
 PARTS={
     'Motor':'25d-metal-gearmotor-34-47-encoder.step',

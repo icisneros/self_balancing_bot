@@ -1,8 +1,7 @@
 """Static, tool and service checks for the selected B2 assembly."""
-from retention import A,V,Part,disc,box,out,Y,axes,mounts
+from rebuild import A,V,Part,disc,box,root,folder,Y,mounts
 from bay_metrics import measure
 import json
-folder=out/'review12'
 d=A.openDocument(str(folder/'B2_Service.FCStd'))
 parts=[o for o in d.Objects if hasattr(o,'Tint')]
 assert d.RadioSocket.Shape.isValid() and d.RadioSocket.Shape.Volume>0
@@ -31,10 +30,11 @@ def probe(g,y,z,rear,front,tray=False):
     for x in (rear,front-.1):
         ring=disc(x,y,z,3.5,.1).cut(disc(x,y,z,1.8,.1))
         r['areas'].append(round(sum(ring.common(o.Shape).Volume for o in others if ring.BoundBox.intersect(o.Shape.BoundBox))/.1,3))
-for g,rows in axes.items():
-    for x,z,_ in rows:
-        t=5.5 if x<0 else 4
-        for y in (-Y,Y):probe(g,y,z-4,x-t,x+t)
+# Independent installed Z coordinates and bearing faces from sheet 11.
+for group,z,rear,front in [('LowerJoint',45,-15.5,-4.5), ('UpperJoint',150,-15.5,-4.5),
+                           ('Clamps',61,8,16), ('Clamps',131,8,16), ('HatchClamps',167,8,16)]:
+    for y in (-Y,Y):
+        probe(group,y,z,rear,front)
 for y,z in mounts:probe('TrayClamps',y,z,-22,-12,True)
 print(r,flush=True)
 for group,removed,delta in [('Hatch',['HatchClamps'],[.3,1,4,8,14,25,40]),
@@ -59,6 +59,6 @@ print(r,flush=True)
 r['cover_gaps_mm']={n:round(d.getObject(n).Shape.distToShape(d.SeatedCover.Shape)[0],3)
                         for n in ['ShieldPlug','ShieldTurn','MotorShield','IMUPlug']}
 r.update(measure(d))
-(folder/'Checks.json').write_text(json.dumps(r,indent=2)+'\n')
+(root/'analysis/Checks.json').write_text(json.dumps(r,indent=2)+'\n')
 assert not any(r[k] for k in ('static','tools','motion'))
 assert all(abs(a-28.306)<.01 for a in r['areas'])

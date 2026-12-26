@@ -1,6 +1,6 @@
-# B2 Rev 12 • Slicer guide
+# B2 Rev 12 slicer guide
 
-Import the numbered STLs as separate objects in **millimeters at 100% scale**. Print one of each for one chassis. Each part has its own bed origin, so use auto-arrange when importing several. Leave space for skirts, brims and supports. The files represent the selected prototype geometry.
+Import each mesh separately in **mm at 100%**. Arrange one of each numbered part. Origins are independent. Orientations are untested. Check bed size, supports and layer preview before printing.
 
 | File | Bed footprint × height (mm) | Starting orientation |
 |---|---|---|
@@ -15,19 +15,10 @@ Import the numbered STLs as separate objects in **millimeters at 100% scale**. P
 | 09_BatteryCrown.stl | 58 × 136 × 48 | Rear wall down, hatch opening up |
 | 10_BatteryHatch.stl | 43 × 136 × 14 | Exterior down |
 
-**Optional** — optional/IMU_InsulatingRing_x2.stl contains one 4 OD × 2.7 ID × 1 ring. Use two if printing these instead of fitting purchased insulating washers. Verify bore size, flat seating and insulation before installing. The radial wall is only 0.65 mm.
+The optional ring file contains one Ø4 × Ø2.7 × 1 ring. Print two or use insulating washers. Verify the 0.65 wall, seating and insulation.
 
-## Matching crown and hatch
+**Print 09 and 10 as a pair.** Both form the 106 × 13 cable passage with R2.5 corners. Compare crown rear-down and floor-down for bridging across the long rail.
 
-Use the updated **09_BatteryCrown** and **10_BatteryHatch** together. Both contribute to the 106 × 13 mm cable opening with R2.5 corners, previously 36 × 13 mm. The middle frame and cover already provide clearance. No other part needs reprinting for this change. Inspect the long opening in layer preview for unsupported spans, especially with the rear of the crown on the bed. Compare a floor-down slice before choosing supports.
+Print the switch and radio samples first. Check encoder openings, panel pockets, suspension bars and strap slots. Verify that supports can be removed. The tub includes the saddles and the cover includes the flush field. Provide liners, pads, strap, fasteners and electronics separately.
 
-## Before printing
-
-- Preview each slice. Check the motor header openings, frame recesses, panel pockets, suspension bars and battery strap passages. Keep supports removable. The crown is rear down to reduce bridging across the full cavity. Inspect its projecting hatch edges and compare floor-down if needed.
-- The motor saddles are integral to the tub. The middle cover includes the flush decorative field as one solid. Color assignments do not carry into STL.
-- Supply compliant liners, foam supports, strap, screws, nuts, washers and electronics separately. Allow for printer tolerances. No fit compensation or slicer settings are baked into these files.
-- Test the rocker and radio against their local coupons before committing to the entire frame and tray. Confirm the actual motor fit and encoder plug path. Suspension strength has not been qualified.
-
-## Export checks
-
-The source is B2_Service.FCStd. Each exported STL was reopened in FreeCAD and checked for one connected closed solid, positive volume, non-manifold geometry, self-intersections, bed height and dimensional agreement. See manifest.json for source objects, quantities, bounding sizes and volume differences. The starting orientations have not been test-printed.
+See manifest.json for quantities, dimensions and volume checks. The meshes have no printer compensation. Physical fits and suspension strength remain open.

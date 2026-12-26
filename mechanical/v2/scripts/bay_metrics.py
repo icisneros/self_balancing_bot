@@ -1,5 +1,5 @@
 """Clear volume behind the shut door and through-hatch swept envelopes."""
-from b2_recess import A,V,Part,box,out
+from rebuild import A,V,Part,box
 def measure(d):
     r={}
     for name,doc in [('after',d)]:

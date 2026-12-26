@@ -2,7 +2,7 @@
 from tempfile import TemporaryDirectory
 import FreeCAD as App
 import Part, Mesh, MeshPart
-import json, shutil, zipfile
+import json, shutil
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[1]
@@ -51,7 +51,7 @@ def export(doc,tmp):
     (tmp/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 
 def main():
-    doc=App.openDocument(str(root/'concepts/review12/B2_Service.FCStd'))
+    doc=App.openDocument(str(root/'assembly/B2_Service.FCStd'))
     with TemporaryDirectory() as folder:
         tmp=Path(folder)
         export(doc,tmp)
@@ -60,9 +60,5 @@ def main():
                 out=dest/path.relative_to(tmp)
                 out.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(path,out)
-        with zipfile.ZipFile(dest/'B2_Rev12_STLs.zip','w',zipfile.ZIP_DEFLATED) as z:
-            for path in sorted(tmp.rglob('*')):
-                if path.is_file():z.write(path,path.relative_to(tmp))
-            if (dest/'README.md').exists():z.write(dest/'README.md','README.md')
     App.closeDocument(doc.Name)
 if __name__=='__main__':main()

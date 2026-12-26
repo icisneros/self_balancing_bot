@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw,ImageFont
 import sys
-out=Path(__file__).resolve().parents[1]/'concepts'
+out=Path(__file__).resolve().parents[1]/'assembly'
 def render(direction,mode):
     assert mode==0
     models=[(m,c) for _,_,m,c in items]

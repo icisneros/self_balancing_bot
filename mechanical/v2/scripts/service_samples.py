@@ -1,9 +1,9 @@
 """Small bench fit coupons. STL coordinates in mm, first-layer face at Z=0."""
-from service12 import *
+from rebuild import A,V,folder,root,box
 import MeshPart,Mesh,json
 d=A.openDocument(str(folder/'B2_Service.FCStd'))
-samples=folder/'samples'
-samples.mkdir(exist_ok=True)
+samples=root/'prototypes/samples'
+samples.mkdir(parents=True,exist_ok=True)
 items={}
 for n,cut,axis,angle in [
         ('Frame',box(-14,55,72,26,13,54),V(1,0,0),90),

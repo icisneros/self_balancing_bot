@@ -3,7 +3,7 @@ from carrier import App, ROOT, PACKAGE, length
 from battery import Part, V
 import Mesh
 
-SOURCE = ROOT / 'source/electronics'
+SOURCE = ROOT.parent/'common/source/electronics'
 X = V(1, 0, 0)
 # Coordinates in each board: depth out from foam, across, down from top.
 def box(x, u, v, d, w, h):

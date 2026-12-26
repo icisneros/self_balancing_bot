@@ -1,7 +1,6 @@
 """Installed power system from the linked FreeCAD documents."""
 from battery import App, FULL, V
 from power_install import KIT
-from carrier import archive
 from electronics_camera import camera
 import matplotlib
 matplotlib.use('Agg')
@@ -76,4 +75,3 @@ fig.text(.635,.215,'Their positions overlap in this view at different heights.')
 fig.text(.635,.157,'0.4 mm estimated XT60 wall clearance',color='#a34a21',weight='bold')
 fig.text(.04,.042,'Proposed lead routing only. Connector dimensions, wire bends and pad footprints are estimates. Robot-side leads stop at short pigtails.',size=10)
 fig.savefig(FULL.with_name('V1_Battery.png'),dpi=155)
-archive()

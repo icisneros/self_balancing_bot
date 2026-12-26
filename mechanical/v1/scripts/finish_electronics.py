@@ -47,3 +47,9 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # Avoid Qt teardown crashes on macOS only after all checks and saves succeeded.
+    import os, sys
+    if os.getenv("QT_QPA_PLATFORM") == "offscreen":
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(0)

@@ -17,4 +17,4 @@ Physical parameters and IMU mounting are configured in [simulator/robot.yaml](si
 ## Mechanical design
 
 Use **millimeters (mm)** for lengths and **kilograms (kg)** for mass in all
-mechanical designs. See the [V1 FreeCAD reference and measurement notes](mechanical/README.md).
+mechanical designs. See the [V1 and V2 CAD, engineering drawings and build instructions](mechanical/README.md).
