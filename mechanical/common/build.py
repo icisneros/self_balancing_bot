@@ -27,8 +27,10 @@ def package(target, base, files, temp):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('design', choices=['v1','v2'])
-    parser.add_argument('action', choices=['rebuild','verify','drawings','release'])
+    parser.add_argument('action', choices=['rebuild','verify','drawings','release','guide'])
     args = parser.parse_args()
+    if args.action=='guide' and args.design!='v2':
+        parser.error('Only V2 has a picture guide')
     version = args.design
     first = version == 'v1'
     tag = version.upper()
@@ -39,7 +41,7 @@ def main():
     print('Output',result,flush=True)
     fc = Path(os.getenv('FREECAD_ROOT','/Applications/FreeCAD.app/Contents/Resources'))
     exe = fc/'bin/python'
-    if args.action!='verify':
+    if args.action not in ('verify','guide'):
         from importlib.util import find_spec
         if any(find_spec(name) is None for name in ('reportlab','pypdf')):
             parser.error('Install reportlab and pypdf in this Python environment. See common/README.md.')
@@ -74,6 +76,15 @@ def main():
                                cwd=work,stdout=log,stderr=subprocess.STDOUT)
 
         full = Path('assembly')/('V1_Full.FCStd' if first else 'B2_Service.FCStd')
+        if args.action == 'guide':
+            # Check that every shown move is clear, then draw the guide from the saved CAD.
+            shutil.copy2(source/full,work/full)
+            run('guide_steps')
+            studio = tmp/'studio'
+            subprocess.run([os.getenv('CXX','c++'),'-std=c++17','-O3',common/'drawing/studio.cpp','-o',studio],check=True)
+            run('guide',studio,result/'V2_Assembly.pdf')
+            print('PASS',result,flush=True)
+            return
         if args.action == 'rebuild':
             if first:
                 for step in ('build motor_mount bottom upper chassis drivetrain battery carrier '

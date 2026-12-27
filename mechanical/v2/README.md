@@ -1,6 +1,6 @@
 # V2 chassis · B2 Rev 13
 
-[FreeCAD assembly](assembly/B2_Service.FCStd) · [13-sheet PDF](drawings/V2_Engineering.pdf) · [TechDraw book](drawings/V2_Drawings.FCStd) · [Print files](stl_files/) · [Prototype log](prototypes/README.md)
+[FreeCAD assembly](assembly/B2_Service.FCStd) · [Picture assembly guide](documentation/V2_Assembly.pdf) · [13-sheet PDF](drawings/V2_Engineering.pdf) · [TechDraw book](drawings/V2_Drawings.FCStd) · [Print files](stl_files/) · [Prototype log](prototypes/README.md)
 
 The selected prototype has independent front covers for electronics and battery access. Overall size is 70 deep × 173.7 wide × 235 high, excluding routing. Physical fit, strength and balance remain unverified. Arduino fixing and reset access are deferred.
 
@@ -27,4 +27,4 @@ The selected prototype has independent front covers for electronics and battery 
 
 Sheets 01–02 show the assembly and BOM, 03–10 detail the printed parts, 11 lists fasteners, 12 covers assembly and inspection and 13 details the motor retainer. Rev B is a nominal prototype issue. The editable geometry lives in [rebuild.py](scripts/rebuild.py). The standalone CAD contains generated solids.
 
-Run `python common/build.py v2 rebuild` from mechanical with the [documented environment](../common/README.md). Use `v2 release` for engineering, full-size mesh and sample ZIPs. No V1 files are required.
+Run `python common/build.py v2 rebuild` from mechanical with the [documented environment](../common/README.md). Use `v2 guide` to redraw the picture guide. Its steps live in [guide_steps.py](scripts/guide_steps.py). Copy the new PDF to `documentation/`. Use `v2 release` for engineering, full-size mesh and sample ZIPs. No V1 files are required.

@@ -1,8 +1,10 @@
 # B2 Rev 13 assembly and service
 
-[Engineering sheets](drawings/V2_Engineering.pdf) · [Fit samples](prototypes/samples/) · [Bench log](prototypes/README.md)
+[Picture guide, 21 steps](documentation/V2_Assembly.pdf) · [Engineering sheets](drawings/V2_Engineering.pdf) · [Fit samples](prototypes/samples/) · [Bench log](prototypes/README.md)
 
 Use mm and the installed coordinates on sheet 01. Disconnect power before service. Start with the coupons and a dummy pack. Record measured fits, including failures.
+
+The picture guide leaves out wiring. It fits the wheels after the crown, so the robot stands flat while you work. The set screws stay reachable from above.
 
 ## Drive and frame
 

@@ -18,6 +18,7 @@ Replace `rebuild` with any action below. Each run prints its own output director
 | verify | Checks the saved assembly in a temporary copy. V2 also regenerates meshes and compares their nominal data and analysis with the saved results. No drawing dependencies needed. |
 | drawings | Projects the saved CAD, writes individual PDFs and SVGs, a combined PDF and an embedded TechDraw book. Reopens the book separately. |
 | release | Verifies saved CAD, creates drawings, packages and extracts ZIPs, then checks the portable assemblies. |
+| guide | V2 only. Checks that each step in the picture guide has a clear path, then draws `V2_Assembly.pdf` from the saved CAD. Needs a C++ compiler, no drawing dependencies. Takes three to four minutes. |
 
 The two drawing books contain static SVG artwork. Edit dimensions and annotations in the corresponding scripts before issuing a changed design. Print at actual size on A3. Review every page after geometry changes.
 
