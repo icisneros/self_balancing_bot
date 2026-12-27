@@ -1,0 +1,419 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "60d211d7-4cb9-44f1-8856-3a1a7abc09a9")
+	(paper "A4")
+	(title_block
+		(title "System overview")
+		(rev "V1")
+		(company "Self-balancing bot   /   2017–18")
+		(comment 1 "Historical wiring   |   See README for uncertainties")
+	)
+	(lib_symbols)
+	(text "Adafruit v2.3   →   two Pololu #3264"
+		(exclude_from_sim no)
+		(at 34.29 118.11 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "04a8b7d6-5d17-4d29-8df1-eac02536ef64")
+	)
+	(text "M2 right   •   D5 / D4 feedback"
+		(exclude_from_sim no)
+		(at 34.29 135.89 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "0824fd49-54f1-4aef-8637-7c44604d44c8")
+	)
+	(text "Last recorded adjustment    14.26 V"
+		(exclude_from_sim no)
+		(at 34.29 76.2 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "0b8afc9c-ca8f-4501-9589-7f7bb13aba92")
+	)
+	(text "M1 left   •   D8 / D9 feedback"
+		(exclude_from_sim no)
+		(at 34.29 127 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "1114a9a3-10f1-41eb-9fbf-e24115b367b3")
+	)
+	(text "A4 + A5 share the shield bus."
+		(exclude_from_sim no)
+		(at 165.1 67.31 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "21ada203-aec4-4029-a516-448e641a4ba9")
+	)
+	(text "14.26 V exceeds the shield rating. Read design_review.md before use."
+		(exclude_from_sim no)
+		(at 20.32 170.18 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "2b613cd5-4d8b-4723-aa78-8ac403063202")
+	)
+	(text "Nunchuk on local A4 + A5."
+		(exclude_from_sim no)
+		(at 165.1 127 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "5197c09a-a3e1-470c-b87e-676ddcdf2736")
+	)
+	(text "RedBoard   /   GY-521   /   HC-05"
+		(exclude_from_sim no)
+		(at 165.1 58.42 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "52481ebb-ed82-4b00-a4f2-d9f2c95e8404")
+	)
+	(text "Turnigy 3S   →   rocker   →   S18V20AHV"
+		(exclude_from_sim no)
+		(at 34.29 58.42 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "54349aad-746c-48bb-ab8a-1a0639c94de6")
+	)
+	(text "01   /   System overview"
+		(exclude_from_sim no)
+		(at 19.05 20.32 0)
+		(effects
+			(font
+				(size 2.8 2.8)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "5867c14e-4e6a-4f61-b9c4-71557186548b")
+	)
+	(text "Self-balancing bot   /   V1     •     Wiring reconstructed from the May 2017 – February 2018 engineering log"
+		(exclude_from_sim no)
+		(at 19.05 27.94 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "775ded70-a8c9-4fb7-b703-74ded866aa71")
+	)
+	(text "Open a sheet above for its wiring. Arrow labels cross sheet boundaries."
+		(exclude_from_sim no)
+		(at 20.32 165.1 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "8e386fff-4c1a-4909-a5dd-3fda79cf874c")
+	)
+	(text "VM feeds both shield and RedBoard."
+		(exclude_from_sim no)
+		(at 34.29 67.31 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "ae6b1c38-73d0-4b5f-bae2-6f4b55e23244")
+	)
+	(text "D2 receives the IMU interrupt."
+		(exclude_from_sim no)
+		(at 165.1 76.2 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "c92e2fbe-fb5a-4fd0-a7b6-642cf623d21f")
+	)
+	(text "Cheerwing 1S   →   Pro Mini   /   HC-05"
+		(exclude_from_sim no)
+		(at 165.1 118.11 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "c9337658-e837-4632-aa3f-b6f8f80d7994")
+	)
+	(text "Wireless link only. Separate ground."
+		(exclude_from_sim no)
+		(at 165.1 135.89 0)
+		(effects
+			(font
+				(size 1.54 1.54)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "ddb339ee-3e0f-4666-8e87-49fb0df8701e")
+	)
+	(text "HISTORICAL WIRING   /   OVERVOLTAGE WARNING"
+		(exclude_from_sim no)
+		(at 20.32 158.75 0)
+		(effects
+			(font
+				(size 1.7 1.7)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "ee7d50b7-ef5d-4f2b-9302-d2eab8cedf28")
+	)
+	(polyline
+		(pts
+			(xy 19.05 33.02) (xy 276.86 33.02)
+		)
+		(stroke
+			(width 0.45)
+			(type default)
+		)
+		(uuid "2adf36a5-9424-40e3-b354-e2c755591dae")
+	)
+	(sheet
+		(at 27.94 109.22)
+		(size 105.41 36.83)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "142b25d9-c43a-428d-9cf2-ea3d6f147fdc")
+		(property "Sheetname" "04   Motor drive and feedback"
+			(at 27.94 105.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.8 1.8)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "motor_drive.kicad_sch"
+			(at 27.94 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v1"
+				(path "/60d211d7-4cb9-44f1-8856-3a1a7abc09a9"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 158.75 49.53)
+		(size 105.41 36.83)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "52d53c8d-5001-455c-869b-e72f4fa332e3")
+		(property "Sheetname" "03   Control electronics"
+			(at 158.75 45.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.8 1.8)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "control_electronics.kicad_sch"
+			(at 158.75 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v1"
+				(path "/60d211d7-4cb9-44f1-8856-3a1a7abc09a9"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 27.94 49.53)
+		(size 105.41 36.83)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "72bba3c1-2280-4b17-a4e4-60567a4ce118")
+		(property "Sheetname" "02   Power distribution"
+			(at 27.94 45.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.8 1.8)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "power_distribution.kicad_sch"
+			(at 27.94 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v1"
+				(path "/60d211d7-4cb9-44f1-8856-3a1a7abc09a9"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 158.75 109.22)
+		(size 105.41 36.83)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "de6b97b6-1507-4841-9e8a-39b7a0c6153a")
+		(property "Sheetname" "05   Handheld controller"
+			(at 158.75 105.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.8 1.8)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "remote_controller.kicad_sch"
+			(at 158.75 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v1"
+				(path "/60d211d7-4cb9-44f1-8856-3a1a7abc09a9"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

@@ -1,0 +1,2576 @@
+(kicad_symbol_lib
+	(version 20251024)
+	(generator "kicad_symbol_editor")
+	(generator_version "10.0")
+	(symbol "Adafruit_v23"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 0 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Adafruit_v23"
+			(at 0 45.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Adafruit_v23_0_1"
+			(rectangle
+				(start -26.67 43.18)
+				(end 26.67 -43.18)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "Adafruit_v23_1_1"
+			(pin passive line
+				(at -31.75 33.02 0)
+				(length 5.08)
+				(name "VM_+"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -31.75 25.4 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -31.75 12.7 0)
+				(length 5.08)
+				(name "Logic_5V"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -31.75 0 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -31.75 -7.62 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 31.75 30.48 180)
+				(length 5.08)
+				(name "M1_black"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 31.75 22.86 180)
+				(length 5.08)
+				(name "M1_red"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 31.75 -24.13 180)
+				(length 5.08)
+				(name "M2_black"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 31.75 -31.75 180)
+				(length 5.08)
+				(name "M2_red"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Cheerwing_1S"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "BT"
+			(at 0 19.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Cheerwing_1S"
+			(at 0 15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Cheerwing_1S_0_1"
+			(rectangle
+				(start -17.78 12.7)
+				(end 17.78 -12.7)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "Cheerwing_1S_1_1"
+			(pin passive line
+				(at 22.86 6.35 180)
+				(length 5.08)
+				(name "Red_+"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 22.86 -6.35 180)
+				(length 5.08)
+				(name "Black_−"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "DSD_HC05"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 0 27.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "DSD_HC05"
+			(at 0 24.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "DSD_HC05_0_1"
+			(rectangle
+				(start -15.24 21.59)
+				(end 15.24 -21.59)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "DSD_HC05_1_1"
+			(pin passive line
+				(at -20.32 15.24 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 7.62 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -20.32 0 0)
+				(length 5.08)
+				(name "TXD"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 -7.62 0)
+				(length 5.08)
+				(name "RXD"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -20.32 -15.24 0)
+				(length 5.08)
+				(name "STATE"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 15.24 180)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Kootek_GY521"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 0 26.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Kootek_GY521"
+			(at 0 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Kootek_GY521_0_1"
+			(rectangle
+				(start -20.32 20.32)
+				(end 20.32 -20.32)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "Kootek_GY521_1_1"
+			(pin bidirectional line
+				(at -25.4 5.08 0)
+				(length 5.08)
+				(name "SDA"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -25.4 -2.54 0)
+				(length 5.08)
+				(name "SCL"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -25.4 -10.16 0)
+				(length 5.08)
+				(name "INT"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 12.7 180)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -5.08 180)
+				(length 5.08)
+				(name "AD0"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "XDA"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "XCL"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Nunchuk"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 0 26.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Nunchuk"
+			(at 0 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Nunchuk_0_1"
+			(rectangle
+				(start -22.86 20.32)
+				(end 22.86 -20.32)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "Nunchuk_1_1"
+			(pin passive line
+				(at 27.94 15.24 180)
+				(length 5.08)
+				(name "Red_/_VCC"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 7.62 180)
+				(length 5.08)
+				(name "White_/_GND"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 27.94 0 180)
+				(length 5.08)
+				(name "Green_/_SDA"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 27.94 -7.62 180)
+				(length 5.08)
+				(name "Yellow_/_SCL"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -15.24 180)
+				(length 5.08)
+				(name "Black"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Pololu_3264"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "M"
+			(at 0 26.67 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Pololu_3264"
+			(at 0 22.86 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Pololu_3264_0_1"
+			(rectangle
+				(start -22.86 20.32)
+				(end 22.86 -20.32)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "Pololu_3264_1_1"
+			(pin passive line
+				(at -27.94 7.62 0)
+				(length 5.08)
+				(name "Black"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -27.94 0 0)
+				(length 5.08)
+				(name "Red"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 11.43 180)
+				(length 5.08)
+				(name "Blue_/_VCC"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 3.81 180)
+				(length 5.08)
+				(name "Green_/_GND"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 27.94 -3.81 180)
+				(length 5.08)
+				(name "Yellow_/_A"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 27.94 -11.43 180)
+				(length 5.08)
+				(name "White_/_B"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "ProMini"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 0 27.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "ProMini"
+			(at 0 24.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "ProMini_0_1"
+			(rectangle
+				(start -20.32 21.59)
+				(end 20.32 -21.59)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "ProMini_1_1"
+			(pin passive line
+				(at -25.4 12.7 0)
+				(length 5.08)
+				(name "RAW"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -25.4 0 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -25.4 -12.7 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 25.4 0 180)
+				(length 5.08)
+				(name "D2_/_RX"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -7.62 180)
+				(length 5.08)
+				(name "D3_/_TX"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 15.24 180)
+				(length 5.08)
+				(name "A4_/_SDA"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 25.4 7.62 180)
+				(length 5.08)
+				(name "A5_/_SCL"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 0 7.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -3.81 1.27)
+				(end 3.81 -1.27)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at -8.89 0 0)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 8.89 0 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "RedBoard"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 0 49.53 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "RedBoard"
+			(at 0 45.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "RedBoard_0_1"
+			(rectangle
+				(start -24.13 43.18)
+				(end 24.13 -43.18)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "RedBoard_1_1"
+			(pin passive line
+				(at -29.21 35.56 0)
+				(length 5.08)
+				(name "DC_+"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -29.21 27.94 0)
+				(length 5.08)
+				(name "DC_−_/_GND"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -29.21 17.78 0)
+				(length 5.08)
+				(name "5V"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -29.21 10.16 0)
+				(length 5.08)
+				(name "3V3"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -29.21 -5.08 0)
+				(length 5.08)
+				(name "D8"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -29.21 -12.7 0)
+				(length 5.08)
+				(name "D9"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -29.21 -22.86 0)
+				(length 5.08)
+				(name "D5"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -29.21 -30.48 0)
+				(length 5.08)
+				(name "D4"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 29.21 35.56 180)
+				(length 5.08)
+				(name "A4_/_SDA"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 29.21 27.94 180)
+				(length 5.08)
+				(name "A5_/_SCL"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 29.21 20.32 180)
+				(length 5.08)
+				(name "D2_/_INT0"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 29.21 -10.16 180)
+				(length 5.08)
+				(name "D10_/_RX"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 29.21 -17.78 180)
+				(length 5.08)
+				(name "D11_/_TX"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Rocker"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "SW"
+			(at 0 10.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Rocker"
+			(at 0 6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Rocker_0_1"
+			(polyline
+				(pts
+					(xy -5.08 0) (xy 3.81 3.81)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Rocker_1_1"
+			(pin passive line
+				(at -10.16 0 0)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "S18V20AHV"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at 0 21.59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "S18V20AHV"
+			(at 0 17.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "S18V20AHV_0_1"
+			(rectangle
+				(start -22.86 15.24)
+				(end 22.86 -15.24)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "S18V20AHV_1_1"
+			(pin passive line
+				(at -27.94 7.62 0)
+				(length 5.08)
+				(name "VIN"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -27.94 -7.62 0)
+				(length 5.08)
+				(name "GND_in"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at 27.94 7.62 180)
+				(length 5.08)
+				(name "VOUT"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 27.94 -7.62 180)
+				(length 5.08)
+				(name "GND_out"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Status_LED"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Status_LED"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Status_LED_0_1"
+			(polyline
+				(pts
+					(xy -5.08 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.54) (xy -2.54 -2.54)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 2.54) (xy 2.54 0)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -2.54) (xy 2.54 0)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -2.54) (xy 2.54 -5.08)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 5.08 0)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 5.08 -5.08)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -5.08) (xy 1.27 -5.08)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -5.08) (xy 3.81 -5.08)
+				)
+				(stroke
+					(width 0.24)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Status_LED_1_1"
+			(pin passive line
+				(at -10.16 0 0)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Turnigy_3S"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "BT"
+			(at 0 19.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "Turnigy_3S"
+			(at 0 15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Turnigy_3S_0_1"
+			(rectangle
+				(start -16.51 12.7)
+				(end 16.51 -12.7)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "Turnigy_3S_1_1"
+			(pin passive line
+				(at 21.59 6.35 180)
+				(length 5.08)
+				(name "JST_+"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 21.59 -6.35 180)
+				(length 5.08)
+				(name "JST_−"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "XT60"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "J"
+			(at 0 19.05 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+					(bold yes)
+				)
+			)
+		)
+		(property "Value" "XT60"
+			(at 0 15.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.4 1.4)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "XT60_0_1"
+			(rectangle
+				(start -15.24 12.7)
+				(end 15.24 -12.7)
+				(stroke
+					(width 0.3)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "XT60_1_1"
+			(pin passive line
+				(at -20.32 6.35 0)
+				(length 5.08)
+				(name "IN_+"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -20.32 -6.35 0)
+				(length 5.08)
+				(name "IN_−"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 6.35 180)
+				(length 5.08)
+				(name "OUT_+"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 20.32 -6.35 180)
+				(length 5.08)
+				(name "OUT_−"
+					(effects
+						(font
+							(size 1.32 1.32)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.2 1.2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
