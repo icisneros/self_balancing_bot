@@ -1,6 +1,6 @@
 # B2 Rev 13 • Prototype plan and bench log
 
-No physical passes are recorded. Start with the [four samples](samples/), [assembly guide](../assembly.md) and [acceptance criteria](../requirements.md). Record each trial, including failures, in mm, kg and seconds.
+No physical passes are recorded. Start with the [four samples](samples/), [assembly guide](../documentation/V2_Assembly.pdf) and [acceptance criteria](../requirements.md). Record each trial, including failures, in mm, kg and seconds.
 
 | Revision and requirement | Part, side and tool | Profile and orientation | Nominal / measured | Travel or time | Play, interference, alignment | Pass, fail or open | Next change |
 |---|---|---|---|---|---|---|---|
