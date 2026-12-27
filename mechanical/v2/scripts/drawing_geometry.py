@@ -34,8 +34,8 @@ def section(key,names,axis,pos,indices):
     out[key]=paths
 
 # Share the slicer job order, quantities and composite cover, before any bed rotations.
-assert [stem[:2] for stem, *_ in jobs[:-1]] == [f'{i:02}' for i in range(1,11)]
-assert [qty for *_, qty in jobs] == [1]*10+[2]
+assert [stem[:2] for stem, *_ in jobs[:-1]] == [f'{i:02}' for i in range(1,12)]
+assert [qty for *_, qty in jobs] == [1]*11+[2]
 parts=[]
 for _, names, _, _, _ in jobs:
     solid=shape(names[0])
@@ -47,7 +47,8 @@ views={'F':((1,0,0),),'L':((0,1,0),),'R':((0,-1,0),),'P':((0,0,1),(-1,0,0)),'I':
 for i,s in enumerate(parts,1):
     for v in 'FLRPI':
         project(str(i)+v,s,*views[v])
-section('saddle',['MotorTub','LeftLiner'],(0,1,0),24,(0,2))
+section('saddle',['MotorTub','MotorRetainer','RetainerBolt002','RetainerBolt003','RetainerNut002','RetainerNut003','LeftMotor'],(0,1,0),24,(0,2))
+section('gusset',['MotorTub'],(0,1,0),52.7,(0,2))
 section('split',['CrownFrame','BatteryFace'],(0,0,1),144.5,(1,0))
 section('seam',['MotorTub','Frame','CrownFrame','BatteryFace','SeatedCover'],(0,1,0),61.5,(0,2))
 section('seat',['Frame','BezelKeeper'],(0,0,1),99,(0,1))

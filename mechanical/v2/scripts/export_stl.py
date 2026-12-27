@@ -1,4 +1,4 @@
-"""Export B2 Rev 12 solids in bed coordinates. Use FreeCAD's bundled Python."""
+"""Export B2 Rev 13 solids in bed coordinates. Use FreeCAD's bundled Python."""
 from tempfile import TemporaryDirectory
 import FreeCAD as App
 import Part, Mesh, MeshPart
@@ -20,6 +20,7 @@ jobs=[
     ('08_BluetoothBridge',['RadioBridge'],Y,90,1),
     ('09_BatteryCrown',['CrownFrame'],Y,-90,1),
     ('10_BatteryHatch',['BatteryFace'],Y,90,1),
+    ('11_MotorRetainer',['MotorRetainer'],X,0,1),
     ('optional/IMU_InsulatingRing_x2',['InsulatingRing'],Y,-90,2),
 ]
 def export(doc,tmp):

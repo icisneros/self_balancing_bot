@@ -1,4 +1,4 @@
-"""Local installation and retention checks in the saved Rev 12 assembly."""
+"""Local installation and retention checks in the saved Rev 13 assembly."""
 from rebuild import A, V, Part, folder, root, box, cx, cz, moved, bolts, anchors, bore
 import json
 d=A.openDocument(str(folder/'B2_Service.FCStd'))

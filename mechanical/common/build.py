@@ -134,7 +134,7 @@ def main():
             run('drawing_book',drawings)
             book = tag+'_Drawings.FCStd'
             shutil.copyfile(drawings/book,tmp/book)
-            run('check_book',tmp/book,'9' if first else '12')
+            run('check_book',tmp/book,'9' if first else '13')
         if args.action=='release':
             if first:
                 audit=json.loads((source/'measurements/V1_Audit.json').read_text())
@@ -143,7 +143,7 @@ def main():
                 run('verify_full',extracted/full)
                 run('verify_service',extracted/full)
             else:
-                for folder,name in [('stl_files','B2_Rev12_STLs'),('prototypes/samples','Fit_samples')]:
+                for folder,name in [('stl_files','B2_Rev13_STLs'),('prototypes/samples','Fit_samples')]:
                     base=work/folder
                     shutil.copyfile(source/folder/'README.md',base/'README.md')
                     package(result/(name+'.zip'),base,[p for p in base.rglob('*') if p.is_file()],tmp)

@@ -1,4 +1,4 @@
-"""Rev 12 cropped mechanical views and exploded radio clamp."""
+"""Rev 13 cropped mechanical views and exploded radio clamp."""
 import views as v
 from views import mesh
 from rebuild import A,V,folder as dest,moved
@@ -47,3 +47,14 @@ tile(2,'HC-05   /   Installed on carrier','Bridge grips the PCB edges below the 
 tile(3,'HC-05   /   Exploded','Tray lands, radio, removable bridge and loose nuts.',[tray]+pieces(['Bluetooth'],dark,13)+pieces(['RadioBridge'],teal,31)+pieces(select('RadioNut'),gold,42)+pieces(select('RadioBolt'),gold,-13),(.55,-1,.44),3)
 draw.line((80,860,2240,860),fill='#bed0da',width=3)
 im.save(dest.parent/'documentation'/'Mounts.png')
+# Drive retainer and battery straps, two tiles.
+im=Image.new('RGB',(2320,880),'white')
+draw=ImageDraw.Draw(im)
+half=box(-30,-70,-20,60,140,75)
+motors=pieces(['LeftMotor','RightMotor'],dark)
+cap=pieces(['MotorRetainer'],teal)+pieces(select(('RetainerBolt','RetainerNut')),gold)
+tub=[(s('MotorTub').cut(box(17.5,-70,-20,20,140,80)),blue)]
+tile(0,'Motor retainer   /   Front wall cut away','One cap holds both motors. Four recessed M3 × 12 screws.',tub+motors+cap,(1,-.38,.62),2)
+pack=pieces(['Battery'],'3388db')+pieces(select(('Tie','Overlap')),'ee843d')
+tile(1,'Battery bay   /   Hatch and leads hidden','Two straps. Four stations. Nuts load from the sides.',pieces(['CrownFrame'],'83cbb9')+pack+pieces(['KitNut006','KitNut009','KitNut002','KitNut003'],gold),(1,-.42,.3),2)
+im.save(dest.parent/'documentation'/'Retention.png')

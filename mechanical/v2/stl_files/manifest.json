@@ -9,9 +9,9 @@
       136.0,
       67.0
     ],
-    "facets": 3828,
-    "volume_mm3": 66947.9922,
-    "volume_error_percent": 0.00205
+    "facets": 6660,
+    "volume_mm3": 77268.3359,
+    "volume_error_percent": 0.00649
   },
   "02_LeftMotorPlate.stl": {
     "objects": [
@@ -51,9 +51,9 @@
       136.0,
       34.0
     ],
-    "facets": 9180,
-    "volume_mm3": 96992.4688,
-    "volume_error_percent": 0.00126
+    "facets": 9196,
+    "volume_mm3": 96883.7422,
+    "volume_error_percent": 0.00146
   },
   "05_MiddleCover.stl": {
     "objects": [
@@ -62,13 +62,13 @@
     ],
     "quantity": 1,
     "size_mm": [
-      104.0,
+      103.4,
       136.0,
       17.0
     ],
     "facets": 7554,
-    "volume_mm3": 63370.3008,
-    "volume_error_percent": 0.00109
+    "volume_mm3": 62970.4805,
+    "volume_error_percent": 0.00094
   },
   "06_ElectronicsTray.stl": {
     "objects": [
@@ -122,9 +122,9 @@
       136.0,
       48.0
     ],
-    "facets": 11638,
-    "volume_mm3": 115526.6016,
-    "volume_error_percent": 0.02318
+    "facets": 13140,
+    "volume_mm3": 121321.4375,
+    "volume_error_percent": 0.02189
   },
   "10_BatteryHatch.stl": {
     "objects": [
@@ -132,13 +132,27 @@
     ],
     "quantity": 1,
     "size_mm": [
-      43.0,
+      39.4,
       136.0,
       14.0
     ],
-    "facets": 4762,
-    "volume_mm3": 28413.1387,
-    "volume_error_percent": 0.00339
+    "facets": 4146,
+    "volume_mm3": 25385.9316,
+    "volume_error_percent": 0.00457
+  },
+  "11_MotorRetainer.stl": {
+    "objects": [
+      "MotorRetainer"
+    ],
+    "quantity": 1,
+    "size_mm": [
+      41.2,
+      58.0,
+      15.7
+    ],
+    "facets": 2928,
+    "volume_mm3": 5120.8291,
+    "volume_error_percent": 0.00067
   },
   "optional/IMU_InsulatingRing_x2.stl": {
     "objects": [

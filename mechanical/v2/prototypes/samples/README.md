@@ -1,4 +1,4 @@
-# B2 Rev 12 fit samples
+# B2 Rev 13 fit samples
 
 Print in mm at 100% with the intended material and line width. Check dimensions against Sizes_mm.json. Each coupon represents a local interface.
 

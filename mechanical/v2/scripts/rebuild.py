@@ -1,4 +1,4 @@
-"""B2 Rev 12. Construct the installed assembly from hardware and dimensional features."""
+"""B2 Rev 13. Construct the installed assembly from hardware and dimensional features."""
 import FreeCAD as A
 import Part
 from pathlib import Path
@@ -251,6 +251,7 @@ def electronics(src, parts):
         add(n,box(*coords),'ae90be','Routing',45)
     return d
 
+CAPTIVE=('UpperJoint','HatchClamps')
 mounts=[(-35,61),(14,61),(-10,135.5)]
 
 def fasten(src, parts):
@@ -263,11 +264,13 @@ def fasten(src, parts):
         if o.Name=="Bluetooth":add("RadioSocket",box(-10.2,24.88,60.46,2.8,15.24,10).cut(s),"506076","Routing",35)
         add(o.Name,s,o.Tint,o.Module,o.ViewObject.Transparency)
     def bolt(g,y,z,back,front,length,reverse=False):
-        # M3 shank with trial 5.7 x 1.8 button head, 5.5 AF nut and 7 OD washers.
-        for x in (back-.5,front):
+        # M3 shank with trial 5.7 x 1.8 button head and 5.5 AF nut. The crown nuts
+        # seat directly in hex pockets. Other joints keep two 7 OD washers.
+        w=0 if g in CAPTIVE else .5
+        for x in (back-.5,front) if w else ():
             add('Washer',disc(x,y,z,3.5,.5).cut(disc(x-.1,y,z,1.6,.8)),'94a8bc',g)
-        h=back-.5 if reverse else front+.5
-        n=front+.5 if reverse else back-2.9
+        h=back-w if reverse else front+w
+        n=front+w if reverse else back-w-2.4
         shank=disc(h if reverse else h-length,y,z,1.5,length)
         head=disc(h-1.8 if reverse else h,y,z,2.85,1.8)
         head=head.cut(hexagon(h-2 if reverse else h+.6,y,z,2,1.4))
@@ -307,38 +310,39 @@ def fasten(src, parts):
             hole=hole.fuse(box(-16,y-1,z-2.25,5,2,4.5))
             for dy in [-1,1]:hole=hole.fuse(disc(-16,y+dy,z,2.25,5))
         tray=tray.cut(hole)
-    # Shape the strap bridge before machining the final pack cavity.
-    seat=box(-19,-37,152,4.5,74,28).cut(box(-20,-33,151,3,14,30))
-    cap=cap.fuse(seat)
-    for y in [-16,8]:
-        cap=cap.fuse(box(-11,y,145,12,8,3))
-    for sign in [-1,1]:
-        cap=cap.fuse(box(-19,40 if sign>0 else -44,150,14,4,32))
-    # XZ section of a low-profile one-wrap tie. Ends are represented by an overlap.
-    def belt(x0,x1,z0,z1,r):
-        s=box(x0,-32,z0,x1-x0,12,z1-z0)
-        return s.makeFillet(r,[e for e in s.Edges if e.BoundBox.YLength>11.9])
-    band=belt(-18.5,9.5,148.5,183.5,2).cut(belt(-17.5,8.5,149.5,182.5,1))
-    add('Tie',band,'ee843d','Strap')
-    add('SoftFacing',box(7.5,-32,151,1,12,30),'a35030','Strap')
-    add('Overlap',box(9.5,-32,153,1,12,26),'f6bd4c','Strap')
     add('MotorTub',base,'233548','Plinth',64)
     add('Frame',mid.removeSplitter(),'1e3047','Structure',55)
     add('RigidTray',tray.removeSplitter(),'f2b648','Carrier')
     add('CrownFrame',cap.removeSplitter(),'83cbb9','Crown',62)
     return d
 
+RAIL=147    # Top of the crown front rail
+SEAT=147.5  # Underside of the pack
+GAP=.3      # Clearance above and below each front cover
+STRAPS=(-30,30)
+STATIONS=(-30,-10,10,30)
+
 def cable_port():
     # Full clear width of the bay, with radiused ends inside the side walls.
-    return rounded(5,-53,141,13,106,5,2.5)
+    return rounded(5,-53,141,13,106,7,2.5)
 
+def nut_pocket(s,seat,y,z):
+    """Side-loading M3 nut slot behind a clamp face. A rear wall keeps the nut in."""
+    side=box(seat-4.6,56 if y>0 else -68,z-5.5,4.6,12,11)
+    s=s.fuse(side.common(rounded(-22,-68,140,48,136,60,8)))
+    slot=hexagon(seat-2.6,y,z,5.8,2.6).fuse(box(seat-2.6,y if y>0 else y-9,z-2.9,2.6,9,5.8))
+    return s.cut(slot).cut(disc(seat-5,y,z,1.8,6))
 
 def battery(src, parts):
     d=A.newDocument("battery")
     add=features(d)
     for o in src.Objects:
         if not hasattr(o,'Tint') or o.Module in ('Crown','Hatch'):continue
-        add(o.Name,o.Shape.copy(),o.Tint,o.Module,o.ViewObject.Transparency)
+        s=o.Shape.copy()
+        # The pack sits on the floor ribs and against the strap bridge.
+        if o.Name=='Battery':s=offset(s,x=-2,z=-2)
+        if o.Name=='BatteryHarness':s=offset(s,z=-2)
+        add(o.Name,s,o.Tint,o.Module,o.ViewObject.Transparency)
     # Preserve the external shoulders, fastener seats, joint interfaces and fastener access.
     shell=src.CrownFrame.Shape.fuse(src.BatteryFace.Shape).removeSplitter()
     for y in (-32,32):
@@ -348,40 +352,86 @@ def battery(src, parts):
     shell=shell.cut(box(-19,-53,145,42,106,41))
     # A higher center recess leaves 3 mm at the sides of both threading wells.
     shell=shell.cut(rounded(-14,-22,185,32,44,11,4))
-    # Three threading positions. Keep the original pack lead path at +Y.
-    bridge=box(-19,-37,155,4.5,74,22)
-    for y in (-26,0,26):
-        bridge=bridge.cut(box(-20,y-7,154,3,14,24))
-    shell=shell.fuse(bridge).removeSplitter()
+    # Four threading stations. The outer pair holds the pack near both ends.
+    bridge=box(-19,-39,153,4.5,78,22)
+    for y in STATIONS:
+        bridge=bridge.cut(box(-20,y-7,152,3,14,24))
+    shell=shell.fuse(bridge)
+    # Floor ribs lift the pack so a strap passes below it at any station.
+    for y,w in ((-38,3),(-20,4),(0,4),(20,4),(38,3)):
+        shell=shell.fuse(box(-19,y-w/2,144,24,w,SEAT-144))
+    # Front rail, 5 high. It also carries the lower edge of the hatch opening.
+    shell=shell.fuse(box(18,-54,144,6,108,RAIL-144)).removeSplitter()
+    for seat,z in ((-15.5,150),(8,167)):
+        for y in (-Y,Y):shell=nut_pocket(shell,seat,y,z)
     # One common cut before the hatch split keeps the two edges aligned.
     shell=shell.cut(cable_port()).removeSplitter()
-    face=box(12,-80,144,30,160,43)
+    face=box(12,-80,RAIL,30,160,187-RAIL)
     cap=shell.cut(face).removeSplitter()
-    door=shell.common(face).removeSplitter()
+    door=shell.common(box(12,-80,RAIL+GAP,30,160,187-RAIL-2*GAP)).removeSplitter()
     add('CrownFrame',cap,'83cbb9','Crown',62)
     add('BatteryFace',door,'233548','Hatch',68)
-    # The modeled soft parts are replaceable liner envelopes, attached only to the robot.
-    for sign in (-1,1):
-        add('BackLiner',box(-14.5,sign*20-16,155,2,32,22),'667988','Packing')
-        add('FloorLiner',box(-11,sign*12-4,145,12,8,4.5),'667988','Packing')
-        add('EndLiner',box(-18,38.5 if sign>0 else -53,150,14,14.5,31),'9aafbb','Packing')
-    # The free end bears against a removable foam finger on the inside of the hatch.
-    add('DoorPad',box(7.5,25,165,15.5,11,5),'ebaa46','Hatch')
+    # XZ section of a low-profile one-wrap strap. Ends are represented by an overlap.
+    def belt(x0,x1,z0,z1,r,y):
+        s=box(x0,y-6,z0,x1-x0,12,z1-z0)
+        return s.makeFillet(r,[e for e in s.Edges if e.BoundBox.YLength>11.9])
+    for y in STRAPS:
+        band=belt(-18.5,6.5,SEAT-1,SEAT+34,1,y).cut(box(-17.5,y-6,SEAT,23,12,33))
+        add('Tie',band,'ee843d','Strap')
+        add('Overlap',box(6.5,y-6,SEAT+3,1,12,26),'f6bd4c','Strap')
     return d
 
 station=24
-width=4
-radius=12.2
-gap=.5
-def detail(sign):
-    y=station*sign-width/2
-    def cylinder(r):
-        return Part.makeCylinder(r,width,V(0,y,0),V(0,1,0))
-    web=box(-16,y,-13.5,32,width,12).cut(cylinder(radius+gap))
-    pad=cylinder(radius+gap).cut(cylinder(radius)).common(box(-8,y,-14,16,width,10))
+width=10
+radius=12.5     # 0.3 around the motor can, shared by saddle and retainer
+screw_x=17
+def rod(r,y,w):
+    return Part.makeCylinder(r,w,V(0,y,0),V(0,1,0))
+def post(x,y,z,r,h):
+    return Part.makeCylinder(r,h,V(x,y,z))
+def hex_z(x,y,z,af,h):
+    # Flats face +X and -X, corners point along Y.
+    pts=[V(x+af/math.sqrt(3)*math.sin(i*math.pi/3),y+af/math.sqrt(3)*math.cos(i*math.pi/3),z) for i in range(6)]
+    return Part.Face(Part.makePolygon(pts+[pts[0]])).extrude(V(0,0,h))
+def saddle(sign):
+    """Lower half seat joined to both tub walls, with nut slots open toward the center."""
+    y=station*sign
+    web=box(-21.5,y-width/2,-13.7,43,width,13.7).cut(rod(radius,y-width/2,width))
+    for x in (-screw_x,screw_x):
+        web=web.cut(post(x,y,-10,1.8,11)).cut(hex_z(x,y,-7.8,5.8,2.8))
+        web=web.cut(box(x-2.9,y-6 if sign>0 else y,-7.8,5.8,6,2.8))
     slot=box(-6 if sign>0 else -10,62 if sign>0 else -66,6,16,4,15.5)
     slot=slot.makeFillet(1.5,[e for e in slot.Edges if e.BoundBox.YLength>3])
-    return web,pad,slot
+    return web,slot
+def retainer():
+    """One cap for both motors. Four recessed M3 x 12 screws enter from above."""
+    s=None
+    for sign in (-1,1):
+        y=station*sign-width/2
+        arch=rod(15.7,y,width).common(box(-16,y,0,32,width,16))
+        for x in (-20.6,13.2):arch=arch.fuse(box(x,y,0,7.4,width,6))
+        s=arch if s is None else s.fuse(arch)
+    for x in (-20.6,15.6):s=s.fuse(box(x,-station,0,5,2*station,4))
+    for sign in (-1,1):
+        s=s.cut(rod(radius,station*sign-width/2,width))
+        for x in (-screw_x,screw_x):
+            s=s.cut(post(x,station*sign,-1,1.8,8)).cut(post(x,station*sign,3.8,3.2,14))
+            s=s.cut(box(x if x>0 else x-5,station*sign-3.2,3.8,5,6.4,14))
+    return s.removeSplitter()
+def gusset(tub,frame):
+    """Brace each lower tongue fore and aft, inside the frame side walls."""
+    for sign in (-1,1):
+        def slab(x,l,a,b,z,h):
+            return box(x,a if sign>0 else -b,z,l,b-a,h)
+        pts=[V(x,50.7*sign,z) for x,z in [(-17.5,35),(8,35),(8,40),(-4.5,51),(-10,51),(-17.5,41)]]
+        rib=Part.Face(Part.makePolygon(pts+[pts[0]])).extrude(V(0,4*sign,0))
+        # 45 degree haunch carries the rib into the end wall and prints without support.
+        pts=[V(-17.5,y*sign,z) for y,z in [(50.7,35),(62.6,35),(62.6,23.1)]]
+        haunch=Part.Face(Part.makePolygon(pts+[pts[0]])).extrude(V(25.5,0,0))
+        tub=tub.fuse(haunch).fuse(slab(-17.5,25.5,50.7,55.2,34.5,3.5)).fuse(rib)
+        tub=tub.fuse(slab(-10,5.5,54.5,56.2,35,16))
+        frame=frame.cut(slab(-10,5.8,54.9,55.8,37.9,13.5))
+    return tub.removeSplitter(),frame.removeSplitter()
 def relief(x,y,z,a,b,c,axis=0,r=3):
     s=box(x,y,z,a,b,c)
     return s.makeFillet(r,[e for e in s.Edges if
@@ -397,25 +447,48 @@ def cover(doc):
     s=s.fuse(box(20,-1.5,46,3,3,88))
     for side in (-1,1):
         s=s.cut(relief(16,54 if side>0 else -62,74,5,8,46,1,2))
-    return s.removeSplitter().cut(doc.FlushField.Shape).removeSplitter()
+    s=s.removeSplitter().cut(doc.FlushField.Shape)
+    return s.common(box(0,-80,38+GAP,40,160,104-2*GAP)).removeSplitter()
 
 def motor_support(src, parts):
     d=A.newDocument("motor_support")
     add=features(d)
+    tub=src.MotorTub.Shape.copy()
+    for sign in (1,-1):
+        web,slot=saddle(sign)
+        tub=tub.cut(slot).fuse(web).removeSplitter()
+    tub,frame=gusset(tub,src.Frame.Shape)
+    cap=retainer()
+    for s in (tub,frame,cap):
+        assert s.isValid() and len(s.Solids)==1
+    mods=dict(MotorTub=tub,Frame=frame,SeatedCover=cover(src))
     for o in src.Objects:
         if not hasattr(o,'Tint'):continue
-        s=o.Shape.copy()
-        if o.Name=='SeatedCover':
-            s=cover(src)
-        if o.Name=='MotorTub':
-            for sign in (1,-1):
-                web,pad,slot=detail(sign)
-                add('LeftLiner' if sign>0 else 'RightLiner',pad,'f79834','Pads',0)
-                s=s.cut(slot).fuse(web).removeSplitter()
-            assert s.isValid() and len(s.Solids)==1
-        add(o.Name,s,o.Tint,o.Module,o.ViewObject.Transparency)
+        add(o.Name,mods.get(o.Name,o.Shape.copy()),o.Tint,o.Module,o.ViewObject.Transparency)
+    add('MotorRetainer',cap,'3ca397','DriveRetainer',0)
+    for y in (-station,station):
+        for x in (-screw_x,screw_x):
+            bolt=post(x,y,-8.2,1.5,12).fuse(post(x,y,3.8,2.85,1.8)).cut(hex_z(x,y,4.4,2,1.4))
+            add('RetainerBolt',bolt,'f5c866','DriveRetainer',0)
+            add('RetainerNut',hex_z(x,y,-7.4,5.5,2.4).cut(post(x,y,-7.5,1.51,3)),'a0b2bd','DriveRetainer',0)
     return d
 
+
+def wheel_hardware(add):
+    """Two 4-40 x 3/8 pan heads per wheel and one 4-40 x 3/16 hub set screw.
+
+    Lengths are nominal estimates. The thread inside the hub is drawn at the tap size.
+    """
+    for side,sign in (('Left',1),('Right',-1)):
+        for i in (1,-1):
+            x,z=4.49*i*sign,4.49*i
+            def rod_at(r,start,length):
+                return Part.makeCylinder(r,length,V(x,sign*start,z),V(0,sign,0))
+            s=rod_at(1.13,72.575,4.925).fuse(rod_at(1.42,77.5,4.6)).fuse(rod_at(2.78,82.1,2))
+            for a,b in ((2.6,.7),(.7,2.6)):
+                s=s.cut(box(x-a/2,83.1*sign if sign>0 else -84.2,z-b/2,a,1.1,b))
+            add(side+'WheelScrew',s.removeSplitter(),'c3cbd1','RunningGear')
+        add(side+'SetScrew',post(0,75*sign,1.5,1.25,4.76),'4b5560','RunningGear')
 
 def drive_hardware(src, parts):
     d=A.newDocument("drive_hardware")
@@ -429,6 +502,7 @@ def drive_hardware(src, parts):
         if 'Plate' in name:
             s.translate(V(5.4 if 'Front' in name else -5.4,0,3.8))
         add(name,s,'e4a95c' if 'Nut' not in name else '8e9aa6','DriveHardware',0)
+    wheel_hardware(add)
     return d
 
 cx,cz=-.5,99
@@ -531,7 +605,8 @@ def rebuild(target):
         doc=operation(previous,parts)
         A.closeDocument(previous.Name)
     doc.recompute()
-    assert sum(hasattr(o,'Tint') for o in doc.Objects)==176
+    count=sum(hasattr(o,'Tint') for o in doc.Objects)
+    assert count==175,count
     G.activeDocument().activeView().viewAxonometric()
     G.activeDocument().activeView().fitAll()
     target.parent.mkdir(parents=True,exist_ok=True)

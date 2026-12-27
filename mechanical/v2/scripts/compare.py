@@ -18,7 +18,7 @@ def read(file):
 
 before,after=map(read,sys.argv[1:])
 assert before.keys()==after.keys(),before.keys()^after.keys()
-assert len(after)==176
+assert len(after)==175
 for name,(identity,values) in before.items():
     actual,measurements=after[name]
     assert identity==actual,(name,identity,actual)

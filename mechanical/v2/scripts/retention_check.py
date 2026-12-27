@@ -1,5 +1,5 @@
 """Static, tool and service checks for the selected B2 assembly."""
-from rebuild import A,V,Part,disc,box,root,folder,Y,mounts
+from rebuild import A,V,Part,disc,box,root,folder,Y,mounts,CAPTIVE,GAP
 from bay_metrics import measure
 import json
 d=A.openDocument(str(folder/'B2_Service.FCStd'))
@@ -11,7 +11,7 @@ def hits(s,others):
 r=dict(static=[],tools=[],motion=[],areas=[],gaps={})
 for i,o in enumerate(parts):
     assert o.Shape.isValid() and o.Shape.Solids,o.Name
-    if o.Name in ('MotorTub','Frame','CrownFrame','RigidTray','SeatedCover'):
+    if o.Name in ('MotorTub','Frame','CrownFrame','RigidTray','SeatedCover','BatteryFace','MotorRetainer'):
         print(o.Name,len(o.Shape.Solids),flush=True)
         assert len(o.Shape.Solids)==1
     for p in hits(o.Shape,parts[:i]):r['static'].append([o.Name,p])
@@ -24,7 +24,10 @@ def probe(g,y,z,rear,front,tray=False):
     if not tray:
         probes['front handle']=disc(front+50.5,y,z,12,60)
         probes['rear handle']=disc(rear-110.5,y,z,12,60)
-    if not tray:probes['side']=box(rear-2.9,y-3.5 if y>0 else y-23.5,z-3.5,2.9,27,7)
+    if g in CAPTIVE:
+        # The nut loads from the side and its slot holds it. Only the driver needs access.
+        probes={k:s for k,s in probes.items() if k.startswith('front')}
+    elif not tray:probes['side']=box(rear-2.9,y-3.5 if y>0 else y-23.5,z-3.5,2.9,27,7)
     for label,s in probes.items():
         for p in hits(s,others):r['tools'].append([g,y,z,label,p])
     for x in (rear,front-.1):
@@ -36,6 +39,29 @@ for group,z,rear,front in [('LowerJoint',45,-15.5,-4.5), ('UpperJoint',150,-15.5
     for y in (-Y,Y):
         probe(group,y,z,rear,front)
 for y,z in mounts:probe('TrayClamps',y,z,-22,-12,True)
+# Crown nuts: slide in from the side, then resist rotation and push-out.
+r['captive_nuts']=0
+for nut in [o for o in parts if o.Module in CAPTIVE and o.Name.startswith('KitNut')]:
+    c=nut.Shape.BoundBox.Center
+    for t in (0,.5,1,2,3,4,6,8,10):
+        s=nut.Shape.copy()
+        s.translate(V(0,t if c.y>0 else -t,0))
+        assert not hits(s,[d.CrownFrame]),(nut.Name,t)
+    turned=nut.Shape.copy()
+    turned.rotate(c,V(1,0,0),30)
+    pushed=nut.Shape.copy()
+    pushed.translate(V(-.5,0,0))
+    assert hits(turned,[d.CrownFrame]) and hits(pushed,[d.CrownFrame]),nut.Name
+    r['captive_nuts']+=1
+assert r['captive_nuts']==4
+# Both covers must clear their upper and lower edges by the design gap.
+r['cover_edge_gap_mm']=GAP
+for cover,fixed in [(d.SeatedCover,[d.MotorTub,d.CrownFrame]),(d.BatteryFace,[d.CrownFrame])]:
+    for sign in (-1,1):
+        for shift,expected in ((GAP-.01,False),(GAP+.05,True)):
+            s=cover.Shape.copy()
+            s.translate(V(0,0,sign*shift))
+            assert bool(hits(s,fixed))==expected,(cover.Name,sign*shift)
 print(r,flush=True)
 for group,removed,delta in [('Hatch',['HatchClamps'],[.3,1,4,8,14,25,40]),
                             ('Cell',['Hatch','HatchClamps','Strap'],[.3,1,4,8,14,25,40,65,85]),
@@ -53,7 +79,7 @@ for moving,fixed in [(d.CrownFrame,d.Frame),(d.Frame,d.MotorTub)]:
         t=moving.Shape.copy()
         t.translate(V(0,0,travel))
         if hits(t,[fixed]):r['motion'].append([moving.Name,travel,fixed.Name])
-for a,b in [('Tie','BatteryHarness'),('Tie','FromPack'),('Overlap','BatteryFace')]:
+for a,b in [('Tie','BatteryHarness'),('Tie001','BatteryHarness'),('Overlap001','BatteryHarness'),('Tie001','FromPack'),('Overlap','BatteryFace')]:
     r['gaps'][a+'-'+b]=round(d.getObject(a).Shape.distToShape(d.getObject(b).Shape)[0],3)
 print(r,flush=True)
 r['cover_gaps_mm']={n:round(d.getObject(n).Shape.distToShape(d.SeatedCover.Shape)[0],3)

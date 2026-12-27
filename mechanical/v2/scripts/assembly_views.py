@@ -13,10 +13,10 @@ def bounds(group):
     for o in group:b.add(o.Shape.optimalBoundingBox(False))
     return [round(x,4) for x in (b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax,b.ZMax)]
 data={'objects':len(parts),'physical_envelope_without_routing':bounds([o for o in parts if o.Module!='Routing'])}
-for n in ('MotorTub','Frame','SeatedCover','CrownFrame','RigidTray','Battery','LeftWheel','RightWheel'):
+for n in ('MotorTub','Frame','SeatedCover','CrownFrame','BatteryFace','MotorRetainer','RigidTray','Battery','LeftWheel','RightWheel'):
     data[n]=bounds([d.getObject(n)])
 print(data,flush=True)
-(v.out.parent/'analysis/Rev12_bounds.json').write_text(json.dumps(data,indent=2)+'\n')
+(v.out.parent/'analysis/Rev13_bounds.json').write_text(json.dumps(data,indent=2)+'\n')
 models=[]
 for o in parts:
     if o.Name=='USBGripEnvelope':continue
@@ -28,8 +28,8 @@ def shot(angle,mode):
         if mode=='open' and g in ['Hatch','HatchClamps','Skin','Clamps']:continue
         if mode=='explode':
             if g in ['Clamps','HatchClamps','TrayClamps','Routing','UpperJoint','LowerJoint']:continue
-            dx,dz={'Hatch':(114,56),'Crown':(0,56),'Packing':(0,56),'Strap':(55,56),'Cell':(55,56),
-                   'Skin':(156,0),'Carrier':(73,0),'Plinth':(0,-59),'Pads':(0,-59),'DriveHardware':(0,-59),'RunningGear':(0,-59)}.get(g,(0,0))
+            dx,dz={'Hatch':(114,56),'Crown':(0,56),'Strap':(55,56),'Cell':(55,56),
+                   'Skin':(156,0),'Carrier':(73,0),'Plinth':(0,-59),'DriveRetainer':(0,-22),'DriveHardware':(0,-59),'RunningGear':(0,-59)}.get(g,(0,0))
             m=m+[dx,0,dz]
         v.items.append((n,g,m*1.55,c))
     return v.render(angle,0)
@@ -43,5 +43,5 @@ def sheet(name,w,h,views):
         im.paste(a,(x-a.width//2,(h-80-a.height)//2))
         draw.text((x,h-40),title,fill='#155e69',anchor='mm',font=ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial Bold.ttf',39))
     im.save(dest.parent/'documentation'/name)
-sheet('B2_Rev12.png',2280,1350,[((1,.67,.32),'closed','B2   /   Closed'),((1,-.24,.12),'open','Both panels removed')])
+sheet('B2_Rev13.png',2280,1350,[((1,.67,.32),'closed','B2   /   Closed'),((1,-.24,.12),'open','Both panels removed')])
 sheet('B2_Layout.png',2340,1470,[((.6,1,.35),'explode','Exploded view'),((0,1,.04),'closed','Left side   /   Rocker')])
