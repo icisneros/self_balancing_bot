@@ -36,7 +36,7 @@
 		)
 		(uuid "0824fd49-54f1-4aef-8637-7c44604d44c8")
 	)
-	(text "Last recorded adjustment    14.26 V"
+	(text "Barrel jack removed   •   wired to pads"
 		(exclude_from_sim no)
 		(at 34.29 76.2 0)
 		(effects
@@ -72,7 +72,7 @@
 		)
 		(uuid "21ada203-aec4-4029-a516-448e641a4ba9")
 	)
-	(text "14.26 V exceeds the shield rating. Read design_review.md before use."
+	(text "See design_review.md for open checks and the separate 14.26 V log entry."
 		(exclude_from_sim no)
 		(at 20.32 170.18 0)
 		(effects
@@ -109,7 +109,7 @@
 		)
 		(uuid "52481ebb-ed82-4b00-a4f2-d9f2c95e8404")
 	)
-	(text "Turnigy 3S   →   rocker   →   S18V20AHV"
+	(text "Turnigy 3S   →   XT60   →   rocker"
 		(exclude_from_sim no)
 		(at 34.29 58.42 0)
 		(effects
@@ -135,7 +135,7 @@
 		)
 		(uuid "5867c14e-4e6a-4f61-b9c4-71557186548b")
 	)
-	(text "Self-balancing bot   /   V1     •     Wiring reconstructed from the May 2017 – February 2018 engineering log"
+	(text "Self-balancing bot   /   V1     •     Engineering log, assembly photographs and owner inspection"
 		(exclude_from_sim no)
 		(at 19.05 27.94 0)
 		(effects
@@ -208,7 +208,7 @@
 		)
 		(uuid "ddb339ee-3e0f-4666-8e87-49fb0df8701e")
 	)
-	(text "HISTORICAL WIRING   /   OVERVOLTAGE WARNING"
+	(text "V1   /   AS BUILT"
 		(exclude_from_sim no)
 		(at 20.32 158.75 0)
 		(effects

@@ -448,6 +448,91 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "D8   Purple jumper   →   Yellow A"
+		(exclude_from_sim no)
+		(at 117 85.09 0)
+		(effects
+			(font
+				(size 1.42 1.42)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "b288aef1-c941-4ffc-b504-02b4d89d3e88")
+	)
+	(text "D9   Grey jumper   →   White B"
+		(exclude_from_sim no)
+		(at 117 90.17 0)
+		(effects
+			(font
+				(size 1.42 1.42)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "dee198a8-9f3d-40f0-83a0-f5cdcc6b4d6c")
+	)
+	(text "D5   Yellow jumper   →   Yellow A"
+		(exclude_from_sim no)
+		(at 117 139.7 0)
+		(effects
+			(font
+				(size 1.42 1.42)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "895fc69e-ccda-4d6c-af7b-ef65f6f7e38d")
+	)
+	(text "D4   White jumper   →   White B"
+		(exclude_from_sim no)
+		(at 117 144.78 0)
+		(effects
+			(font
+				(size 1.42 1.42)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "3c86551f-5ab2-41a8-ac1d-a95c0fbdcd1c")
+	)
+	(text "SHARED ENCODER SUPPLY   /   U4 HC-05"
+		(exclude_from_sim no)
+		(at 180 152.4 0)
+		(effects
+			(font
+				(size 1.42 1.42)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "55fe94fc-9288-45bb-945a-8355421b3def")
+	)
+	(text "5 V   •   Red jumper joins both blue leads and U4 VCC."
+		(exclude_from_sim no)
+		(at 180 157.48 0)
+		(effects
+			(font
+				(size 1.42 1.42)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "350b50d4-718e-4d4d-b550-9e0398c3797c")
+	)
+	(text "GND   •   Black jumper joins both green leads and U4 GND."
+		(exclude_from_sim no)
+		(at 180 162.56 0)
+		(effects
+			(font
+				(size 1.42 1.42)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "b373f0dd-57d0-4cf8-abf0-cdc871ce1e6d")
+	)
 	(text "MOTOR PAIRS   /   12 V NOMINAL"
 		(exclude_from_sim no)
 		(at 20.32 154.94 0)
@@ -524,7 +609,7 @@
 		)
 		(uuid "bffddf5a-47d6-4e77-afee-55d6eb8e4965")
 	)
-	(text "Robot   /   Pages 11, 27–28, 32     •     Shield v2.3 on the RedBoard stack. Encoders return directly to U2."
+	(text "Robot   /   Pages 11, 27–28, 32     •     U5 passes U2 3.3 V to U3 VCC via the shield header. Encoders return to U2."
 		(exclude_from_sim no)
 		(at 19.05 27.94 0)
 		(effects
@@ -536,7 +621,7 @@
 		)
 		(uuid "c6c8d863-64bc-4757-9c7d-5777f5c7462b")
 	)
-	(text "VIN jumper state and exact screw-terminal orientation unverified."
+	(text "Verified on V1   •   FORWARD drives both wheels in the same direction."
 		(exclude_from_sim no)
 		(at 20.32 171.45 0)
 		(effects
@@ -547,6 +632,18 @@
 			(justify left)
 		)
 		(uuid "d349a556-6036-498b-818e-45df4b0e734d")
+	)
+	(text "No suppression capacitors were added to M1 or M2."
+		(exclude_from_sim no)
+		(at 20.32 176.53 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "8944b1f6-30a9-442b-9bbb-76610228cc4c")
 	)
 	(wire
 		(pts

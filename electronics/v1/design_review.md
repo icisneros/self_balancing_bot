@@ -1,24 +1,69 @@
 # V1 electrical review
 
-**Do not repeat the 14.26 V test.** It exceeded the Adafruit shield specification and the Toshiba driver's operating range. It was also a response to the February balancing failure, so it cannot explain the original failure or the January freeze.
+**As built.** The [KiCad project](self_balancing_bot_v1.kicad_pro) reflects the surviving hardware. The owner and the March 11 commit confirm direct battery operation. The higher-voltage experiment belongs to February. See the [source map](README.md) for log and workbook references.
 
-The [KiCad capture](self_balancing_bot_v1.kicad_pro) preserves the final recorded configuration. Page numbers refer to the scanned log. [Source map and unresolved wiring](README.md) identifies workbook rows and drawing assumptions. No bench measurements were made for this review.
+## V1 implementation checklist
 
-## What the chronology establishes
+Keep these IDs when updating items out of order. Ten items are settled. Item 6 is the active experiment before V2 electrical design. Item 11 is deferred outside the robot redesign. The owner and `battery_connector.jpeg` also confirm the XT60 discharge connector.
 
-| Log entry | Evidence | Implication |
+- [x] **1. External regulator.** No boost-buck converter on the last run (`fc81b88`). Page 37 records 14.26 V and `4a53189` confirms that the supply was raised during earlier tests.
+- [x] **2. RedBoard power.** The post-switch battery feeds the motor shield power input. Wires from those terminals go to the former barrel jack pads. The jack was desoldered.
+- [x] **3. Motor direction.** The owner confirmed that commanding `FORWARD` on M1 and M2 drives both wheels in the same chassis-relative direction. IMG_3197 shows black/red on both channels with center GND unused.
+- [x] **4. Encoder wiring.** Owner traced both encoders and the shared HC-05 supply. See the [as-built harness](README.md#encoder-and-radio-harness). The last balance sketch did not use encoder feedback. No new pulse-count test was performed.
+- [x] **5. IMU supply.** Owner traced GY-521 VCC to the 3.3 V header on the Adafruit shield (U5), shared with the RedBoard (U2). This matches page 32 and the 3.3 V pin between RESET and 5 V in `Datasheets/Redboardv1.pdf`.
+- [ ] **6. Freeze.** **Active experiment.** The March outcome is unknown and cannot be recalled. [Bench protocol and results](../../Development/V1FreezeProbe/README.md) track present-day reproduction separately.
+- [x] **7. Last-run sketch.** Owner identified `fc81b882c3679e66e768e045501e43e15bc1335f` (March 11, 2018). The exact installed library versions and custom pitch header remain unavailable for reproducing the build.
+- [x] **8. Noise suppression.** The owner added no suppression capacitors to either M1 or M2. Factory filtering was not verified.
+- [x] **9. Battery protection.** The owner confirmed that the V1 robot had no battery protection mechanisms installed. There was no fuse, low-voltage cutoff, voltage alarm or pack monitoring.
+- [x] **10. Robot Bluetooth.** No remote commands were received or processed by the last balance sketch. The separate handheld transmitter and receiver demo do not establish radio control during balancing.
+- [ ] **11. Remote supply.** **Deferred.** The handheld HC-05 supply is outside the robot redesign.
+- [x] **12. AD0 pull-down.** The owner measured approximately 4.7 kΩ between AD0 and GND. This agrees with the 472 marking on R6 beside AD0 in IMG_3196 and supports an onboard pull-down. No external strap is fitted. The expected I²C address is `0x68`.
+
+## Debugging history and last-run firmware
+
+The [March 11 sketch](https://github.com/icisneros/self_balancing_bot/blob/fc81b882c3679e66e768e045501e43e15bc1335f/DCMotor_and_IMU/DCMotor_and_IMU.ino) is the reference for V1. Inspect it locally with `git show fc81b88:DCMotor_and_IMU/DCMotor_and_IMU.ino`. The [working sketch](../../DCMotor_and_IMU/DCMotor_and_IMU.ino) includes the later changes from `d0a8ff2`, untested on the robot.
+
+| Date | Commit evidence | What it establishes |
 |---|---|---|
-| Dec 23–31, pp. 32–33 | Integrated wiring and a pitch signal that peaks near upright | Check the angle on both sides of upright before interpreting weak corrections. |
-| Jan 4, pp. 33–35 | Freeze reproduced on laptop power with motor supply off. Removing PID calculations or shield calls did not clear it. The standalone DMP example ran about ten minutes. | Motor load was unnecessary for at least one failure. The physical I²C bus remained connected. A ten-minute run cannot exclude intermittent wiring faults. |
-| Feb 17, pp. 36–37 | Slow or weak response preceded the converter. Wheels ran faster after the voltage increase. | There is no recorded loaded acceleration, motor current, rail trace or successful balance test after the change. |
+| Nov 18–19, 2017 | `b8fbbc1`, `af809b9` | Standalone encoder work reported successful. |
+| Nov 26 | `e4c9c31`, `4f2d9ec`, `c4a1bac`, `b5072eb` | After motor/IMU integration, startup stalled at initialization or waiting for the first interrupt. Probing 0x68 before initialization reportedly helped. |
+| Dec 10–31 | `a170a42`, `f72651c` | Handheld transmission tested separately. A custom MotionApps yaw/pitch/roll remap was reported. The two example headers were removed in that commit. The modified implementation is missing. |
+| Jan 4–6, 2018 | Log pp. 33–35, `f043fea`, `95e6636` | Freeze reproduced without motor power. The January rewrite removed two unbounded waits, changed D2 from rising to falling, alternated motor updates and changed FIFO handling. The author credited I²C write timing. Multiple changes prevent isolating the fix. |
+| Feb 17 | `a07bbe0`, `4a53189`, `cf2b86e`, log pp. 36–37 | Higher voltage coincided with renewed hangs. Resetting the FIFO after successful decoding reduced reported corruption but freezes persisted. Neither supply sag nor bus interference was measured. |
+| Mar 11 | `fc81b88` | Direct battery. Setpoint 88° → 88.5°, Kp 36 → 40, Kd 0 → 0.7, Ki 0, minimum PWM 40 → 25. The commit records tuning without claiming a permanent fix. |
+
+### Encoder wiring versus software
+
+The [standalone encoder test](https://github.com/icisneros/self_balancing_bot/blob/fc81b882c3679e66e768e045501e43e15bc1335f/Development/DCMotor_and_Encodertest/DCMotor_and_Encodertest.ino#L253-L337) counts changes on D5 with D4 as `wheel_1`, and D8 with D9 as `wheel_2`. The physical trace confirms page 32. The test variable `wheel_1` counts M2 and `wheel_2` counts M1. This naming mismatch is confined to the test sketch. If reusing it, verify count direction and channel identity one wheel at a time. The March balance sketch uses only pitch for feedback.
+
+### Command replay
+
+A temporary desktop test compiled each sketch against the [simulator adapters](../../simulator/compat/) and [PID_v1 1.2.1](../../simulator/vendor/PID_v1.cpp). It called setup, then injected one pitch every 20 ms and called loop once per event. Values below are signed PWM requests (M1, M2). Positive means FORWARD. The test bypasses real sensing, bus timing, motor dynamics and the missing remap.
+
+| Injected pitch in order | March 11 | Working version |
+|---|---|---|
+| 88.5° first sample | +255, 0 | +255, +255 |
+| 88.5° again | +255, +25 | 0, 0 |
+| 88.5° again | +25, +25 | 0, 0 |
+| 92° | +25, +255 | +255, +255 |
+| 85° | −255, +255 | −255, −255 |
+| 85° again | −255, −140 | −140, −140 |
+| 90° with invalid FIFO count | −140, −140 | −140, −140 |
+| 0° outside bounds | −140, 0 | 0, 0 |
+| No interrupt for 500 ms | −140, 0 | 0, 0 |
+
+- **Alternating writes** (March lines 146–168). Each wheel gets every other processed event. During reversal one wheel can retain the previous direction. Even the out-of-bounds stop reaches only one wheel per event. Physical polarity was verified separately in item 3.
+- **Minimum PWM** (lines 378–403). Inside the accepted pitch range, zero output selects FORWARD and clamps to 25. The later sketch updates both wheels together and releases on zero. Its timing on the shared physical bus remains untested.
+- **First sample** (lines 302–305, 378–383). In this PID library, automatic mode initializes the previous input to zero before the first pitch arrives. The derivative sees an 88.5° jump and saturates. Verify startup with motors disabled. Initialize from a valid sample before enabling drive in V2.
+- **Sample failure** (lines 311–373, 425–433). A rejected FIFO count leaves the last pitch in place and the caller still runs control. If interrupts cease, neither sketch has a motor-command timeout. The working version ends at zero here only because the last event already requested a stop. V2 should reject stale samples and provide a stop path independent of a stalled sensor bus.
 
 ## 1. Motor power and protection
 
-### Confirmed operating limit violation · U1, U5, M1 and M2
+### Notebook voltage outside operating limits · absent from installed design
 
 [Adafruit specifies 5–12 V](https://learn.adafruit.com/adafruit-motor-shield-v2-for-arduino/powering-motors) for the shield. The [TB6612FNG datasheet, p. 3](https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf?did=10660&prodName=TB6612FNG) lists 13.5 V as the operating ceiling and 15 V as the absolute maximum for VM. The 14.26 V setting exceeds the former by 0.76 V and leaves only 0.74 V below the latter. The 6 V logic figure on page 37 is also an absolute maximum. The drawn 5 V logic feed is within range.
 
-The earlier 11.1 V nominal pack was only 7.5% below the motor rating. A conventional 3S pack at 4.2 V per cell reaches 12.6 V, so even direct battery operation can exceed the shield's published 12 V guidance. For diagnosis use a current-limited supply within the shield rating. Check VM directly at U5 during changes of direction. No transient measurements establish how high it actually went.
+The installed 11.1 V nominal pack was only 7.5% below the motor rating. A conventional 3S pack at 4.2 V per cell reaches 12.6 V, so even direct battery operation can exceed the shield's published 12 V guidance. For diagnosis use a current-limited supply within the shield rating. Check VM directly at U5 during changes of direction. No transient measurements establish how high it actually went.
 
 ### Limited current margin · plausible under load
 
@@ -28,32 +73,34 @@ Row 27 links to the [original Pololu #3264](https://www.pololu.com/product/3264)
 |---|---:|---:|
 | 11.1 V | 1.02 A | 2.04 A |
 | 12.0 V | 1.10 A | 2.20 A |
-| 14.26 V | 1.31 A | 2.61 A |
+| 14.26 V (log only) | 1.31 A | 2.61 A |
 
 These estimates scale 1.1 A by voltage divided by 12 at full duty, ignoring driver drop, heating and supply sag. They are neither continuous loads nor guaranteed reversal peaks. Do not stall the motors to reproduce them.
 
-Adafruit quotes 1.2 A per channel with brief peaks. Both channels also face thermal limits. The [Pololu #2573 S18V20AHV](https://www.pololu.com/product/2573/specs) quotes roughly 2 A typical maximum near equal input and output voltages. Boosting a discharging pack to 14.26 V changes that capability. Both channels and the presumed RedBoard feed share U1. A converter voltage dip is plausible after the modification. It could not have limited the original December circuit.
+Adafruit quotes 1.2 A per channel with brief peaks. Both channels also face thermal limits. The absent external converter cannot limit current in this configuration. Measure pack and shield voltages together during a load step to separate pack sag from harness loss.
 
 ### Battery, switch and controller supply · verify on hardware
 
-- **BT1 and SW1.** `Datasheets/turnigy_spec.png` lists 1 Ah, 20C constant and 30C for ten seconds. The label implies 20 A continuous capability under rated conditions. This says little about an aged pack, plug or harness. `Datasheets/zupayipa_rocker_switch.png` shows 6 A at 250 VAC and 10 A at 125 VAC. Row 22's DC note conflicts with the marking. [Omron's switching guidance](https://omronfs.omron.com/en_US/ecb/products/pdf/precautions_basic_switch.pdf) explains why a DC load rating must be checked separately. No fuse or cell cutoff is drawn. Verify DC interrupt capacity, polarity, overcurrent protection and cell protection before battery operation.
-- **U2 supply.** [SparkFun lists 7–15 V](https://learn.sparkfun.com/tutorials/stk-node/what-is-the-sparkfun-redboard) for the RedBoard regulator. A linear stage dropping 14.26 V to 5 V at an illustrative 100 mA dissipates about 0.93 W before input-path losses. Confirm the actual board, jack wiring, shield power jumper and 5 V rail under load. A shared return can couple motor disturbances into logic.
+- **BT1 and SW1.** `Datasheets/turnigy_spec.png` lists 1 Ah, 20C constant and 30C for ten seconds. The label implies 20 A continuous capability under rated conditions. This says little about an aged pack, plug or harness. `Datasheets/zupayipa_rocker_switch.png` shows 6 A at 250 VAC and 10 A at 125 VAC. Row 22's DC note conflicts with the marking. [Omron's switching guidance](https://omronfs.omron.com/en_US/ecb/products/pdf/precautions_basic_switch.pdf) explains why a DC load rating must be checked separately. The owner confirmed that the robot lacked both overcurrent and low-voltage protection (item 9). Verify DC interrupt capacity, polarity, overcurrent protection and cell protection before battery operation.
+- **U2 supply.** [SparkFun lists 7–15 V](https://learn.sparkfun.com/tutorials/stk-node/what-is-the-sparkfun-redboard) for the RedBoard regulator. A linear stage dropping 11.1 V to 5 V at an illustrative 100 mA dissipates about 0.61 W before input-path losses. Check the 5 V rail under load. A shared return can couple motor disturbances into logic.
 
 ## 2. Sensor bus and apparent freezing
 
-**First electrical check.** With motors disconnected, measure U3 chip VDD and idle SDA/SCL on the assembled stack. Page 32 feeds the Kootek GY-521 board 3.3 V. Its actual regulator and pull-up network are unknown. An onboard regulator may reduce chip voltage. Pull-ups on the 5 V side may raise bus levels. [InvenSense §§6.1 and 6.9](https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet.pdf) specify 2.375–3.46 V operating VDD and an absolute SDA/SCL ceiling of VDD + 0.5 V. Check rise time and idle voltage at the chip, then compare with U5 physically removed.
+**Motor noise.** No suppression capacitors were added to either motor. Interference during powered operation remains possible. The January freeze also occurred with motor power off (log p. 34), so motor noise alone cannot explain every occurrence.
 
-**Addressing.** The [shield defaults to 0x60 with all-call 0x70](https://learn.adafruit.com/adafruit-motor-shield-v2-for-arduino/faq). U3 at 0x68 or 0x69 has no default collision. Check AD0 bias and confirm which address acknowledges. An undrawn external strap does not establish that the pin floats.
+**First electrical check.** With motors disconnected, measure U3 chip VDD and idle SDA/SCL on the assembled stack. Item 5 confirms the module input connection. The MPU6050 supply voltage after the module regulator and the bus pull-up voltages remain unmeasured. An onboard regulator may reduce chip voltage. Pull-ups on the 5 V side may raise bus levels. [InvenSense §§6.1 and 6.9](https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet.pdf) specify 2.375–3.46 V operating VDD and an absolute SDA/SCL ceiling of VDD + 0.5 V. Check rise time and idle voltage at the chip, then compare with U5 physically removed.
+
+**Addressing.** The [shield defaults to 0x60 with all-call 0x70](https://learn.adafruit.com/adafruit-motor-shield-v2-for-arduino/faq). U3 at 0x68 or 0x69 has no default collision. The measurement in item 12 supports the address expected by the sketch. It does not verify live bus communication.
 
 **Distinguish reset from waiting.** Capture RESET, 5 V, D2, SDA and SCL alongside a loop heartbeat. A new startup banner suggests restart. A continuing D2 signal with stalled bus traffic points toward communication or servicing. Compare the standalone example and integrated sketch under the same wiring. Log packet age, FIFO resets and elapsed time between motor commands.
 
-The [repository sketch](../../DCMotor_and_IMU/DCMotor_and_IMU.ino) requests 400 kHz, retries 0x68 in `i2cSetup()`, and gates motor updates on `mpuInterrupt`. A missing interrupt can leave the previous command applied. The startup retry alone cannot explain an established run stopping. The sketch also drains queued packets and resets the FIFO. A specific historical FIFO deadlock is unproven. The available revision may differ from the January build. Robot Bluetooth and encoder processing are absent from its main loop, so attributing that freeze to SoftwareSerial would be speculative.
+The March Wire setup requests 400 kHz and retries 0x68 indefinitely during startup. This cannot by itself explain a later freeze. Motor commands depend on D2 interrupts. Telemetry runs separately every 20 ms when the main loop is responsive. Continuing telemetry with stale angles would help distinguish a lost sensor event from a blocked loop. Neither the commits nor the replay establishes the electrical cause.
 
 ## 3. Weak or delayed correction
 
-Page 33 shows the same reported pitch on either side of upright. The sketch sets 88.5° and uses the library pitch directly in `MPUMath()`. The exact library revision and mounting matter. With drive disabled, record a slow sweep through upright. Equal opposite tilts must give opposite signed errors. A folded signal loses direction information. If the sweep passes, compare fresh sample time, commanded direction, voltage at the bridge and first encoder motion. The 15 ms PID sample setting is not a measurement of end-to-end latency.
+Page 33 shows the original pitch ambiguity. Commit `f72651c` reports addressing it in the library, so a folded angle in March is unproven. The sketch sets 88.5° and uses the library pitch directly in `MPUMath()`. The exact library revision and mounting matter. With drive disabled, record a slow sweep through upright. Equal opposite tilts must give opposite signed errors. A folded signal loses direction information. If the sweep passes, compare fresh sample time, commanded direction, voltage at the bridge and first encoder motion. The 15 ms PID sample setting is not a measurement of end-to-end latency.
 
-Both motors receive the same direction command in the sketch. Mirrored motors may require opposite electrical polarity. Support the robot with wheels clear and verify that both tire contact points would propel the chassis the same way, then check that wheel motion would move the base under the lean. Page 32 labels lead colors but does not establish physical terminal orientation. This is a testable possibility, not a diagnosed reversal.
+Item 3 resolves relative motor direction. A separate check is whether the controller commands travel toward the lean. With drive disabled, compare the requested direction against a small known tilt in each direction.
 
 ## 4. Radio and handheld power
 

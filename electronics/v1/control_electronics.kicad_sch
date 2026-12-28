@@ -867,7 +867,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "AD0 strap proposed on p35. No installation recorded."
+	(text "U3 AD0   •   No external wire. Measured ≈ 4.7 kΩ to GND on module."
 		(exclude_from_sim no)
 		(at 20.32 171.45 0)
 		(effects
@@ -904,7 +904,7 @@
 		)
 		(uuid "a5eedcb7-8893-4825-b986-93062456519a")
 	)
-	(text "Radio   •   Red VCC, black GND, orange TX, brown RX."
+	(text "U4   •   Orange TX, brown RX. Red VCC and black GND join both encoders."
 		(exclude_from_sim no)
 		(at 20.32 166.37 0)
 		(effects
@@ -916,7 +916,7 @@
 		)
 		(uuid "b773799c-142e-41b5-8698-660433e6b5a0")
 	)
-	(text "HARNESS   /   PAGE 32"
+	(text "HARNESS   /   U3 VCC via U5 shield 3.3 V header"
 		(exclude_from_sim no)
 		(at 20.32 154.94 0)
 		(effects
