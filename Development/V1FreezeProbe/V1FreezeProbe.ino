@@ -1,8 +1,17 @@
 // V1 USB-only diagnostic. Disconnect the XT60 before connecting USB.
-// No motor library, shield commands, PID or dependence on the lost pitch remap.
+// E1 adds shield initialization only. No runtime motor commands or PID.
 #include <Wire.h>
 #include <MPU6050_6Axis_MotionApps20.h>
 #include <util/atomic.h>
+
+#if defined(SHIELD_INIT_ONLY) && SHIELD_INIT_ONLY
+#include <Adafruit_MotorShield.h>
+Adafruit_MotorShield shield(0x60);
+// AVR register-derived nominal SCL, not a waveform measurement.
+uint32_t configuredHz() {
+  return F_CPU / (16UL + 2UL * TWBR * (1UL << (2 * (TWSR & 3))));
+}
+#endif
 
 #ifndef PROBE_HZ
 #define PROBE_HZ 400000UL
@@ -13,6 +22,18 @@
 #ifndef RESET_AFTER_READ
 #define RESET_AFTER_READ 0
 #endif
+#ifndef ENABLE_PAUSE_TEST
+#define ENABLE_PAUSE_TEST 0
+#endif
+
+// Temporary bench panel. Never attach an LED directly to D2, SDA or SCL.
+constexpr uint8_t HEART = 6, IRQ_LED = 7, DATA_LED = 12, FAULT_LED = 3;
+constexpr uint8_t BUTTON = A0, KNOB = A1;
+constexpr uint32_t STALE_MS = 250;
+uint32_t lastEdge, panelTick, buttonChanged, marks;
+bool gotEdge, gotFrame, latched, buttonRaw, pressed;
+uint16_t pauseMs;
+uint32_t pauseStart;
 
 constexpr uint8_t IMU = 0x68, INT_PIN = 2;
 constexpr uint8_t FIFO_COUNT = 0x72, FIFO_DATA = 0x74;
@@ -84,19 +105,63 @@ void serviceQueue(bool fallback) {
     uint32_t now = millis();
     if (now - lastFrame > maxGap) maxGap = now - lastFrame;
     lastFrame = now;
+    gotFrame = true;
     ++frames;
     if (fallback) ++polled;
   }
   if (RESET_AFTER_READ && complete) clearQueue();
 }
 
+// A press marks the log. Only the separate stress build delays FIFO service.
+// Keep the interrupt handler, LEDs and serial reporting live during the delay.
+void updateButton(uint32_t now) {
+  bool down = digitalRead(BUTTON) == LOW;
+  if (down != buttonRaw) {
+    buttonRaw = down;
+    buttonChanged = now;
+  }
+  if (down == pressed || now - buttonChanged < 30) return;
+  pressed = down;
+  if (!pressed) return;
+  ++marks;
+#if ENABLE_PAUSE_TEST
+  if (ready && !pauseMs) {
+    pauseMs = 50 + analogRead(KNOB) * 250UL / 1023;
+    pauseStart = now;
+  }
+#endif
+  Serial.print(F("MARK ms=")); Serial.print(now);
+  Serial.print(F(" pauseMs=")); Serial.println(pauseMs);
+}
+
+void updatePanel(uint32_t now) {
+  if (now - panelTick < 10) return;
+  panelTick = now;
+  bool beat = (now / 500UL) & 1;
+  digitalWrite(HEART, beat);
+  digitalWrite(LED_BUILTIN, beat);
+  digitalWrite(IRQ_LED, gotEdge && now - lastEdge < STALE_MS);
+  digitalWrite(DATA_LED, gotFrame && now - lastFrame < STALE_MS);
+  if (!ready || errors || resets || maxGap >= STALE_MS ||
+      now - lastEdge >= STALE_MS || now - lastFrame >= STALE_MS) {
+    latched = true;
+  }
+  digitalWrite(FAULT_LED, latched);
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(LED_BUILTIN, OUTPUT);
+  pinMode(HEART, OUTPUT);
+  pinMode(IRQ_LED, OUTPUT);
+  pinMode(DATA_LED, OUTPUT);
+  pinMode(FAULT_LED, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
   pinMode(INT_PIN, INPUT);
   Serial.print(F("BOOT hz=")); Serial.print(PROBE_HZ);
   Serial.print(F(" edge=")); Serial.print(PROBE_EDGE == FALLING ? F("fall") : F("rise"));
   Serial.print(F(" resetAfter=")); Serial.println(RESET_AFTER_READ);
+  Serial.print(F("pauseTest=")); Serial.println(ENABLE_PAUSE_TEST);
   Wire.begin();
   Wire.setClock(PROBE_HZ);
   Wire.setWireTimeout(25000UL, true);
@@ -118,11 +183,25 @@ void setup() {
     Serial.println(F("FAIL expected 42-byte packets"));
     return;
   }
+#if defined(SHIELD_INIT_ONLY) && SHIELD_INIT_ONLY
+  // Keep shield setup delays outside the packet collection window.
+  Serial.print(F("E1 beforeHz=")); Serial.println(configuredHz());
+  Serial.flush();
+  bool shieldOK = shield.begin();
+  uint32_t afterHz = configuredHz();
+  bool busOK = checkBus(0, 0);
+  Wire.setClock(PROBE_HZ);
+  Wire.setWireTimeout(25000UL, true);
+  Serial.print(F("shield=")); Serial.print(shieldOK);
+  Serial.print(F(" afterHz=")); Serial.print(afterHz);
+  Serial.print(F(" runHz=")); Serial.println(configuredHz());
+  if (!shieldOK || !busOK || configuredHz() != PROBE_HZ) return;
+#endif
   imu.setDMPEnabled(true);
   imu.resetFIFO();
   imu.getIntStatus();
   if (!checkBus(0, 0)) return;
-  lastPoll = lastFrame = lastReport = millis();
+  lastPoll = lastFrame = lastReport = lastEdge = millis();
   attachInterrupt(digitalPinToInterrupt(INT_PIN), onEdge, PROBE_EDGE);
   ready = true;
   Serial.println(F("READY"));
@@ -130,9 +209,18 @@ void setup() {
 
 void loop() {
   uint32_t now = millis();
-  digitalWrite(LED_BUILTIN, (now / 500UL) & 1);
+  updateButton(now);
+  if (pauseMs && now - pauseStart >= pauseMs) pauseMs = 0;
   uint32_t current = edgeCount();
-  if (ready && (current != seen || now - lastPoll >= 50)) {
+  static uint32_t observed;
+  if (current != observed) {
+    if (now - lastEdge >= STALE_MS) latched = true;
+    observed = current;
+    lastEdge = now;
+    gotEdge = true;
+  }
+  updatePanel(now);
+  if (ready && !pauseMs && (current != seen || now - lastPoll >= 50)) {
     bool fallback = current == seen;
     seen = current;
     lastPoll = now;
@@ -143,6 +231,8 @@ void loop() {
   lastReport = now;
   Serial.print(F("ms=")); Serial.print(now);
   Serial.print(F(" ready=")); Serial.print(ready);
+  Serial.print(F(" latched=")); Serial.print(latched);
+  Serial.print(F(" marks=")); Serial.print(marks);
   Serial.print(F(" irq=")); Serial.print(edgeCount());
   Serial.print(F(" frames=")); Serial.print(frames);
   Serial.print(F(" polled=")); Serial.print(polled);
