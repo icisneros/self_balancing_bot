@@ -131,7 +131,7 @@ Repeat the failing configuration, change **one** factor, then restore the origin
 | F | Remove one harness branch per run | If needed, isolate the radio, then the encoder load in separate runs. Preserve shared 5 V/GND junctions. If these cannot be separated cleanly, skip that comparison. |
 | G | Compare M1/M2 winding leads attached and detached at zero motor supply | Only if a wiring effect is suspected. Keep the encoder leads fixed. This tests passive wiring, not motor current, brush noise or braking. |
 
-B–D are compile-time options in the probe. E1 uses the build below. E2 and E3 still require separate firmware changes. F and G use whichever firmware reproduced the fault. If only the resident sketch hangs, compare the older FIFO wait conditions with bounded, logged equivalents before attributing the failure to hardware. Adding timeouts and fallback reads changes behavior.
+B–D are compile-time options in the probe. E1 and E2 use separate build flags below. E3 still requires firmware changes. F and G use whichever firmware reproduced the fault. If only the resident sketch hangs, compare the older FIFO wait conditions with bounded, logged equivalents before attributing the failure to hardware. Adding timeouts and fallback reads changes behavior.
 
 ### E1 · Shield initialization only
 
@@ -143,6 +143,18 @@ arduino-cli compile --fqbn arduino:avr:uno --build-property compiler.cpp.extra_f
 
 E1 calls `shield.begin()` at 0x60 after DMP initialization and before enabling packet flow. This keeps the startup delay outside the FIFO measurement window. The library initializes all PWM channels once. There are no runtime shield writes. Require `shield=1`, `runHz=400000` and READY. The reported clock is calculated from AVR registers, so it does not measure rise times or clock stretching.
 
+### E2 · Alternating zero-output writes
+
+Keep E1 wiring, libraries and clock restoration. Keep the battery and all motor winding leads disconnected. Use only the E2 flag.
+
+```sh
+arduino-cli compile --fqbn arduino:avr:uno --build-property compiler.cpp.extra_flags=-DSHIELD_ALTERNATE=1 Development/V1FreezeProbe
+```
+
+After each interrupt-driven FIFO service, alternate M1 and M2 starting with M1. Skip commands on fallback polls. Each group reproduces the three writes for Adafruit Motor Shield V2 Library 1.1.4 `setSpeed(0)` and `run(RELEASE)`. At address 0x60 the probe writes four zero bytes to each channel starting at register 0x06 + 4 × channel. The order is PWM, IN1, IN2 (8, 10, 9 for M1 and 13, 11, 12 for M2). Direct Wire calls expose each transmission result. The March sketch used a direction variable, so this tests shared bus traffic without commanding a direction.
+
+Check `E2`, `shield=1`, `runHz=400000` and READY. The m1 and m2 counters count groups where all three writes succeeded. shieldErrors counts individual failed runtime writes, also included in errors. An acknowledgment does not verify output voltage. An IRQ can arrive while printing, so compare progress over multiple reports.
+
 **Decision before V2.** Record a reproducible failure signature and a repeatable mitigation, or explicitly document “not reproduced under USB conditions” with durations, conditions and remaining suspects. A clean USB test cannot settle the February motor-load question. A powered test would require a separate plan for protected motor power, isolating the jack-pad feed, securing both motors, emergency disconnect and bounded commands. Do not use the unprotected V1 pack or USB as a motor supply for this protocol.
 
 ## Lab record
@@ -153,6 +165,7 @@ E1 calls `shield.begin()` at 0x60 after DMP initialization and before enabling p
 | 0D | Resident, 115200 baud | Same as 0 | 900 s. Angle updates stopped at about +388 s while serial continued. | 4.40 V early and frozen. See run 0D below |
 | A | USB, 400 kHz, falling edge, no reset after successful reads | As in 0 plus four LEDs, FAULT on D3 | 900 s clean, 90,104 packets | — |
 | E1 | A plus shield.begin(), restored 400 kHz | Unchanged from A | 900 s clean, 90,106 packets | — |
+| E2 | E1 plus alternating zero-output writes | Unchanged from A | IMU address NACK at +475 s, recovered. 535 s logged | — |
 | P | Optional, deliberate FIFO pauses only | Panel, switch and B10K | Pending | — |
 
 Build check only. Both panel modes compiled for Uno with AVR 1.8.6 and MPU6050 1.4.4. Desktop checks covered heartbeat, fault latching, debounce and controlled pauses. Desktop mocks exercised normal, missing interrupt, partial packet, overflow, timeout, short read and recovery paths. No physical result is implied.
@@ -277,3 +290,24 @@ All 900 reports were ready with the fault latch clear. Longest host interval 1.0
 Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E1-20261228-1748/`. Raw serial SHA-256 `6e95af9e328d158e8fbce0de5d3acfe285d79e28b8c072fec2910f0364292cfd`.
 
 Initialization alone with 400 kHz restored did not reproduce the freeze. The [resident binary analysis](../../electronics/v1/design_review.md#debugging-history-and-last-run-firmware) suggests 100 kHz after shield setup. For E2 retain 400 kHz and add only alternating zero-output writes. Separately compare E1 with the post-init clock left at 100 kHz, keeping IMU initialization at 400 kHz. Run B changes the clock earlier and answers a different question.
+
+### Run E2 · IMU transaction failure with continued reads
+
+2026-12-28 PST. The interrupted E1 repeat was stopped before E2 and excluded. E2 upload verified (14,098 bytes). READY 18:06:48.257. The shield initialized successfully and the clock settings were 400 → 100 → 400 kHz as in E1. HEART blinked with IRQ and DATA on. Owner confirmed FAULT initially off and later on while the other three retained their normal pattern.
+
+| Host receipt | Evidence |
+|---|---|
+| 18:07:00.278 | FIFO peak reached 84 bytes (two packets). |
+| 18:09:35.252 | First report with nonmultiple counts, 99 in one interval. Peak reached 110 bytes two reports later. |
+| 18:14:42.190 | 30,787 nonmultiple observations. No reported errors or resets yet. |
+| 18:14:43.190 | First latched report, about 475 s after READY. One error at 0x74/2, one FIFO reset attempt, maximum read gap increased from 21 to 30 ms. |
+| 18:14:44–18:15:40 | Reads continued. Nonmultiple count mostly stayed flat, with one more observation at 18:15:20. |
+| 18:15:41–18:15:43 | Another 298 nonmultiple observations across the last three reports. Capture closed at 18:15:43.389 per the first-fault protocol. |
+
+**What failed.** In `readBytesAt`, the register pointer transaction for IMU FIFO data (register 0x74, device 0x68) returned code 2 from `endTransmission(false)`. [AVR Wire 1.8.6](https://github.com/arduino/ArduinoCore-avr/blob/1.8.6/libraries/Wire/src/utility/twi.c#L324-L325) maps this to an address NACK. The log cannot distinguish the 28-byte and 14-byte parts of the read. The probe attempted a FIFO reset and the next 60 reports added 6,008 completed reads. No reboot or sustained loss of progress was observed.
+
+**Totals.** 535 reports, 53,569 edges, 53,565 completed 42-byte reads, zero fallback packets and zero timeouts. M1 and M2 each completed 26,748 groups, with 160,488 acknowledged runtime writes and zero reported shield errors. The probe combines multiple pending edges into one service pass. The 31,087 nonmultiple observations count FIFO snapshots, not lost packets. Payload alignment and angle validity remain unknown.
+
+**Interpretation and next test.** A and E1 had zero nonmultiple counts and zero bus errors. E2 adds shield traffic and small reporting overhead. The March sketch resets on nonmultiple counts. E2 tolerates remainders and resets on a failed data read. The persistent remainders predate the logged NACK, so that NACK cannot explain their onset. Repeat E2 unchanged before increasing traffic. If reproducible, log the FIFO remainder distribution, data-read stage and payload validity, then compare the same workload with only the post-init clock changed to 100 kHz. Keep the run 0D freeze and this recovered fault distinct.
+
+Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E2-20261228-1806/`. Raw serial SHA-256 `5172f827b7a9771dd97e872406011cd5bf8cb8c309f5730f1e818ba1b30bdcac`.
