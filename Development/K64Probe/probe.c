@@ -98,11 +98,33 @@ __attribute__((section(".text.start"),used)) void start(void) {
     if (checked(bus,0x1e,42,&v,1,1)) for (;;) {}
     v=0x0e; // gyro 100 Hz
     if (checked(bus,0x20,19,&v,1,1)) for (;;) {}
+    // Optional passive HC-05 monitor. PTC16 = UART3_RX, leave TX undriven.
+    volatile u8 *uart=(void*)0x4006d000;
+    unsigned monitor=R[38]==0x48433035;
+    if (monitor) {
+        REG(0x40048034)|=1u<<13;
+        REG(0x4004b040)=0x303;
+        uart[3]=0;
+        uart[0]=0;
+        uart[1]=137; // nominal 20.97 MHz bus / (16 * 137), ~9600 baud
+        uart[2]=0;
+        uart[3]=4;
+        R[41]=uart[3];
+    }
     R[3]=2;
     t=CY;
     while (CY-t<4200000) {}
     t=CY;
     for (;;) {
+        if (monitor) {
+            if (R[4]>=29900) for (;;) {} // Backup stop if the USB host drops out.
+            u8 status=uart[4];
+            if (status&0x2f) {
+                (void)uart[7];
+                if (status&32) R[39]++;
+                if (status&15) R[40]++;
+            }
+        }
         u32 now=CY;
         if (now-t<209715) continue;
         t+=209715;

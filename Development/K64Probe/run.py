@@ -11,7 +11,10 @@ p.add_argument("--bus", type=int, choices=[0,1], default=1)
 p.add_argument("--motor", type=int, choices=[0,1], default=1)
 p.add_argument("--seconds", type=int, default=600)
 p.add_argument("--elf", default="/tmp/botdiag/k.elf")
+p.add_argument("--hc05-idle", action="store_true", help="Monitor UART3 RX only for up to 299 seconds")
 a = p.parse_args()
+if a.hc05_idle and not 1 <= a.seconds <= 299:
+    p.error("For HC-05 idle mode set --seconds between 1 and 299")
 with Path(a.elf).open("rb") as f:
     elf = ELFFile(f)
     entry = elf.header.e_entry
@@ -28,7 +31,8 @@ if session is None:
 with session:
     t = session.target
     t.reset_and_halt()
-    args = [0]*38
+    args = [0]*42
+    args[38] = 0x48433035 if a.hc05_idle else 0
     args[0] = ["scan","imu","shield"].index(a.mode)
     args[1],args[30] = a.bus,a.motor
     for addr,b in blocks:
@@ -42,7 +46,7 @@ with session:
     try:
         time.sleep(.7)
         def read():
-            return t.read_memory_block32(0x20008000,38)
+            return t.read_memory_block32(0x20008000,len(args))
         r=read()
         print("mode",a.mode,"bus",a.bus,"motor",a.motor,"divider",hex(r[2]),"stage",r[3])
         for bus in range(2):
@@ -52,12 +56,14 @@ with session:
             print("pc",hex(t.read_core_register("pc")),"CFSR",hex(t.read32(0xe000ed28)),r)
             raise SystemExit("Startup incomplete")
         if a.mode != 'scan':
+            if a.hc05_idle and r[41] != 4:
+                raise SystemExit("UART3 receiver not enabled")
             start=time.monotonic()
-            print("sec loops errors firstAt firstCode accel gyro freshA freshG wrongA wrongG writes maxCycles wrongMode ax ay az gx gy gz")
+            print("sec loops errors firstAt firstCode accel gyro freshA freshG wrongA wrongG writes maxCycles wrongMode ax ay az gx gy gz" + (" rxBytes rxErrors" if a.hc05_idle else ""))
             for i in range(a.seconds+1):
                 time.sleep(max(0,start+i-time.monotonic()))
                 r=read()
                 print(round(time.monotonic()-start,3),*r[4:16],r[31],
-                      *[x-65536 if x>=32768 else x for x in r[32:38]],flush=True)
+                      *[x-65536 if x>=32768 else x for x in r[32:38]], *(r[39:41] if a.hc05_idle else []), flush=True)
     finally:
         t.halt()

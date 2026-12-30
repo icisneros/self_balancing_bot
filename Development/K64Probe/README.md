@@ -67,3 +67,16 @@ The scan found the shield at 0x60 (MODE1 0x11) and the blue board's FXOS at 0x1D
 The 601 snapshots covered 600 seconds, with 60,125 data reads per sensor, 59,958 accelerometer and 59,466 gyro ready flags, 180,375 acknowledged FULL OFF writes and zero transaction errors, wrong IDs or MODE1 mismatches. Both sensors produced fresh data in every reporting interval. Maximum observed work was 55,699 cycles (about 2.66 ms), within one cycle of the shared run. The probe performs transactions sequentially on either configuration.
 
 Prefer separate buses for V2 prototyping to keep the motor lines separate from the active IMU. Neither run demonstrates a reliability advantage. Shared power, blocking firmware and driver shutdown still need attention. No stuck-bus injection or motor-loaded testing was performed. The scan, log, summary and manifest are in the same Dropbox archive under `split/`.
+
+## December 29, 2026 · HC-05 powered without a link
+
+Retained separate buses and full-off writes. DSD TECH HC-05 supply from AGM01 J9-5 (owner measured 5 V against J9-6), common ground J9-6. HC-05 TXD to J1-1 (PTC16 UART3_RX), RXD to J1-2 (PTC17, undriven by this probe). STATE and EN open. The owner saw rapid LED flashing. No pairing or AT commands. Rebuild this revision before using --hc05-idle.
+
+```sh
+sh Development/K64Probe/build.sh /tmp/botdiag/hc05idle
+python -u Development/K64Probe/run.py shield --bus 1 --motor 0 --seconds 299 --hc05-idle --elf /tmp/botdiag/hc05idle/k.elf
+```
+
+The 299.013 s host capture contained 300 snapshots. The device stopped at the programmed 29,900 loop cap, so the final interval added only 14 loops. Both sensors completed 29,900 reads each, with 29,797 accelerometer and 29,570 gyro ready flags. All 89,700 channel writes were acknowledged. No reported I²C errors, incorrect IDs or MODE1 mismatches. Maximum work time was 55,705 cycles, about 2.66 ms. UART3 polled at nominal 9600 baud, RX only. No received bytes or flagged UART errors. This idle monitor cannot validate wiring, pairing or sustained traffic. Use buffered reception for the linked test. No motor power.
+
+Verified archive in the Dropbox project under Bench/V2/HC05-idle-20261229-1943.

@@ -20,7 +20,9 @@ def summarize(path):
     for key in ('sec','loops','freshA','freshG'):
         delta=[b[key]-a[key] for a,b in zip(rows,rows[1:])]
         print(key, 'interval min/max', round(min(delta),3),round(max(delta),3))
-    for key in ('errors','wrongA','wrongG','wrongMode'):
+    for key in ('errors','wrongA','wrongG','wrongMode','rxBytes','rxErrors'):
+        if key not in names:
+            continue
         first = next((r for r in rows if r[key]),None)
         if first:
             print('First',key,first)
