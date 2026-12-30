@@ -1,5 +1,15 @@
 # V2 hardware inventory
 
+## Running purchase list
+
+| Item | Quantity | Status | Checks before ordering |
+|---|---|---|---|
+| Handheld Nunchuck replacement LiPo, 1S, 3.7 V nominal, 650 mAh. Previous purchase was Cheerwing 3.7 V 650 mAh LiPo Battery (4PCS). | One cell per remote. Four-pack optional. | Needed, not ordered | Confirm case clearance, matching connector and polarity, cell protection, compatible 1S charger and remote regulation across discharge. |
+
+The 3.3 V rating belongs to the Pro Mini logic rail. A standard [1S LiPo](https://learn.adafruit.com/adabox001/lithium-polymer-battery) reaches 4.2 V fully charged. The [DSD TECH HC-05 carrier](https://www.deshide.com/product-details_HC-05.html) specifies 3.6–6 V supply. A direct cell feed can fall below that range before the cell is empty. Keep the failed cell disconnected.
+
+## Available boards
+
 Source is the owner's Dropbox project photo `microcontroller_inventory.HEIC`. Counts refer to packages. The two Freescale boards have since been photographed individually. Other package contents and functionality remain unverified. No spare standalone sensors, motor drivers or motors reported. See the [V1 electrical review](../v1/design_review.md) for the installed set.
 
 | Photo, left to right | Qty | Label or identification | Proposed use |
@@ -35,3 +45,7 @@ See the [bench probe](../../Development/K64Probe/) for the controller and sensor
 Use the K64F and AGM01 as the V2 prototype controller and IMU. Retain the Adafruit v2.3 as a candidate, pending power and independent shutdown review. [Two 10-minute tests](../../Development/K64Probe/README.md#december-29-2026--shared-bus-comparison) reported no communication errors, including 180,414 acknowledged channel writes with the shield on the sensor bus. No motors were powered. The RedBoard and GY-521 remain comparison parts with no individual defect established.
 
 The [separate-bus comparison](../../Development/K64Probe/README.md#december-29-2026--separate-buses) also passed for 10 minutes. Prefer I²C1 for the AGM01 and I²C0 for the shield if retained. The onboard FXOS shares I²C0. This choice separates the active sensor wiring from the motor interface. Independent motor shutdown remains an open design requirement.
+
+## Handheld power check · December 30, 2026
+
+The owner confirmed continuity from the empty battery connector's red lead to Pro Mini RAW and handheld HC-05 VCC, with no sustained continuity to Pro Mini VCC. The black lead reaches both grounds. This resolves the radio feed question in the V1 drawing for this unit. With the cell disconnected, the FRDM J9-5 and J9-6 breadboard supply measured about 5 V at the rail, RAW and handheld radio, and 3.3 V at Pro Mini VCC. The Nunchuck remains on the regulated side. The Adafruit shield has a separate 3.3 V logic feed. Do not connect the battery while the breadboard supply is attached. This test does not qualify handheld runtime on a discharging cell.

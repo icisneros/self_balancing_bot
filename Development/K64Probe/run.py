@@ -12,7 +12,12 @@ p.add_argument("--motor", type=int, choices=[0,1], default=1)
 p.add_argument("--seconds", type=int, default=600)
 p.add_argument("--elf", default="/tmp/botdiag/k.elf")
 p.add_argument("--hc05-idle", action="store_true", help="Monitor UART3 RX only for up to 299 seconds")
+p.add_argument("--capture-rx", type=Path, help="New TSV file for UART3 loop numbers and bytes")
 a = p.parse_args()
+if a.capture_rx:
+    a.hc05_idle=True
+    rx=a.capture_rx.open("x", buffering=1)
+    consumed=0
 if a.hc05_idle and not 1 <= a.seconds <= 299:
     p.error("For HC-05 idle mode set --seconds between 1 and 299")
 with Path(a.elf).open("rb") as f:
@@ -63,7 +68,23 @@ with session:
             for i in range(a.seconds+1):
                 time.sleep(max(0,start+i-time.monotonic()))
                 r=read()
+                if a.capture_rx:
+                    count=r[39]
+                    if not 0 <= count-consumed <= 4096:
+                        raise RuntimeError("UART ring overrun or restart")
+                    while consumed<count:
+                        offset=consumed%4096
+                        size=min(count-consumed,4096-offset)
+                        data=t.read_memory_block32(0x20009000+4*offset,size)
+                        if t.read32(0x20008000+4*39)-consumed>4096:
+                            raise RuntimeError("UART ring overwritten during read")
+                        rx.write("".join(f"{w>>8}\t{w&255:02x}\n" for w in data))
+                        consumed+=size
                 print(round(time.monotonic()-start,3),*r[4:16],r[31],
                       *[x-65536 if x>=32768 else x for x in r[32:38]], *(r[39:41] if a.hc05_idle else []), flush=True)
+                if a.capture_rx and a.capture_rx.with_suffix(".stop").exists():
+                    break
     finally:
         t.halt()
+        if a.capture_rx:
+            rx.close()

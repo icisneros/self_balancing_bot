@@ -80,3 +80,25 @@ python -u Development/K64Probe/run.py shield --bus 1 --motor 0 --seconds 299 --h
 The 299.013 s host capture contained 300 snapshots. The device stopped at the programmed 29,900 loop cap, so the final interval added only 14 loops. Both sensors completed 29,900 reads each, with 29,797 accelerometer and 29,570 gyro ready flags. All 89,700 channel writes were acknowledged. No reported I²C errors, incorrect IDs or MODE1 mismatches. Maximum work time was 55,705 cycles, about 2.66 ms. UART3 polled at nominal 9600 baud, RX only. No received bytes or flagged UART errors. This idle monitor cannot validate wiring, pairing or sustained traffic. Use buffered reception for the linked test. No motor power.
 
 Verified archive in the Dropbox project under Bench/V2/HC05-idle-20261229-1943.
+
+## December 30, 2026 · Wireless command reception
+
+The handheld's empty battery connector received the same breadboard 5 V supply as the robot HC-05. The link LEDs blinked together and the handheld status LED was on. The Nunchuck radio link was the only command path. Keep the dead cell, drive supply and motor windings disconnected. This test receives and logs data only. No command controls an output.
+
+Build the current source to a new directory. For example, with a fresh output path and the Python environment active:
+
+```sh
+out=$(mktemp -d /tmp/botdiag/commands.XXXXXX)
+sh Development/K64Probe/build.sh "$out"
+python -u Development/K64Probe/run.py shield --bus 1 --motor 0 --seconds 299 --elf "$out/k.elf" --capture-rx "$out/rx.tsv" > "$out/rx.log"
+python Development/K64Probe/commands.py "$out/rx.tsv"
+python Development/K64Probe/summarize.py "$out/rx.log"
+```
+
+The --capture-rx flag enables UART3 and a 4,096-entry SRAM ring. UART polling continues in I²C waits. Each TSV row contains the approximate 10 ms loop index and one byte in hex. The host drains the ring about once a second and checks for overrun. Create rx.stop beside rx.tsv to end early. Frame decoding runs on the host. The transmitter [sketch](../../nunchaku/nunchaku.ino) uses Sx,y,c,zN. No sequence number or checksum means a clean parse cannot rule out whole-frame loss or plausible substitutions.
+
+The owner exercised all directions and C, Z and both. The second sequence confirmed Z → both → Z, then left (negative X) and up (positive Y). The first four main excursions were +Y, −Y, −X, +X, which differs from the requested left/right/up/down order. Check mapping again in the assembled grip.
+
+Stopped after 173.018 s with 17,371 reads per sensor, 52,113 acknowledged FULL OFF writes and no reported transaction, identity, shield mode or UART errors. Maximum measured loop work was 55,927 cycles. All 12,412 bytes parsed into 1,001 frames. Button counts were 935 neither, 23 C only, 32 Z only and 11 both. X ranged from −247 to +252, Y from −275 to +246. 112 frames exceeded the intended ±255 magnitude. The final frame was S-3,24,0,0N followed by about 7.6 seconds of silence through capture end.
+
+Before steering, calibrate and bound input, transmit periodic neutral and release state, and expire stale steering and velocity requests locally while maintaining balance on valid IMU data. Keep the independent drive shutdown path for control or sensor failure. Archive in Dropbox under Bench/V2/HC05-commands-20261230-1139.

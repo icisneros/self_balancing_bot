@@ -8,9 +8,27 @@ typedef unsigned int u32;
 #define C I[2]
 #define S I[3]
 #define D I[4]
+// Store the loop number and byte before publishing the monotonic producer count.
+static void poll_uart(void) {
+    if (R[41]!=4) return;
+    volatile u8 *uart=(void*)0x4006d000;
+    u8 status=uart[4];
+    if (status&0x2f) {
+        u8 b=uart[7];
+        if (status&15) R[40]++;
+        if (status&32) {
+            unsigned n=R[39];
+            ((volatile u32 *)0x20009000)[n&4095]=(R[4]<<8)|b;
+            R[39]=n+1;
+        }
+    }
+}
 static int wait_byte(unsigned bus) {
     u32 then=CY;
-    while (!(S&2)) if (CY-then>60000) return 1;
+    while (!(S&2)) {
+        poll_uart();
+        if (CY-then>60000) return 1;
+    }
     u8 s=S;
     S=0x12;
     return s&16 ? 2 : 0;
@@ -22,7 +40,7 @@ static int send(unsigned bus, u8 value) {
 }
 static int transfer(unsigned bus,u8 addr,u8 reg,u8 *data,int n,int write) {
     u32 then=CY;
-    while (S&32) if (CY-then>60000) return 4;
+    while (S&32) { poll_uart(); if (CY-then>60000) return 4; }
     S=0x12;
     C=0xb0;
     int e=send(bus,addr<<1);
@@ -113,17 +131,12 @@ __attribute__((section(".text.start"),used)) void start(void) {
     }
     R[3]=2;
     t=CY;
-    while (CY-t<4200000) {}
+    while (CY-t<4200000) poll_uart();
     t=CY;
     for (;;) {
         if (monitor) {
             if (R[4]>=29900) for (;;) {} // Backup stop if the USB host drops out.
-            u8 status=uart[4];
-            if (status&0x2f) {
-                (void)uart[7];
-                if (status&32) R[39]++;
-                if (status&15) R[40]++;
-            }
+            poll_uart();
         }
         u32 now=CY;
         if (now-t<209715) continue;
