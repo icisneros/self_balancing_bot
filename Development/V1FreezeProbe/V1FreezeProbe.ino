@@ -19,6 +19,10 @@ uint32_t configuredHz() {
 #ifndef PROBE_HZ
 #define PROBE_HZ 400000UL
 #endif
+// Keep IMU startup fixed while varying only the clock after shield.begin().
+#ifndef POST_SHIELD_HZ
+#define POST_SHIELD_HZ PROBE_HZ
+#endif
 #ifndef PROBE_EDGE
 #define PROBE_EDGE FALLING
 #endif
@@ -48,7 +52,59 @@ uint16_t packetBytes, peak;
 uint8_t lastFault, lastCode;
 bool ready;
 
-void onEdge() { ++edges; }
+#if E22
+#if !E21
+#error E22 requires the E21 statistics
+#endif
+#include "ReportBuffer.h"
+ReportBuffer reportOut;
+#else
+#define reportOut Serial
+#endif
+
+#if E21
+#if TRACE_FIFO
+#error Use only one telemetry mode
+#endif
+#include "E21.h"
+#endif
+#if TRACE_FIFO || E21
+volatile uint32_t edgeUs;
+uint32_t sampledEdgeUs;
+#endif
+#if TRACE_FIFO
+uint32_t countDelay, dataDelay;
+uint16_t snapshot;
+uint8_t captured, failedStage;
+uint8_t quaternionBytes[24][8]; // floor(1023 / 42) packets at most
+
+// Send after the shield writes. Q14 high words match MotionApps20 1.4.4.
+void emitTrace() {
+  Serial.print(F("D "));
+  Serial.print(snapshot);
+  Serial.write(' ');
+  Serial.print(countDelay);
+  Serial.write(' ');
+  Serial.print(dataDelay);
+  Serial.write(' ');
+  Serial.print(failedStage);
+  for (uint8_t n = 0; n < captured; ++n) {
+    Serial.write(' ');
+    for (uint8_t b : quaternionBytes[n]) {
+      if (b < 16) Serial.write('0');
+      Serial.print(b, HEX);
+    }
+  }
+  Serial.println();
+}
+#endif
+
+void onEdge() {
+#if TRACE_FIFO || E21
+  edgeUs = micros();
+#endif
+  ++edges;
+}
 
 uint32_t edgeCount() {
   uint32_t value;
@@ -68,6 +124,9 @@ bool checkBus(uint8_t reg, uint8_t code) {
   ++errors;
   lastFault = reg;
   lastCode = code;
+#if E21
+  remember(stage == 4 ? 2 : 1);
+#endif
   return false;
 }
 
@@ -89,6 +148,9 @@ void releaseNext() {
   // Adafruit Motor Shield V2 1.1.4 setSpeed(0), run(RELEASE).
   // Use Wire directly so each PWM, IN1 and IN2 write returns a status.
   const uint8_t channels[2][3] = {{8, 10, 9}, {13, 11, 12}};
+#if E21
+  stage = 4;
+#endif
   uint8_t motor = nextM1 ? 0 : 1;
   nextM1 = !nextM1;
   bool ok = true;
@@ -106,16 +168,50 @@ void releaseNext() {
 }
 #endif
 
+#ifdef FIFO_TRIAL
+#include "FifoTrial.h"
+#endif
+
 void clearQueue() {
+#ifdef FIFO_TRIAL
+  inhibited = true;
+  remember(3);
+  return; // Preserve the fault instead of invoking unchecked library recovery.
+#endif
+#if E21
+  remember(3);
+#endif
   ++resets;
   imu.resetFIFO();
   checkBus(0, 0);
 }
 
 void serviceQueue(bool fallback) {
+#if TRACE_FIFO
+  uint8_t buf[42];
+  captured = 0;
+  snapshot = 65535;
+  failedStage = 1;
+  dataDelay = 0;
+  countDelay = fallback ? 0 : micros() - sampledEdgeUs;
+#else
   uint8_t buf[28];
+#endif
+#if E21
+  stage = 1;
+  latestCount = 65535;
+  if (!fallback) toCount.add(micros()-sampledEdgeUs);
+#endif
   if (!readBytesAt(FIFO_COUNT, buf, 2)) return;
   uint16_t count = (uint16_t(buf[0]) << 8) | buf[1];
+#if TRACE_FIFO
+  snapshot = count;
+  failedStage = 0;
+#endif
+#if E21
+  latestCount = count;
+  if (count < 1024) ++bins[count%42];
+#endif
   if (count > peak) peak = count;
   if (count >= 1024) {
     clearQueue();
@@ -126,7 +222,34 @@ void serviceQueue(bool fallback) {
   uint8_t complete = count / packetBytes;
   for (uint8_t n = 0; n < complete; ++n) {
     // 42 bytes exceed the Uno Wire buffer. Read only the bounded snapshot.
+#if TRACE_FIFO
+    if (!n && !fallback) dataDelay = micros() - sampledEdgeUs;
+    if (!readBytesAt(FIFO_DATA, buf, 28)) {
+      failedStage = 2;
+    } else if (!readBytesAt(FIFO_DATA, buf + 28, 14)) {
+      failedStage = 3;
+    }
+    if (!failedStage) {
+      for (uint8_t k = 0; k < 4; ++k) {
+        quaternionBytes[n][2*k] = buf[4*k];
+        quaternionBytes[n][2*k+1] = buf[4*k+1];
+      }
+      ++captured;
+    }
+    if (failedStage) {
+#elif E21
+    if (!n && !fallback) toData.add(micros()-sampledEdgeUs);
+    stage = 2;
+    if (!readBytesAt(FIFO_DATA, buf, 28)) {
+      clearQueue();
+      return;
+    }
+    uint8_t tail[14];
+    stage = 3;
+    if (!readBytesAt(FIFO_DATA, tail, 14)) {
+#else
     if (!readBytesAt(FIFO_DATA, buf, 28) || !readBytesAt(FIFO_DATA, buf, 14)) {
+#endif
       clearQueue();
       return;
     }
@@ -135,6 +258,9 @@ void serviceQueue(bool fallback) {
     lastFrame = now;
     gotFrame = true;
     ++frames;
+#if E21
+    checkPacket(buf);
+#endif
     if (fallback) ++polled;
   }
   if (RESET_AFTER_READ && complete) clearQueue();
@@ -153,6 +279,11 @@ void updateButton(uint32_t now) {
   if (!pressed) return;
   ++marks;
 #if ENABLE_PAUSE_TEST
+#ifdef FIFO_TRIAL
+  if (ready && (gapAt || now - lastEdge >= 50)) {
+    observeGap();
+  } else
+#endif
   if (ready && !pauseMs) {
     pauseMs = 50 + analogRead(KNOB) * 250UL / 1023;
     pauseStart = now;
@@ -174,7 +305,14 @@ void updatePanel(uint32_t now) {
       now - lastEdge >= STALE_MS || now - lastFrame >= STALE_MS) {
     latched = true;
   }
+#if E21
+  if (!ready) remember(7);
+  if (now-lastEdge>=STALE_MS) remember(4);
+  if (maxGap>=STALE_MS || now-lastFrame>=STALE_MS) remember(5);
+  digitalWrite(FAULT_LED, faultLight(now));
+#else
   digitalWrite(FAULT_LED, latched);
+#endif
 }
 
 void setup() {
@@ -190,6 +328,9 @@ void setup() {
   Serial.print(F(" edge=")); Serial.print(PROBE_EDGE == FALLING ? F("fall") : F("rise"));
   Serial.print(F(" resetAfter=")); Serial.println(RESET_AFTER_READ);
   Serial.print(F("pauseTest=")); Serial.println(ENABLE_PAUSE_TEST);
+#if E21
+  readSlots();
+#endif
   Wire.begin();
   Wire.setClock(PROBE_HZ);
   Wire.setWireTimeout(25000UL, true);
@@ -223,12 +364,12 @@ void setup() {
   bool shieldOK = shield.begin();
   uint32_t afterHz = configuredHz();
   bool busOK = checkBus(0, 0);
-  Wire.setClock(PROBE_HZ);
+  Wire.setClock(POST_SHIELD_HZ);
   Wire.setWireTimeout(25000UL, true);
   Serial.print(F("shield=")); Serial.print(shieldOK);
   Serial.print(F(" afterHz=")); Serial.print(afterHz);
   Serial.print(F(" runHz=")); Serial.println(configuredHz());
-  if (!shieldOK || !busOK || configuredHz() != PROBE_HZ) return;
+  if (!shieldOK || !busOK || configuredHz() != POST_SHIELD_HZ) return;
 #endif
   imu.setDMPEnabled(true);
   imu.resetFIFO();
@@ -237,6 +378,12 @@ void setup() {
   lastPoll = lastFrame = lastReport = lastEdge = millis();
   attachInterrupt(digitalPinToInterrupt(INT_PIN), onEdge, PROBE_EDGE);
   ready = true;
+#if TRACE_FIFO
+  Serial.println(F("TRACE_FIFO count countUs dataUs stage q14hex"));
+#endif
+#ifdef FIFO_TRIAL
+  Serial.print(F("FIFO_TRIAL=")); Serial.println(FIFO_TRIAL);
+#endif
   Serial.println(F("READY"));
 }
 
@@ -244,48 +391,89 @@ void loop() {
   uint32_t now = millis();
   updateButton(now);
   if (pauseMs && now - pauseStart >= pauseMs) pauseMs = 0;
+#if TRACE_FIFO || E21
+  uint32_t current;
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+    current = edges;
+    sampledEdgeUs = edgeUs;
+  }
+#else
   uint32_t current = edgeCount();
+#endif
   static uint32_t observed;
   if (current != observed) {
-    if (now - lastEdge >= STALE_MS) latched = true;
+    if (now - lastEdge >= STALE_MS) {
+      latched = true;
+#if E21
+      remember(4);
+#endif
+    }
     observed = current;
     lastEdge = now;
     gotEdge = true;
   }
+#if E21
+  stage = 0;
+#ifndef FIFO_TRIAL
+  saveStep();
+#endif
+#endif
   updatePanel(now);
+#ifdef FIFO_TRIAL
+  if (ready && (gapAt || now - lastEdge >= 50)) {
+    observeGap();
+  } else
+#endif
   if (ready && !pauseMs && (current != seen || now - lastPoll >= 50)) {
     bool fallback = current == seen;
     seen = current;
     lastPoll = now;
     serviceQueue(fallback);
+#ifdef FIFO_TRIAL
+    if (!fallback) trialReset();
+#endif
 #if SHIELD_ALTERNATE
     if (!fallback) releaseNext();
 #endif
+#if TRACE_FIFO
+    emitTrace();
+#endif
   }
   now = millis();
+#if E22
+  reportOut.drain();
+  if (reportOut.pending()) return;
+#endif
   if (now - lastReport < 1000) return;
   lastReport = now;
-  Serial.print(F("ms=")); Serial.print(now);
-  Serial.print(F(" ready=")); Serial.print(ready);
-  Serial.print(F(" latched=")); Serial.print(latched);
-  Serial.print(F(" marks=")); Serial.print(marks);
-  Serial.print(F(" irq=")); Serial.print(edgeCount());
-  Serial.print(F(" frames=")); Serial.print(frames);
-  Serial.print(F(" polled=")); Serial.print(polled);
-  Serial.print(F(" age=")); Serial.print(now - lastFrame);
-  Serial.print(F(" gapMax=")); Serial.print(maxGap);
-  Serial.print(F(" fifoMax=")); Serial.print(peak);
-  Serial.print(F(" partial=")); Serial.print(partial);
-  Serial.print(F(" resets=")); Serial.print(resets);
-  Serial.print(F(" errors=")); Serial.print(errors);
-  Serial.print(F(" timeouts=")); Serial.print(timeouts);
-  Serial.print(F(" fault=0x")); Serial.print(lastFault, HEX);
-  Serial.print('/'); Serial.print(lastCode);
+  reportOut.print(F("ms=")); reportOut.print(now);
+  reportOut.print(F(" ready=")); reportOut.print(ready);
+  reportOut.print(F(" latched=")); reportOut.print(latched);
+  reportOut.print(F(" marks=")); reportOut.print(marks);
+  reportOut.print(F(" irq=")); reportOut.print(edgeCount());
+  reportOut.print(F(" frames=")); reportOut.print(frames);
+  reportOut.print(F(" polled=")); reportOut.print(polled);
+  reportOut.print(F(" age=")); reportOut.print(now - lastFrame);
+  reportOut.print(F(" gapMax=")); reportOut.print(maxGap);
+  reportOut.print(F(" fifoMax=")); reportOut.print(peak);
+  reportOut.print(F(" partial=")); reportOut.print(partial);
+  reportOut.print(F(" resets=")); reportOut.print(resets);
+  reportOut.print(F(" errors=")); reportOut.print(errors);
+  reportOut.print(F(" timeouts=")); reportOut.print(timeouts);
+  reportOut.print(F(" fault=0x")); reportOut.print(lastFault, HEX);
+  reportOut.print('/'); reportOut.print(lastCode);
 #if SHIELD_ALTERNATE
-  Serial.print(F(" m1=")); Serial.print(released[0]);
-  Serial.print(F(" m2=")); Serial.print(released[1]);
-  Serial.print(F(" shieldErrors=")); Serial.print(shieldErrors);
+  reportOut.print(F(" m1=")); reportOut.print(released[0]);
+  reportOut.print(F(" m2=")); reportOut.print(released[1]);
+  reportOut.print(F(" shieldErrors=")); reportOut.print(shieldErrors);
 #endif
-  Serial.print(F(" SDA=")); Serial.print(digitalRead(SDA));
-  Serial.print(F(" SCL=")); Serial.println(digitalRead(SCL));
+#if E21
+#ifdef FIFO_TRIAL
+  trialStats();
+#else
+  reportStats();
+#endif
+#endif
+  reportOut.print(F(" SDA=")); reportOut.print(digitalRead(SDA));
+  reportOut.print(F(" SCL=")); reportOut.println(digitalRead(SCL));
 }

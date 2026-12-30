@@ -1,5 +1,7 @@
 # V1 freeze investigation · checklist item 6
 
+[Start here for the session handover](HANDOVER.md) — current bench state, results, file locations and open questions.
+
 **Question for the first run:** When the robot appears to stop, are D2 interrupts still arriving, is the IMU still generating packets, and can the processor still talk to it?
 
 The owner cannot recall whether the fault returned on battery power in March 2018. This experiment characterizes the surviving hardware. It cannot establish the historical outcome. Keep the handheld out of this investigation.
@@ -166,6 +168,10 @@ Check `E2`, `shield=1`, `runHz=400000` and READY. The m1 and m2 counters count g
 | A | USB, 400 kHz, falling edge, no reset after successful reads | As in 0 plus four LEDs, FAULT on D3 | 900 s clean, 90,104 packets | — |
 | E1 | A plus shield.begin(), restored 400 kHz | Unchanged from A | 900 s clean, 90,106 packets | — |
 | E2 | E1 plus alternating zero-output writes | Unchanged from A | IMU address NACK at +475 s, recovered. 535 s logged | — |
+| E2-R1 | E2 unchanged, new serial boot | Unchanged from E2 | 900 s, sustained irregular FIFO counts from +509 s, no latched fault | — |
+| E2 trace | E2 plus per-service telemetry | Same USB-only setup | USB transaction error at +22.56 s, HEART blinking, IRQ, DATA and FAULT on afterward | — |
+| E2.1 | E2 plus onboard statistics | Same USB-only setup | First invalid norm at +77 s, 138 reports, FAULT ×6 | — |
+| E2.2 | E2.1 with nonblocking reports | Same USB-only setup | 900 s, 90,117 norm checks passed, no irregular FIFO counts | — |
 | P | Optional, deliberate FIFO pauses only | Panel, switch and B10K | Pending | — |
 
 Build check only. Both panel modes compiled for Uno with AVR 1.8.6 and MPU6050 1.4.4. Desktop checks covered heartbeat, fault latching, debounce and controlled pauses. Desktop mocks exercised normal, missing interrupt, partial packet, overflow, timeout, short read and recovery paths. No physical result is implied.
@@ -311,3 +317,198 @@ Initialization alone with 400 kHz restored did not reproduce the freeze. The [re
 **Interpretation and next test.** A and E1 had zero nonmultiple counts and zero bus errors. E2 adds shield traffic and small reporting overhead. The March sketch resets on nonmultiple counts. E2 tolerates remainders and resets on a failed data read. The persistent remainders predate the logged NACK, so that NACK cannot explain their onset. Repeat E2 unchanged before increasing traffic. If reproducible, log the FIFO remainder distribution, data-read stage and payload validity, then compare the same workload with only the post-init clock changed to 100 kHz. Keep the run 0D freeze and this recovered fault distinct.
 
 Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E2-20261228-1806/`. Raw serial SHA-256 `5172f827b7a9771dd97e872406011cd5bf8cb8c309f5730f1e818ba1b30bdcac`.
+
+### Run E2-R1 · Sustained FIFO remainders recurred without a bus error
+
+2026-12-28 PST. Same resident E2 firmware, no upload or wiring change. A buffered fragment with the previous latched flag triggered the first recorder before BOOT. Its 59 post-READY reports were unlatched. That short capture is excluded and saved in `preflight/`. The revised host recorder retains all bytes and starts judging reports only after READY. The full repeat reached READY at 18:21:04.664 and closed at 18:36:05.355. Shield initialization changed 400 to 100 kHz and the probe restored 400 kHz.
+
+| Observation | E2 | E2-R1 |
+|---|---:|---:|
+| Reports after READY | 535 | 900 |
+| First sustained nonmultiple counts | +167 s | +509 s |
+| Peak FIFO bytes | 110 | 120 |
+| Longest completed read gap | 30 ms | 21 ms |
+| Nonmultiple observations | 30,788 at fault, 31,087 at end | 39,202 at end |
+| IMU address NACKs / reset attempts | 1 / 1 | 0 / 0 |
+
+Only four nonmultiple observations through report 508. Report 509 at 18:29:33.602 showed 103. The next 391 reports added 39,099. Each successive report advanced both interrupt and read counters by 100 or 101. Final totals were 90,118 edges, 90,119 completed 42-byte reads, 45,004 command groups per motor and 270,024 acknowledged runtime shield writes. No fallback packets, errors, timeouts or latched faults. The longest host report spacing was 2.524 s with all 900 reports present. The LED state is inferred only from telemetry for this repeat.
+
+**Interpretation.** The sustained remainder pattern recurred while the NACK and freeze did not. A nonmultiple count does not require a detected bus error. A read of 42 bytes does not guarantee a valid packet. In particular, the read total finished one ahead of the edge total. The counters cannot establish alignment or why the offset changed. Before adding more shield traffic, record FIFO remainders, edge-to-read timing and quaternion validity under E2, then compare against the same instrumentation without runtime shield writes.
+
+Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E2-R1-20261228-1821/`. Raw serial SHA-256 `53531b8345bdca3e3ee131d396452b245e8bf599d1c595f1d68e75834c0ca531`.
+
+### Enhanced E2 · USB receive failure
+
+Use the E2 libraries and disconnected motor power. The optional trace flag can also be combined with SHIELD_INIT_ONLY for a matched control. The uninstrumented E2 build still matches the archived hex byte for byte.
+
+```sh
+arduino-cli compile --fqbn arduino:avr:uno --build-property 'compiler.cpp.extra_flags=-DSHIELD_ALTERNATE=1 -DTRACE_FIFO=1' Development/V1FreezeProbe
+python3 Development/V1FreezeProbe/analyze_trace.py /path/to/serial.tsv
+```
+
+Each D line contains the FIFO byte count, microseconds from the latest sampled ISR to starting the count and first data reads, failure stage, and one hex group per completed packet. Zero delay stands for fallback or no data read. Stage 0 means no read failure, 1 count failure (65535 sentinel), 2 first 28 bytes, 3 final 14 bytes. The analyzer computes count modulo 42 and decodes signed big-endian Q14 words at offsets 0, 4, 8 and 12. A magnitude outside 0.98–1.02 is a screening flag. A passing norm alone cannot verify alignment, freshness or angle accuracy. Timing includes software overhead and trace traffic affects scheduling.
+
+**2026-12-28 PST.** Verified 14,734-byte upload. READY 18:39:19.906, nominal 400 kHz restored. Last complete host report at +22 s had 2,204 edges, 2,202 reads, no latch, errors, timeouts or resets. Another 58 service records arrived through 18:39:42.470. No further bytes arrived before the recorder closed at 18:40:45.065. This met the first-fault stop rule.
+
+| Measurement through the final trace | Result |
+|---|---|
+| FIFO count frequencies | 0 bytes × 3, 42 × 2,256, 84 × 2. All 2,261 snapshots had zero remainder. |
+| Quaternion norms | 2,260 samples, range 0.999923–1.000002. No failed screen. |
+| ISR to FIFO count start | Median 28 µs, p95 36 µs, max 10,056 µs |
+| ISR to first FIFO data start | Median 264 µs, p95 272 µs, max 10,292 µs |
+
+The device remained enumerated. A macOS kernel log search for FT231X at 18:39:42.481, 11 ms after the last host receipt, returned this message.
+
+```text
+AppleUSBIORequest: AppleUSBIORequest::complete: device 1 (FT231X USB UART@01100000) endpoint 0x81: status 0xe00002ed (transaction error): 0 bytes transferred
+```
+
+The owner subsequently saw HEART blinking, IRQ and DATA on and FAULT on. Recent edges and complete reads were reaching the loop at that check. The USB failure plausibly accounts for the missing serial data. FAULT is driven by the sketch and the final received report predates that latch. The cause and timing of the latch are unknown. No reset or port reopen was requested after capture. The 22.56 s sample cannot resolve the sustained remainders seen minutes into prior runs.
+
+Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E2-Trace-20261228-1839/`. Raw serial SHA-256 `3dacb2668041e0741f0666a28862fec8d742ca0776bbe3863a5084ca3ed9b833`.
+
+**Next comparison.** Repeat with the same firmware and a known-good USB data cable on the same port if available. Keep motor power disconnected. If serial loss persists, reduce trace volume with onboard summaries and record first-fault reasons independently of the USB stream.
+
+### E2.1 · Onboard diagnostics and persistent first fault
+
+Keep the E2 wiring, disconnected power and winding leads, 400 kHz runtime clock, D2 falling edge and alternating zero-output writes. Use the E2 dependencies. The uninstrumented E2 build still matches the archived hex. E2.1 and TRACE_FIFO are mutually exclusive.
+
+```sh
+arduino-cli compile --fqbn arduino:avr:uno --build-property 'compiler.cpp.extra_flags=-DSHIELD_ALTERNATE=1 -DE21=1' Development/V1FreezeProbe
+python3 Development/V1FreezeProbe/analyze_e21.py /path/to/serial.tsv
+```
+
+[E21.h](E21.h) checks the squared Q14 quaternion magnitude against 0.98²–1.02². This screens for implausible orientation data. Passing alone cannot validate a quaternion. The probe continues collecting after failures. Never use these outputs for motor control.
+
+- Each one-second report contains a sparse histogram of successful FIFO count snapshots modulo 42 below 1024. Missing bins are zero. Multiple packets from a snapshot share its remainder.
+- bad, remQ and remBad are cumulative counts of failed screens, reads from nonzero remainders, and their intersection. countUs and dataUs give interval sample count/minimum/integer mean/maximum from the latest sampled ISR to count and first data requests, excluding fallback polls. Multiple edges can be combined in one service.
+- FAULT repeats every four seconds. One flash means IMU or library transaction error, two shield write failure, three FIFO reset, four missing edges, five stale data, six failed quaternion screen and seven incomplete setup. Only the first detected category is shown. HEART must keep blinking to interpret it.
+- first and PREVIOUS fields encode category, milliseconds since boot, completed reads, latest FIFO bytes, last register (hex), Wire code and operation stage. Stages 0–4 mean idle/setup, count, first 28 bytes, last 14 bytes and shield respectively. The sketch saves one record per faulting boot, one byte per idle EEPROM opportunity, commit marker last. PREVIOUS records print on the next boot without setting the new latch. Four 16-byte slots occupy addresses 960–1023. Only blank slots are used. A slot of −1 means RAM only. No automatic erase.
+
+### E2.1 result · Invalid quaternion data with continued delivery
+
+2026-12-28 PST. A temporary read-only sketch produced two matching 1,024-byte EEPROM reads. The final 64 bytes were blank. Verified 16,226-byte E2.1 upload. Slot 960 selected. READY 19:13:18.888, first affected report 19:14:36.907, capture closed 19:15:37.102 after the 60 s follow-up. The board remained powered. The E2.2 boot subsequently verified this record. The owner confirmed HEART blinking, IRQ and DATA on, FAULT repeating six times.
+
+| FIFO count modulo 42 | Completed reads | Norm outside 0.98–1.02 |
+|---|---:|---:|
+| Zero | 7,711 | 0 |
+| Nonzero | 6,108 | 6,086 (99.64%) |
+
+First record `6/77364/7712/58/0/0/3` means a failed magnitude check 77.364 s after boot on read 7,712 with 58 bytes in the FIFO. The previous one-second report had no irregular counts or invalid norms. Histogram totals were 7,635 snapshots at remainder 0, 792 at 16, 1,586 at 36, 495 at 32 and 3,166 at 14. These are snapshot counts, not packet counts. The 138 reports recorded 13,818 edges, 13,819 completed reads, 41,022 acknowledged shield writes and zero reported bus errors, timeouts, fallback packets or FIFO resets. Peak FIFO was 158 bytes. The longest completed read gap was 31 ms. Edge-to-count delay was 16/86/9,528 µs and edge-to-first-data delay 280/352/9,812 µs (min/approximate mean/max).
+
+**Interpretation.** Persistent remainders strongly tracked unusable decoded data in this run. Reading a fixed 42-byte block can keep advancing the counter while decoding the wrong bytes. The observations are consistent with lost packet alignment. They do not establish how it began, whether the shield caused it, or why the original firmware stopped servicing events.
+
+**Timing clue.** Four transition intervals each had one snapshot in the old bin and 98 in the new bin, in sequence 0 → 16 → 36 → 32 → 14. The first fault occurred 25 ms after the previous report timestamp. The summaries lack within-interval ordering. Serial printing can delay servicing, so test that timing before attributing the transitions to the electrical design. Repeat with buffered, nonblocking serial output while retaining the E2.1 measurements and shield traffic. Separately compare a shield-init-only control and 100 kHz runtime operation.
+
+Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E21-20261228-1913/`, including `before.bin`. Raw serial SHA-256 `46dcf57a1a4255cf1768bf2f3949bcdcd76a90c5c29de9e4284e81e404d8b8a4`.
+
+### E2.2 · Nonblocking periodic telemetry
+
+Use the E2.1 wiring, libraries, 400 kHz runtime clock and first-fault codes. All external motor power and winding leads remain disconnected. Capture one boot at 115200 baud and use the E2.1 analyzer. Use the archived E2.1 hex for an exact blocking comparison. Routing fault text through a shared Print interface changed the rebuilt E2.1 binary by 12 bytes in size.
+
+```sh
+arduino-cli compile --fqbn arduino:avr:uno --build-property 'compiler.cpp.extra_flags=-DSHIELD_ALTERNATE=1 -DE21=1 -DE22=1' Development/V1FreezeProbe
+python3 Development/V1FreezeProbe/analyze_e21.py /path/to/serial.tsv
+```
+
+[ReportBuffer.h](ReportBuffer.h) holds one formatted line in 544 bytes. Each loop services the IMU and shield before queuing up to 16 bytes that fit in the serial TX buffer. A pending line defers the next report. If a line exceeds capacity the probe substitutes REPORT_OVERFLOW and the capture should be investigated. Formatting still takes CPU time. Startup messages and optional manual markers still use direct serial writes. There is no marker button on the four-LED bench. The buffer test exercised no space, partial space, ordered delivery, full capacity and overflow. The Uno build leaves 704 bytes for stack and dynamic allocation.
+
+### E2.2 result · Clean 15-minute run
+
+2026-12-28 PST. The 17,162-byte upload verified. Boot read back E2.1 record `6/77364/7712/58/0/0/3` and selected blank slot 976. The shield changed the configured clock to 100 kHz and the probe restored 400 kHz. READY 19:19:46.946, capture closed 19:34:47.446. The owner reported HEART blinking, IRQ and DATA on, FAULT off.
+
+| Measure | E2.1 blocking | E2.2 buffered |
+|---|---:|---:|
+| One-second reports | 138 (first fault plus follow-up) | 900 |
+| Failed norm checks / completed reads | 6,086 / 13,819 | 0 / 90,117 |
+| Nonmultiple snapshots / total | 6,039 / 13,674 | 0 / 90,118 |
+| FIFO peak in bytes | 158 | 42 |
+| Longest completed read gap | 31 ms | 15 ms |
+| ISR to FIFO count start, approximate mean / maximum | 86 / 9,528 µs | 44 / 4,964 µs |
+| ISR to first data request, approximate mean / maximum | 352 / 9,812 µs | 310 / 5,232 µs |
+
+All E2.2 reports were ready and unlatched. There were 90,118 D2 edges, 45,059 successful groups per motor and 270,354 acknowledged shield writes. No fallback packets, resets, reported bus errors, timeouts or report overflows. The largest host report interval was 1.009 s. The brief offset between edge and read counters did not accumulate.
+
+The reduced service delays and clean FIFO support a timing hypothesis. One run cannot isolate the cause of the earlier misalignment or establish that the original 0D freeze is fixed. Repeat with the archived E2.1 image, then restore the archived E2.2 image, keeping clock and wiring fixed. Use the same first-fault follow-up. Test the historical 100 kHz setting separately.
+
+Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E22-20261228-1919/`. Raw serial SHA-256 `fa779887d2171c556d3c47f628374ee9da21a09b7d9b0185616be3f81d23fdc0`.
+
+### Controlled reversal · 2026-12-28 PST
+
+Same USB-only bench, no motor power. The archived E2.1 and E2.2 hex files were checksum verified before upload. Both boots initialized the IMU at 400 kHz and restored 400 kHz after shield initialization. The stopping rule remained 15 minutes or 60 seconds after first fault.
+
+| Measurement | E2.1 repeat, blocking | E2.2 repeat, buffered |
+|---|---:|---:|
+| READY | 19:38:14.399 | 19:39:59.035 |
+| Reports | 87 | 900 |
+| Failed quaternion screens / reads | 6,072 / 8,710 | 0 / 90,117 |
+| Nonmultiple snapshots / snapshots | 6,041 / 8,620 | 0 / 90,118 |
+| Peak FIFO bytes | 156 | 42 |
+| Maximum completed read gap | 31 ms | 15 ms |
+| Maximum ISR to first data request | 10,436 µs | 5,224 µs |
+| Reported errors, timeouts, runtime resets | 0 | 0 |
+
+The blocking repeat's first record was `6/26351/2604/84/0/0/3`, also recovered from EEPROM on the buffered boot. The preceding report at 26,329 ms had 2,602 reads and zero failures. The next interval had exactly one snapshot divisible by 42 and 99 with remainder 16. The first failure was therefore the second packet read from the 84-byte snapshot, 22 ms after the preceding report timestamp. The only failure with a zero remainder was this one. Of the 6,106 reads with a nonzero remainder, 6,071 failed. Rejecting only nonmultiple counts would miss the first invalid quaternion.
+
+Two blocking runs now show sustained invalid data and both buffered 400 kHz runs completed with no failed screens. Buffering reduced the longest read gaps. This supports a scheduling contribution in this workload. It does not establish the mechanism of byte loss or reproduce the resident firmware's loss of serviced events.
+
+### Buffered 100 kHz comparison
+
+Keep the E2.2 build and add `-DPOST_SHIELD_HZ=100000UL` inside compiler.cpp.extra_flags. The default build still matches the archived buffered hex. The new flag affects only the clock selected after shield.begin(). The initial identity transaction and DMP configuration still request 400 kHz.
+
+The first two starts failed before shield initialization. At 19:55:17.555 the initial WHO_AM_I transaction (register 0x75) timed out. A serial restart at 19:56:32 produced the same timeout. First records were `1/30/0/0/75/100/0` and `1/32/0/0/75/100/0`. Both series had zero edges and frames, with SDA and SCL sampled high across 66 and 61 status reports respectively. HEART blinked, IRQ and DATA were off, and the owner saw FAULT off at inspection. The latch was set and code 1 lights briefly every four seconds. The first recorder's gap flag reflects absence of READY despite continuing setup-failure reports. Neither attempt tested 100 kHz runtime behavior.
+
+After a full USB power cycle and serial open, WHO_AM_I succeeded and runHz=100000 was confirmed. All four EEPROM slots were occupied and prior records printed correctly. READY 19:58:50.646 PST. Owner requested early stop. Last report 20:12:41.505, approximately 13 min 51 s after READY. Across 83,203 snapshots, all had zero remainder. All 83,202 completed reads passed the norm screen. No reported errors, timeouts, fallback packets or resets. FIFO peak 42 bytes, maximum read gap 21 ms. The successful runtime observation is separate from the two startup failures and shorter than the planned 15 minutes. The logger was stopped and the owner disconnected USB.
+
+Verified archive for the reversal and both startup attempts in `~/Documents/Self Balancing Bot/V1/Reversal-20261228-1938/`. Directories blocking, buffered, slow, slow-retry and slow-cold contain separate checksums and captures.
+
+### Resident FIFO reset replay
+
+**Offline follow-up to 0D.** The preserved binary contains a way for one transient I²C failure to leave the IMU disabled while the AVR continues printing. The fault injection below establishes what the AVR would request under a specified read failure. The bench log cannot establish whether the failure occurred or the IMU accepted the write.
+
+Run from the repository root with Python 3. Both archived images gave the same result. No serial access or uploads.
+
+```sh
+python3 Development/V1FreezeProbe/replay_reset.py "$HOME/Documents/Self Balancing Bot/V1/Experiment-0-20261228-1558/flash-1.bin"
+```
+
+The script checks the image digest and interprets only the relevant AVR path, with the device address set to 0x68. To audit the boundary assumptions use `avr-objdump -D -b binary -m avr5 flash-1.bin`. Addresses below are **byte offsets**.
+
+- The reset calls at 0x2DEA (rejected count) and 0x323A (angle path) target 0x1D2C. It sets bit 2 of USER_CTRL (0x6A) through the helper at 0x14BC. The setup code sets bit 6 at 0x259E–0x25A8 and bit 7 at 0x298A–0x2994.
+- At 0x14CC the helper pushes the AVR-GCC zero register into its local byte. At 0x14E6 it requests one byte. In the read routine, zero bytes received leaves the indices equal at 0x135A–0x136C, skipping the destination store at 0x138E. The one-byte loop advances at 0x13AE–0x13BA. A bus hang that never returns is a different failure.
+- At 0x14EA the helper reads the local byte without checking the return count. It tests the requested bit value, ORs in 4 at 0x14FC and calls the byte writer at 0x1518. The replay stubs the read and stops at that write boundary. It checks all 256 successful byte values. A representative 0xC0 becomes 0xC4. **Zero bytes delivered leaves the local zero intact and produces 0x04.**
+- If accepted, 0x04 clears DMP_EN and FIFO_EN. See the [MotionApps bit definitions](https://github.com/jrowberg/i2cdevlib/blob/master/Arduino/MPU6050/MPU6050.h) and [InvenSense register 106](https://www.mouser.com/datasheet/2/306/RM-MPU-60xxA_rev_4-736751.pdf#page=40). The latter specifies FIFO_EN clear for a FIFO reset. Even a successful read of 0xC0 followed by 0xC4 does not follow that sequence. Actual reset behavior with FIFO enabled is unverified. Electronic Cats 1.4.4 also ignores the read result in I2Cdev::writeBit. Its local byte is uninitialized in source, so the resident binary's exact failed-read value cannot be assumed for that build.
+
+**Why this matters.** Run 0D had 38,529 out-of-bounds messages. Under the March flow each such event passed a reset request, including successful decodes. Only the 1,416 rejected-count paths printed reset messages. The last event printed count zero and status 11 (binary) before the reset call, then the out-of-bounds message after it. The next 25,625 payloads were identical. This puts the vulnerable operation directly at the transition. One missed D2 pulse alone would ordinarily be followed by another if the source kept pulsing. There is no record of the final register value, bus response or edge train.
+
+**Highest-value optional V1 test.** Keep the USB-only isolation above. Use a separate zero-output diagnostic at the inferred 100 kHz runtime with buffered reporting and matched shield traffic. Compare no routine reset with a reset after each event. Log the USER_CTRL read result, byte, proposed write and acknowledgement. Suppress writes on failed reads and count those cases. Record D2 edges independently. On loss of edges, capture USER_CTRL, INT_ENABLE, power state and two spaced FIFO counts before recovery, with bounded reads. Growing FIFO points toward interrupt delivery. Cleared enable bits point toward lost configuration. Failed reads leave device state unknown. A passive bus trace of the actual failed read followed by an acknowledged 0x04 would provide stronger evidence. Instrumentation changes timing. A clean repeat cannot exclude a rare fault. The proposed delay test addresses the separate E2.1 corruption question.
+
+### Checked FIFO trial · December 29, 2026 PST
+
+Owner confirmed USB-only isolation, flat assembly and unchanged harness. Same FT231X DA011FGK and four occupied EEPROM records. Zero drive, no PID. The two verified Uno uploads used the pinned E2.2 libraries and these flags (replace the final 0 with 1 for reset requests).
+
+```sh
+arduino-cli compile --fqbn arduino:avr:uno \
+  --build-property 'compiler.cpp.extra_flags=-DSHIELD_ALTERNATE=1 -DE21=1 -DE22=1 -DPOST_SHIELD_HZ=100000UL -DFIFO_TRIAL=0' \
+  Development/V1FreezeProbe
+```
+
+Both builds use the same 400 kHz startup and 100 kHz runtime, alternating shield releases, buffered output and [trial logic](FifoTrial.h). The earlier E2.2 100 kHz hex still reproduces byte for byte without FIFO_TRIAL. The inherited BOOT resetAfter=0 describes the older unchecked option. Look for FIFO_TRIAL before READY and mode in reports. The common startup still uses the library. These checks apply to runtime.
+
+- On each edge service, read USER_CTRL after FIFO service. Only 0xC0 permits the next step. In mode 0 calculate but omit the write. In mode 1 request 0xC4, matching the old reset bit operation. Both then read back. This is a diagnostic, not a recommended reset sequence. ACK does not establish actual FIFO clearing.
+- ctrl records pre-read/proposed/post-read in hex. FF is also a sentinel for unavailable data. ack counts successful routine writes, resets is the older recovery counter. Stages 5/6/7 cover pre-read/write/post-read. Code 8 flags unexpected register content. A failed or unexpected check stops subsequent trials and retains its fields while ordinary delivery monitoring continues. Repeated identical fault fields represent one observation. EEPROM saving is disabled.
+- At 50 ms without observed edges the trial stops draining and records USER_CTRL, INT_ENABLE, PWR_MGMT_1 and two FIFO counts at least 50 ms apart. A state validity mask of 7 means all three reads succeeded. 65535 denotes an unavailable count.
+- Record to 15 minutes or 60 seconds past first detected fault. Run `python3 analyze_fifo_trial.py path/to/serial.tsv`. Ignore stale fragments ahead of BOOT. Reports are cumulative and the last full report may precede recorder close by about one second.
+
+| Capture | Result |
+|---|---|
+| 0 · control | At device 328,207 ms, attempt 32,824, a one-byte USER_CTRL request returned zero bytes (stage 5, code 101, no timeout). The proposed write was skipped. 38,841 completed reads, 0 failed norms, 0 partial counts, 0 shield errors. 6,018 further packets after the fault. |
+| 1 · reset build startup | WHO_AM_I timeout at 34 ms, register 0x75, code 100. No READY. The recorder's gap label means no READY here. Failure reports continued. |
+| warm · same reset build, serial reopen | Startup succeeded without power cycling. At device 413,997 ms, trial 41,412, pre-read C0, write C4 acknowledged, post-read 81 (stage 7). No Wire error. Eight partial counts, 47,329 completed reads, 0 failed norms, 0 shield errors. Another 6,021 packets after the mismatch. No independent re-read of 81. |
+| retry · same reset build, serial reopen | At device 347,766 ms, trial 34,779, pre-read C0, write C4 acknowledged, post-read timeout (stage 7). In the same report interval a shield write timed out at register 0x26 (M1 PWM). Gap maximum rose from 22 to 58 ms, FIFO peak from 42 to 252. Eight partial counts. Another 6,020 packets after the first fault, 40,719 total, 0 failed norms. |
+
+**Decision.** End routine V1 reproduction. These are fault-triggered runs, not full 15-minute passes. The control reproduced the zero-byte precondition for the resident instruction replay. No trial intentionally wrote 04 or reproduced sustained loss of updates. The modern library and transaction timing differ from the resident. All 126,889 completed packets passed the magnitude screen. This does not prove orientation accuracy or freshness. Two addresses had timeouts during the retry, so isolate the shared bus, power and controller before assigning blame to a module. The read gap is not a measured absence of D2 edges.
+
+Keep all parts. Evaluate the RedBoard and GY-521 together without shield traffic on a verified supply with known pull-ups and checked transactions, then substitute one part at a time only if needed. Verify orientation against known poses. Reserve the shield for bench use pending separate driver and supply qualification. No winding, encoder, radio, switch or battery performance was measured. Do not use this diagnostic as a controller.
+
+Verified archive in the Dropbox project under `Bench/V1/FIFO-20261229-1620/`, including the failed startup. Folders 1, warm and retry use the same image uploaded in 1. Serial recording ended 17:13:52 PST. The installed image is FIFO_TRIAL=1.
