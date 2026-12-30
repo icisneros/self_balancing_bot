@@ -1,6 +1,6 @@
 # V2 hardware inventory
 
-Source is the owner's Dropbox project photo `microcontroller_inventory.HEIC`. Counts refer to packages. Contents, actual board revisions, installed firmware, headers and function await inspection. No spare standalone sensors, motor drivers or motors reported. See the [V1 electrical review](../v1/design_review.md) for the installed set.
+Source is the owner's Dropbox project photo `microcontroller_inventory.HEIC`. Counts refer to packages. The two Freescale boards have since been photographed individually. Other package contents and functionality remain unverified. No spare standalone sensors, motor drivers or motors reported. See the [V1 electrical review](../v1/design_review.md) for the installed set.
 
 | Photo, left to right | Qty | Label or identification | Proposed use |
 |---|---:|---|---|
@@ -13,6 +13,15 @@ Source is the owner's Dropbox project photo `microcontroller_inventory.HEIC`. Co
 | Bottom | 1 | mbed NXP LPC1768 | Alternate MCU if needed |
 | Bottom | 1 | Particle Photon + SparkFun Weather Shield kit | Reserve for other projects or telemetry |
 
+## Freescale bench candidates
+
+The owner selected replacement of the V1 controller and IMU as the V2 planning baseline. Retain the old pair for comparison. The photographs in the Dropbox project under Images/components closeups/FRDM_boards_top.HEIC and Images/components closeups/FRDM_boards_bottom.HEIC show the following.
+
+- Blue FRDM-K64F, 700-28163 Rev D, SCH-28163 Rev E3, MK64FN1M0VLL12. OpenSDA enumerated as MBED CMSIS-DAP. Its onboard FXOS answered on I²C0 at 0x1D with identity 0xC7.
+- Orange FRDM-STBC-AGM01, 700-28566 Rev B, SCH-28566 Rev C. USB scan confirmed FXOS at 0x1E and FXAS at 0x20 on I²C1 with the photographed jumpers.
+
+See the [bench probe](../../Development/K64Probe/) for the controller and sensor tests.
+
 ## First evaluation
 
 1. Inspect the two Freescale boards separately, including the underside labels, headers and jumper positions. Check for previous modifications. Preserve any existing firmware of value before flashing.
@@ -20,3 +29,9 @@ Source is the owner's Dropbox project photo `microcontroller_inventory.HEIC`. Co
 3. Test stationary gyro bias, known pitch changes, sample age and bounded fault handling using raw gyro and accelerometer data. A complementary filter avoids dependence on the V1 DMP reset path. Repeat with the GY-521 separately if comparing sensors. Swapping both controller and sensor together cannot isolate a V1 fault.
 4. Map two motor channels, independent disable, four encoder inputs and debug pins before committing. The [Pololu #3264](https://www.pololu.com/product/3264) encoder requires 3.5–20 V and signals up to its supply. With the existing 5 V feed, verify tolerance for each selected input or use level conversion. Keep both motors and encoders for qualification.
 5. Keep the RedBoard, GY-521, HC-05 and Adafruit shield. The shield is the only available driver. Assess independent shutdown, bus separation, supply limits and current margin before deciding whether to replace it. Defer battery and switch reuse pending separate checks. No new controller or IMU purchase recommended yet.
+
+## Bench decision · December 29, 2026
+
+Use the K64F and AGM01 as the V2 prototype controller and IMU. Retain the Adafruit v2.3 as a candidate, pending power and independent shutdown review. [Two 10-minute tests](../../Development/K64Probe/README.md#december-29-2026--shared-bus-comparison) reported no communication errors, including 180,414 acknowledged channel writes with the shield on the sensor bus. No motors were powered. The RedBoard and GY-521 remain comparison parts with no individual defect established.
+
+The [separate-bus comparison](../../Development/K64Probe/README.md#december-29-2026--separate-buses) also passed for 10 minutes. Prefer I²C1 for the AGM01 and I²C0 for the shield if retained. The onboard FXOS shares I²C0. This choice separates the active sensor wiring from the motor interface. Independent motor shutdown remains an open design requirement.

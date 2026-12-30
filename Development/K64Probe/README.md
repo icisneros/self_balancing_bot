@@ -1,0 +1,69 @@
+# K64F USB communication experiment
+
+This probe runs from RAM on the owner's FRDM-K64F via OpenSDA (SDAUSB, beside SW1). It halts after recording. Reset or removal of power discards the test. No MBED volume writes, flash programming, PID, motor supply, windings or battery. Disconnect USB before changing connections. The code disables the watchdog for observation only. Do not use as a controller.
+
+## Method
+
+Use the photographed K64F with the [AGM01](https://www.nxp.com/docs/en/supporting-information/FRDM-STBC-AGM01-QRC.pdf) directly on the outer header rows. Keep J6 and J7 as photographed. A blue-board-only scan identified the onboard FXOS8700 at 0x1D on I²C0 (PTE24/25). With the AGM01 installed, I²C1 (PTC10/11, A5/A4) gained 0x1E (FXOS8700, ID 0xC7) and 0x20 (FXAS21002, ID 0xD7). Verify these addresses before using imu mode. Scan checks only candidate addresses. 0x300 means no ACK, not an ID. The first blue-only scan used divider 144. Later tests use 104.
+
+Use an isolated Python environment with pyocd 0.47.0, ziglang 0.13.0 and Clang with ARM support. From repository root, with the virtual environment active, use a fresh path for each capture. The probe ID in run.py selects this board. The default ELF is /tmp/botdiag/k.elf.
+
+```sh
+sh Development/K64Probe/build.sh
+python -u Development/K64Probe/run.py scan
+python -u Development/K64Probe/run.py imu --seconds 600
+```
+
+Use shield mode only after confirming isolation, 3.3 V logic, GND and signal routing, and observing the PCA9685 at 0x60 on the selected bus. The Adafruit board must be separate from the V1 harness and RedBoard. Avoid stacking a 5 V configured motor shield on a 3.3 V board. The command for shared I²C1 is `python -u Development/K64Probe/run.py shield --bus 1 --motor 1 --seconds 600`. A subsequent separate-bus trial can use --motor 0 after rewiring and rescanning.
+
+The reset clock divider read 0x00110000. Assuming nominal 20.97 MHz FEI, the [Kinetis divider](https://community.nxp.com/t5/Kinetis-Software-Development-Kit/Help-with-I2C-K64F-KSDK-2-0/td-p/492122) 104 gives about 202 kHz. This is a matched comparison on the Freescale hardware. The bus speed, sensors, packet format, MCU and firmware differ from V1. No waveform measurements were made.
+
+Every nominal 10 ms the controller reads status plus all three axes and checks the identity of each device. The [accelerometer](https://cache.nxp.com/docs/en/data-sheet/FXOS8700CQ.pdf) and [gyro](https://www.nxp.com/docs/en/data-sheet/FXAS21002.pdf) run asynchronously at nominal 100 Hz. freshA/G count status bit 3. Fewer ready flags than polls can result from different clock rates and sample phase. ID checks cover identity registers only. The last sample each second is a spot check, not a complete data integrity test.
+
+Shield mode sets [PCA9685](https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf) MODE1 to 0x21 for auto-increment. It alternates groups of three FULL OFF writes to channels 8/10/9 and 13/11/12 and checks MODE1 per loop. No motor voltage or current is evaluated. writes counts successful channel transactions, not power-stage function.
+
+A host sample reads live counters through SWD about once per second. Torn snapshots can differ by one iteration. Check sustained loop and fresh-sample progress, errors, wrongA/G, wrongMode, maximum work cycles and shield writes. firstCode packs bus/address/register/error from high to low byte. Codes 1–4 mean byte timeout, arbitration loss, NACK or busy timeout. Failed transfers have bounded waits. A host stall or power loss can still end recording. Keep raw logs.
+
+## December 29, 2026 · Shared bus comparison
+
+The isolated Adafruit v2.3 had the factory 5 V logic selection. The only power source was SDAUSB on the K64F. The owner connected AGM01 J9-4 (3.3 V) to the **isolated** shield's 5V header and ground to ground. The owner measured 3.3 V at that header, SDA and SCL before connecting the signals. J10-5 went to SDA and J10-6 to SCL. No VIN jumper, battery, motor leads, RedBoard or V1 peripherals. This describes the standalone logic test only. Do not tie the two voltage rails together on a powered stack.
+
+The shield added address 0x60 on I²C1 with MODE1 initially 0x11. The combined run set MODE1 to 0x21. Both captures used the same RAM image and recorded 601 host snapshots across 600 seconds. Final counters include the short interval before the first host snapshot.
+
+| Measurement | AGM01 alone | AGM01 + Adafruit |
+|---|---:|---:|
+| Data reads per sensor | 60,138 | 60,138 |
+| Accelerometer ready flags | 59,959 | 59,952 |
+| Gyro ready flags | 59,461 | 59,466 |
+| Acknowledged FULL OFF channel writes | 0 | 180,414 |
+| Reported transaction errors | 0 | 0 |
+| Incorrect sensor identities | 0 | 0 |
+| Incorrect MODE1 | — | 0 |
+| Maximum work cycles | 31,173 | 55,700 |
+| Approximate maximum work time at nominal clock | 1.49 ms | 2.66 ms |
+
+Both runs had 98–103 loop advances between consecutive host snapshots and fresh data from both sensors in every interval. The counts support using the Freescale pair for V2 prototyping and retaining the shield for further qualification. This does not identify the V1 failure source, guarantee error-free operation or test the motor outputs under load. The shield check reads MODE1, not the channel registers.
+
+Dropbox project archive: `Bench/V2/K64F-20261229-1752/` (baseline, source and ELF) and `shared/` (combined scan, capture, summary and checksums).
+
+## December 29, 2026 · Separate buses
+
+With USB disconnected, move only the two orange-board signal connections. Refer to the [AGM01 quick reference card](https://www.nxp.com/docs/en/supporting-information/FRDM-STBC-AGM01-QRC.pdf) with the board name at the bottom. Keep J5–J7, J9 power leads and Adafruit ends unchanged. Maintain the same USB-only isolation as the shared test.
+
+| Adafruit | Shared | Separate |
+|---|---|---|
+| SDA | J10 pin 5 | J2 pin 9, second from bottom left |
+| SCL | J10 pin 6 | J2 pin 10, bottom left |
+
+After reconnecting SDAUSB, run the scan first. Verify the expected addresses before starting shield mode.
+
+```sh
+python -u Development/K64Probe/run.py scan --bus 1 --motor 0
+python -u Development/K64Probe/run.py shield --bus 1 --motor 0 --seconds 600
+```
+
+The scan found the shield at 0x60 (MODE1 0x11) and the blue board's FXOS at 0x1D on I²C0. I²C1 retained the AGM01 FXOS at 0x1E and FXAS at 0x20, with no response from 0x60. The rebuilt RAM image matched the shared run byte for byte. Only the motor bus parameter changed for the workload.
+
+The 601 snapshots covered 600 seconds, with 60,125 data reads per sensor, 59,958 accelerometer and 59,466 gyro ready flags, 180,375 acknowledged FULL OFF writes and zero transaction errors, wrong IDs or MODE1 mismatches. Both sensors produced fresh data in every reporting interval. Maximum observed work was 55,699 cycles (about 2.66 ms), within one cycle of the shared run. The probe performs transactions sequentially on either configuration.
+
+Prefer separate buses for V2 prototyping to keep the motor lines separate from the active IMU. Neither run demonstrates a reliability advantage. Shared power, blocking firmware and driver shutdown still need attention. No stuck-bus injection or motor-loaded testing was performed. The scan, log, summary and manifest are in the same Dropbox archive under `split/`.

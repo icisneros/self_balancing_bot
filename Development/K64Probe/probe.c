@@ -1,0 +1,130 @@
+// FRDM-K64F, run from SRAM following a debug reset. No flash operations.
+typedef unsigned char u8;
+typedef unsigned int u32;
+#define REG(a) (*(volatile u32 *)(a))
+#define CY REG(0xe0001004)
+#define R ((volatile u32 *)0x20008000)
+#define I ((volatile u8 *)(0x40066000u + (bus<<12)))
+#define C I[2]
+#define S I[3]
+#define D I[4]
+static int wait_byte(unsigned bus) {
+    u32 then=CY;
+    while (!(S&2)) if (CY-then>60000) return 1;
+    u8 s=S;
+    S=0x12;
+    return s&16 ? 2 : 0;
+}
+static int send(unsigned bus, u8 value) {
+    D=value;
+    int e=wait_byte(bus);
+    return e ? e : (S&1 ? 3 : 0);
+}
+static int transfer(unsigned bus,u8 addr,u8 reg,u8 *data,int n,int write) {
+    u32 then=CY;
+    while (S&32) if (CY-then>60000) return 4;
+    S=0x12;
+    C=0xb0;
+    int e=send(bus,addr<<1);
+    if (!e) e=send(bus,reg);
+    if (!e && write) {
+        for (int i=0;i<n&&!e;i++) e=send(bus,data[i]);
+    } else if (!e) {
+        C=0xb4;
+        e=send(bus,(addr<<1)|1);
+        if (!e) {
+            C=n==1 ? 0xa8 : 0xa0;
+            (void)D;
+            for (int i=0;i<n;i++) {
+                e=wait_byte(bus);
+                if (e) break;
+                if (i==n-2) C=0xa8;
+                if (i==n-1) C=0x88;
+                data[i]=D;
+            }
+        }
+    }
+    C=0x80;
+    if (e) { C=0; S=0x12; C=0x80; }
+    return e;
+}
+static int checked(unsigned bus,u8 addr,u8 reg,u8 *data,int n,int write) {
+    int e=transfer(bus,addr,reg,data,n,write);
+    if (e) {
+        if (!R[5]) { R[6]=R[4]; R[7]=(bus<<24)|(addr<<16)|(reg<<8)|e; }
+        R[5]++;
+    }
+    return e;
+}
+__attribute__((section(".text.start"),used)) void start(void) {
+    __asm volatile("cpsid i");
+    volatile unsigned short *wd=(void*)0x40052000;
+    wd[7]=0xc520; wd[7]=0xd928; wd[0]=0x1d2;
+    REG(0xe000edfc)|=1u<<24;
+    REG(0xe0001000)|=1;
+    REG(0x40048038)|=(1<<11)|(1<<13);
+    REG(0x40048034)|=3<<6;
+    REG(0x4004d060)=REG(0x4004d064)=0x520; // E24/25 ALT5 open drain
+    REG(0x4004b028)=REG(0x4004b02c)=0x223; // C10/11 ALT2, weak pull-ups
+    R[2]=REG(0x40048044);
+    for (unsigned bus=0; bus<2; bus++) {
+        C=0; I[1]=0x16; S=0x12; C=0x80;
+    }
+    u32 t=CY;
+    while (CY-t<2100000) {}
+    for (unsigned bus=0; bus<2; bus++) {
+        const u8 addresses[]={0x1c,0x1d,0x1e,0x1f,0x20,0x21,0x60};
+        for (int j=0;j<7;j++) {
+            u8 v=0;
+            int e=transfer(bus,addresses[j],j<4?13:j<6?12:0,&v,1,0);
+            R[16+bus*7+j]=(e<<8)|v;
+        }
+    }
+    R[3]=1;
+    unsigned mode=R[0], bus=R[1];
+    if (!mode) for (;;) {}
+    if (bus>1 || R[16+7*bus+2]!=0xc7 || R[16+7*bus+4]!=0xd7) for (;;) {}
+    unsigned mb=R[30];
+    if (mode==2 && (mb>1 || R[16+7*mb+6]>255)) for (;;) {}
+    // PCA9685 register auto-increment. No motor supply or windings attached.
+    u8 v=0;
+    if (mode==2) {
+        v=0x21;
+        if (checked(mb,0x60,0,&v,1,1) || checked(mb,0x60,0,&v,1,0) || v!=0x21) for (;;) {}
+    }
+    v=0;
+    if (checked(bus,0x1e,42,&v,1,1) || checked(bus,0x20,19,&v,1,1)) for (;;) {}
+    v=0x19; // accelerometer 100 Hz
+    if (checked(bus,0x1e,42,&v,1,1)) for (;;) {}
+    v=0x0e; // gyro 100 Hz
+    if (checked(bus,0x20,19,&v,1,1)) for (;;) {}
+    R[3]=2;
+    t=CY;
+    while (CY-t<4200000) {}
+    t=CY;
+    for (;;) {
+        u32 now=CY;
+        if (now-t<209715) continue;
+        t+=209715;
+        R[4]++;
+        for (int j=0;j<2;j++) {
+            u8 addr=j?0x20:0x1e, b[7];
+            if (!checked(bus,addr,0,b,7,0)) {
+                R[8+j]++;
+                if (b[0]&8) R[10+j]++;
+                for (int k=0;k<3;k++) R[32+3*j+k]=(b[2*k+1]<<8)|b[2*k+2];
+            }
+            if (!checked(bus,addr,j?12:13,&v,1,0) && v!=(j?0xd7:0xc7)) R[12+j]++;
+        }
+        if (mode==2) {
+            const u8 channels[]={8,10,9,13,11,12};
+            u8 zero[4]={0,0,0,0x10}; // full off
+            for (int j=0;j<3;j++) {
+                u8 ch=channels[j+3*(R[4]%2)];
+                if (!checked(mb,0x60,6+4*ch,zero,4,1)) R[14]++;
+            }
+        }
+        if (mode==2 && !checked(mb,0x60,0,&v,1,0) && v!=0x21) R[31]++;
+        if (CY-now>R[15]) R[15]=CY-now;
+    }
+}
