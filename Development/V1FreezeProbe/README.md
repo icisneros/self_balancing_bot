@@ -161,6 +161,8 @@ Check `E2`, `shield=1`, `runHz=400000` and READY. The m1 and m2 counters count g
 
 ## Lab record
 
+Archive paths below are relative to the Dropbox project. All V1 captures are in `/Users/ivancisneros/Library/CloudStorage/Dropbox/Projects/PostGrad Projects/Self Balancing Bot Project/Bench/V1/`.
+
 | Run | Firmware / settings | Motor leads / harness | Duration, first symptom, LED, log | 5 V / 3.3 V / IMU VCC / IMU GND |
 |---|---|---|---|---|
 | 0 | Resident firmware at 115200 baud | USB only, XT60, DC leads and jack-pad wires disconnected, VIN jumper absent | 64.645 s. Last line at +1.588 s. Power LEDs on at start. See below. | 4.40 / 3.31 / 3.31 / 0.0 V |
@@ -178,7 +180,7 @@ Build check only. Both panel modes compiled for Uno with AVR 1.8.6 and MPU6050 1
 
 ### Run 0 · 2026-12-28 at 15:58 PST
 
-Read the ATmega328P (signature `0x1e950f`) through its bootloader twice with writes disabled. Both 32,768-byte images matched byte for byte. Verified the copied files in `~/Documents/Self Balancing Bot/V1/Experiment-0-20261228-1558/` against SHA-256 `617aa61200600a3caa0bfce259ad9d912b67b52c102c89130efadffdf0a2d959`. The archive includes the two raw flash images, checksum file, raw serial bytes, timestamped lines and capture timeline. No EEPROM or fuses were read. No firmware was uploaded.
+Read the ATmega328P (signature `0x1e950f`) through its bootloader twice with writes disabled. Both 32,768-byte images matched byte for byte. Verified the copied files in `Bench/V1/Experiment-0-20261228-1558/` against SHA-256 `617aa61200600a3caa0bfce259ad9d912b67b52c102c89130efadffdf0a2d959`. The archive includes the two raw flash images, checksum file, raw serial bytes, timestamped lines and capture timeline. No EEPROM or fuses were read. No firmware was uploaded.
 
 Opening the port may have reset the board. At +1.588 s the host received two leading bytes (F8 B1), then these lines in the same read:
 
@@ -276,7 +278,7 @@ The March sketch listens for falling edges on D2. The [MPU6050 register map, §4
 | Largest completed read gap / peak FIFO count | 18 ms / 42 bytes |
 | Packets from fallback polling, partial counts, runtime FIFO resets, bus errors, timeouts | All zero |
 
-Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-A-20261228-1729/`. Raw serial SHA-256 `ec97b21aa8637369be6c63ee8578ede2c2987bdd442626c8fc93837a7e94680a`.
+Verified archive in `Bench/V1/Experiment-A-20261228-1729/`. Raw serial SHA-256 `ec97b21aa8637369be6c63ee8578ede2c2987bdd442626c8fc93837a7e94680a`.
 
 Packet delivery continued past the 0D failure time. This probe does not validate angle values, count empty FIFO observations directly, or reproduce the original library, timing, FIFO handling or shield writes. One clean run cannot isolate the cause or exclude an intermittent fault.
 
@@ -293,7 +295,7 @@ shield=1 afterHz=100000 runHz=400000
 
 All 900 reports were ready with the fault latch clear. Longest host interval 1.014 s. Final counts were 90,107 edges and 90,106 packets. The difference was one in 847 reports and two in 53. It was already one at the first report. Each counter advanced by 100 or 101 per subsequent interval. Since the ISR can run during reporting and empty events are not counted separately, the offset alone cannot establish packet loss. As in A, the longest completed read gap was 18 ms, peak FIFO count 42 bytes, and fallback packets, partial counts, runtime FIFO resets, bus errors and timeouts were all zero.
 
-Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E1-20261228-1748/`. Raw serial SHA-256 `6e95af9e328d158e8fbce0de5d3acfe285d79e28b8c072fec2910f0364292cfd`.
+Verified archive in `Bench/V1/Experiment-E1-20261228-1748/`. Raw serial SHA-256 `6e95af9e328d158e8fbce0de5d3acfe285d79e28b8c072fec2910f0364292cfd`.
 
 Initialization alone with 400 kHz restored did not reproduce the freeze. The [resident binary analysis](../../electronics/v1/design_review.md#debugging-history-and-last-run-firmware) suggests 100 kHz after shield setup. For E2 retain 400 kHz and add only alternating zero-output writes. Separately compare E1 with the post-init clock left at 100 kHz, keeping IMU initialization at 400 kHz. Run B changes the clock earlier and answers a different question.
 
@@ -316,7 +318,7 @@ Initialization alone with 400 kHz restored did not reproduce the freeze. The [re
 
 **Interpretation and next test.** A and E1 had zero nonmultiple counts and zero bus errors. E2 adds shield traffic and small reporting overhead. The March sketch resets on nonmultiple counts. E2 tolerates remainders and resets on a failed data read. The persistent remainders predate the logged NACK, so that NACK cannot explain their onset. Repeat E2 unchanged before increasing traffic. If reproducible, log the FIFO remainder distribution, data-read stage and payload validity, then compare the same workload with only the post-init clock changed to 100 kHz. Keep the run 0D freeze and this recovered fault distinct.
 
-Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E2-20261228-1806/`. Raw serial SHA-256 `5172f827b7a9771dd97e872406011cd5bf8cb8c309f5730f1e818ba1b30bdcac`.
+Verified archive in `Bench/V1/Experiment-E2-20261228-1806/`. Raw serial SHA-256 `5172f827b7a9771dd97e872406011cd5bf8cb8c309f5730f1e818ba1b30bdcac`.
 
 ### Run E2-R1 · Sustained FIFO remainders recurred without a bus error
 
@@ -335,7 +337,7 @@ Only four nonmultiple observations through report 508. Report 509 at 18:29:33.60
 
 **Interpretation.** The sustained remainder pattern recurred while the NACK and freeze did not. A nonmultiple count does not require a detected bus error. A read of 42 bytes does not guarantee a valid packet. In particular, the read total finished one ahead of the edge total. The counters cannot establish alignment or why the offset changed. Before adding more shield traffic, record FIFO remainders, edge-to-read timing and quaternion validity under E2, then compare against the same instrumentation without runtime shield writes.
 
-Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E2-R1-20261228-1821/`. Raw serial SHA-256 `53531b8345bdca3e3ee131d396452b245e8bf599d1c595f1d68e75834c0ca531`.
+Verified archive in `Bench/V1/Experiment-E2-R1-20261228-1821/`. Raw serial SHA-256 `53531b8345bdca3e3ee131d396452b245e8bf599d1c595f1d68e75834c0ca531`.
 
 ### Enhanced E2 · USB receive failure
 
@@ -365,7 +367,7 @@ AppleUSBIORequest: AppleUSBIORequest::complete: device 1 (FT231X USB UART@011000
 
 The owner subsequently saw HEART blinking, IRQ and DATA on and FAULT on. Recent edges and complete reads were reaching the loop at that check. The USB failure plausibly accounts for the missing serial data. FAULT is driven by the sketch and the final received report predates that latch. The cause and timing of the latch are unknown. No reset or port reopen was requested after capture. The 22.56 s sample cannot resolve the sustained remainders seen minutes into prior runs.
 
-Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E2-Trace-20261228-1839/`. Raw serial SHA-256 `3dacb2668041e0741f0666a28862fec8d742ca0776bbe3863a5084ca3ed9b833`.
+Verified archive in `Bench/V1/Experiment-E2-Trace-20261228-1839/`. Raw serial SHA-256 `3dacb2668041e0741f0666a28862fec8d742ca0776bbe3863a5084ca3ed9b833`.
 
 **Next comparison.** Repeat with the same firmware and a known-good USB data cable on the same port if available. Keep motor power disconnected. If serial loss persists, reduce trace volume with onboard summaries and record first-fault reasons independently of the USB stream.
 
@@ -400,7 +402,7 @@ First record `6/77364/7712/58/0/0/3` means a failed magnitude check 77.364 s aft
 
 **Timing clue.** Four transition intervals each had one snapshot in the old bin and 98 in the new bin, in sequence 0 → 16 → 36 → 32 → 14. The first fault occurred 25 ms after the previous report timestamp. The summaries lack within-interval ordering. Serial printing can delay servicing, so test that timing before attributing the transitions to the electrical design. Repeat with buffered, nonblocking serial output while retaining the E2.1 measurements and shield traffic. Separately compare a shield-init-only control and 100 kHz runtime operation.
 
-Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E21-20261228-1913/`, including `before.bin`. Raw serial SHA-256 `46dcf57a1a4255cf1768bf2f3949bcdcd76a90c5c29de9e4284e81e404d8b8a4`.
+Verified archive in `Bench/V1/Experiment-E21-20261228-1913/`, including `before.bin`. Raw serial SHA-256 `46dcf57a1a4255cf1768bf2f3949bcdcd76a90c5c29de9e4284e81e404d8b8a4`.
 
 ### E2.2 · Nonblocking periodic telemetry
 
@@ -431,7 +433,7 @@ All E2.2 reports were ready and unlatched. There were 90,118 D2 edges, 45,059 su
 
 The reduced service delays and clean FIFO support a timing hypothesis. One run cannot isolate the cause of the earlier misalignment or establish that the original 0D freeze is fixed. Repeat with the archived E2.1 image, then restore the archived E2.2 image, keeping clock and wiring fixed. Use the same first-fault follow-up. Test the historical 100 kHz setting separately.
 
-Verified archive in `~/Documents/Self Balancing Bot/V1/Experiment-E22-20261228-1919/`. Raw serial SHA-256 `fa779887d2171c556d3c47f628374ee9da21a09b7d9b0185616be3f81d23fdc0`.
+Verified archive in `Bench/V1/Experiment-E22-20261228-1919/`. Raw serial SHA-256 `fa779887d2171c556d3c47f628374ee9da21a09b7d9b0185616be3f81d23fdc0`.
 
 ### Controlled reversal · 2026-12-28 PST
 
@@ -460,7 +462,7 @@ The first two starts failed before shield initialization. At 19:55:17.555 the in
 
 After a full USB power cycle and serial open, WHO_AM_I succeeded and runHz=100000 was confirmed. All four EEPROM slots were occupied and prior records printed correctly. READY 19:58:50.646 PST. Owner requested early stop. Last report 20:12:41.505, approximately 13 min 51 s after READY. Across 83,203 snapshots, all had zero remainder. All 83,202 completed reads passed the norm screen. No reported errors, timeouts, fallback packets or resets. FIFO peak 42 bytes, maximum read gap 21 ms. The successful runtime observation is separate from the two startup failures and shorter than the planned 15 minutes. The logger was stopped and the owner disconnected USB.
 
-Verified archive for the reversal and both startup attempts in `~/Documents/Self Balancing Bot/V1/Reversal-20261228-1938/`. Directories blocking, buffered, slow, slow-retry and slow-cold contain separate checksums and captures.
+Verified archive for the reversal and both startup attempts in `Bench/V1/Reversal-20261228-1938/`. Directories blocking, buffered, slow, slow-retry and slow-cold contain separate checksums and captures.
 
 ### Resident FIFO reset replay
 
@@ -469,7 +471,7 @@ Verified archive for the reversal and both startup attempts in `~/Documents/Self
 Run from the repository root with Python 3. Both archived images gave the same result. No serial access or uploads.
 
 ```sh
-python3 Development/V1FreezeProbe/replay_reset.py "$HOME/Documents/Self Balancing Bot/V1/Experiment-0-20261228-1558/flash-1.bin"
+python3 Development/V1FreezeProbe/replay_reset.py "/Users/ivancisneros/Library/CloudStorage/Dropbox/Projects/PostGrad Projects/Self Balancing Bot Project/Bench/V1/Experiment-0-20261228-1558/flash-1.bin"
 ```
 
 The script checks the image digest and interprets only the relevant AVR path, with the device address set to 0x68. To audit the boundary assumptions use `avr-objdump -D -b binary -m avr5 flash-1.bin`. Addresses below are **byte offsets**.

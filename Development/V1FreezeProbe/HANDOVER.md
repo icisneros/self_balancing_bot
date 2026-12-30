@@ -49,7 +49,7 @@ Verified Dropbox root is `/Users/ivancisneros/Library/CloudStorage/Dropbox/Proje
 
 ### Bench archives outside Git
 
-Root is `/Users/ivancisneros/Documents/Self Balancing Bot/V1/`. All 13 available SHA256SUMS manifests verified during handover. Run `shasum -a 256 -c SHA256SUMS` inside the relevant directory. A manifest covers only the files it lists.
+Root is `/Users/ivancisneros/Library/CloudStorage/Dropbox/Projects/PostGrad Projects/Self Balancing Bot Project/Bench/V1/`. All 18 SHA256SUMS manifests passed verification after consolidation in Dropbox. Run `shasum -a 256 -c SHA256SUMS` inside the relevant directory. A manifest covers only the files it lists.
 
 | Directory | Contents |
 |---|---|
@@ -59,6 +59,7 @@ Root is `/Users/ivancisneros/Documents/Self Balancing Bot/V1/`. All 13 available
 | `Experiment-E2-Trace-20261228-1839/` | Higher-volume per-read trace cut short by USB trouble. |
 | `Experiment-E21-20261228-1913/`, `Experiment-E22-20261228-1919/` | Original blocking and buffered builds, analyses and captures. E21 also contains `before.bin`, the verified pre-experiment EEPROM backup, and the read-only sketch. Use the archived E21 hex for an exact reversal. |
 | `Reversal-20261228-1938/` | `blocking/` and `buffered/` repeat runs, `slow/` and `slow-retry/` failed startups, `slow-cold/` successful runtime after USB power cycle. `sequence.sh` performs hardware uploads and depends on temporary paths. Read before use. `startup.py` summarizes failed starts. |
+| `FIFO-20261229-1620/` | Checked FIFO control, failed startup, warm restart and retry. |
 
 Look for `serial.raw`, timestamped `serial.tsv`, `timeline.txt`, `analysis.txt`, `summary.txt`, `build.txt`, `capture.py`, source and hex files as applicable. Timestamps are host receipt times. Device milliseconds are relative to boot. The Mac can deliver stale text before BOOT. Count only the new session after READY, and inspect FAIL lines separately. Never reuse a capture directory for a new run.
 
