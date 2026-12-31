@@ -192,3 +192,28 @@ cycles. Signed travel and total edges differ because both directions were
 recorded within individual movements. This can reflect hand motion, backlash
 or signal chatter. The first excursions were about 9% below nominal. Do not
 calibrate from this run. Archive in Bench/V2/Encoders-10k-2-20261230-1807.
+
+### December 31, 2026 — direct inputs with delayed encoder power
+
+USB only, same orange header mapping and split buses, no dividers. Both blue
+wires shared a dedicated removable bridge to J9-5, greens to J9-6. Bridge
+open during reset and RAM load. Verified PCR2/3 = 0x100 and PDDR = 0 on
+B and C, then applied encoder power (4.85 V measured). The archived firmware
+waited in RAM and resampled AB on release without another reset. Remove the
+bridge before any reset or USB disconnection. The normal run.py resets the
+target and must not be used with these encoders powered directly.
+
+| Wheel | First direction | Return | Valid edges | Invalid | Final count |
+|---|---:|---:|---:|---:|---:|
+| M1 | +4888 | −4880 | 10110 | 0 | +8 |
+| M2 | −4826 | +4850 | 9836 | 0 | +24 |
+
+Split at maximum sampled displacement. Assuming three revolutions per leg,
+each was within 1.5% of 4899 counts. Opposing steps within legs remain
+unexplained. No simultaneous wheel activity in any one-second interval,
+no edges over the last 55 s. 181 snapshots, 180.016 s, 18087 reads per
+sensor, 54261 acknowledged FULL OFF writes, zero reported bus, ID, mode or
+UART errors. Max polling gap 463 cycles. This supports direct hand counting
+with sequenced power only. Retain the divider fallback pending startup,
+shutdown and motor-noise qualification. See Bench/V2/Encoders-direct-20261231-1356
+for the gated source, ELF, host scripts, wiring, logs and analysis.

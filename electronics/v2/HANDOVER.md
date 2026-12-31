@@ -1,4 +1,4 @@
-# Self-balancing robot · V2 handover · 30 December 2026
+# Self-balancing robot · V2 handover · 31 December 2026
 
 Start with [Rev C in KiCad 10](self_balancing_bot_v2.kicad_pro), the [six-sheet PDF](exports/electrical_schematics.pdf), [power decisions](power_architecture.md), [inventory](inventory.md) and [B2 Rev 13 mechanical baseline](../../mechanical/v2/README.md). The electrical and mechanical revision numbers are independent. The CAD still contains V1 electronics.
 
@@ -7,14 +7,18 @@ Start with [Rev C in KiCad 10](self_balancing_bot_v2.kicad_pro), the [six-sheet 
 ## Current status and scope
 
 - The [last V1 FIFO trials](../../Development/V1FreezeProbe/README.md) left the individual RedBoard and GY-521 fault attribution unresolved. Preserve both as spares. Routine V1 reproduction ended. Prefer the existing FRDM-K64F and orange FRDM-STBC-AGM01. Do not restart the old investigation as a prerequisite.
-- [K64Probe evidence and run commands](../../Development/K64Probe/README.md) are the source for USB experiments. The IMU and shield passed both shared and split 10-minute tests. Split buses isolate the active IMU from shield transactions. No reliability advantage was demonstrated. The two HC-05 modules and Nunchuk delivered 1,001 parsed frames in a separate test. The direct encoder test and motor-powered work are outstanding.
-- The last successful encoder setup used 2.2 kΩ series and 10 kΩ to ground on each signal. In 180 seconds there were 6,990 valid edges, zero invalid transitions, zero idle-wheel edges and no reported bus errors. M1 +1488/−1648 and M2 −1488/+1600 are hand movements, not calibrated signs or counts per revolution. A 3.3 kΩ lower leg previously produced only 1.52 V high. See the [Rev A fallback](exports/rev_a_usb_baseline.pdf).
+- [K64Probe evidence and run commands](../../Development/K64Probe/README.md) are the source for USB experiments. The IMU and shield passed both shared and split 10-minute tests. Split buses isolate the active IMU from shield transactions. No reliability advantage was demonstrated. The two HC-05 modules and Nunchuk delivered 1,001 parsed frames in a separate test. The [sequenced direct encoder trial](../../Development/K64Probe/README.md#december-31-2026--direct-inputs-with-delayed-encoder-power) passed on December 31. Simultaneous startup and motor-powered work remain outstanding.
+- **Encoder decision, 31 December 2026.** Keep the four direct encoder connections in Rev C. Omit voltage dividers and level shifters from the V2 wiring and parts list. The [Rev A divider circuit](exports/rev_a_usb_baseline.pdf) is historical reference only.
 - The V2 motors have never been powered in these tests. Assume adequate performance for layout planning only. The [voltage sweep](voltage_sweep.csv) is deterministic simulation with estimated mechanics and idealized motor voltage. It does not validate current, thermal margin, steering, battery sag or physical recovery. There is no bench supply on hand. The owner has a Turnigy Accucell S60 away from the bench. Recheck availability. Keep the circa-2018 Turnigy 3S and dead handheld cell disconnected.
 - No purchases, firmware safeguard implementation, powered motor tests or new CAD models were made in the Rev C update. Confirm the live bench state before working. Check git status and preserve uncommitted project work, including untracked source files.
 
 ## 1 · Finalize electrical choices
 
-**First bench task, USB only.** Confirm no batteries, no VM, no VIN jumper, four motor winding leads separately insulated, no RedBoard. Eject MBED and unplug SDAUSB before rewiring. Rev C assumes direct encoder connections. Validate reset defaults, analog mux restrictions and 5 V digital tolerance for the exact four pins on the actual board and stacked headers before bypassing the dividers. Review the [K64 data sheet](https://www.nxp.com/docs/en/data-sheet/K64P144M120SF5.pdf), verify unloaded signal levels and shared power sequencing. Retain Rev A if any doubt. Power down for each wiring change. Never power encoders into an unpowered controller.
+**Direct encoder test completed.** With motor power disconnected, the operator applied 4.85 V to the encoders after verifying all four GPIO inputs. The 180-second hand test recorded 19,946 valid edges, zero invalid transitions, no idle-wheel activity and no reported bus errors. M1 counted +4,888 then −4,880 and M2 counted −4,826 then +4,850. Each leg was within 1.5% of the expected 4,899 counts for three turns.
+
+**Integration checks still open.** Verify simultaneous power-up and shutdown with the intended shared supply. Check for false counts, invalid transitions and bus errors with the motors running. The hand test used delayed encoder power and did not cover either condition.
+
+**USB bench precautions.** Confirm no batteries, no VM, no VIN jumper, four motor winding leads separately insulated, no RedBoard. Eject MBED and unplug SDAUSB before rewiring. Never power encoders into an unpowered controller.
 
 | Interface | Orange board headers and endpoints |
 |---|---|
@@ -24,7 +28,7 @@ Start with [Rev C in KiCad 10](self_balancing_bot_v2.kicad_pro), the [six-sheet 
 | Encoders | Blue supply J9-5, green ground J9-6. M1 yellow A / white B to J1-7 PTC2 / J1-8 PTC3. M2 yellow A / white B to J10-1 PTB2 / J10-2 PTB3. |
 | Handheld | Nunchuk on 3.3 V Pro Mini. Empty battery connector supplies RAW and radio. During the linked test only, supply was shared from USB 5 V with cell absent. Portable supply remains unresolved. |
 
-Use the existing RAM-only probe via OpenSDA, no MBED file copy. The prior virtual environment was /tmp/botdiag/k64env and may be ephemeral. Build fresh with the dependencies in the probe README. The probe disables the watchdog and writes FULL OFF only. Never use it for powered operation. Align wheel marks before starting the timed capture. Ask for several measured turns forward and backward, one wheel at a time with pauses. Compare with approximately 1,633 counts per wheel revolution. Confirm both signs, idle counts, transition integrity, I²C counters and timing. Save firmware, raw log, summary and exact wiring in a new Bench/V2 folder. Document results before removing the divider fallback.
+**If repeating the USB test**, follow the archived instructions in `Bench/V2/Encoders-direct-20261231-1356`. The removable jumper in the blue supply leads was a bench aid only. Open it before reset, firmware loading or USB disconnection. Use the archived RAM probe over OpenSDA. Run `prepare.py` with the jumper open, verify the GPIO inputs, then close the jumper and use `capture.py` without resetting. The standard `run.py` resets the board. The probe disables the watchdog and writes FULL OFF only. Never use it with motor power connected.
 
 **Power and procurement.** Read the [battery shortlist](battery_options.md). Ask which pack actually arrived before freezing geometry. No order was placed. NHX 2S1000-25XT60 is the provisional sizing candidate, 65 × 33 × 13 mm and 70 g, with a 100 mm lead. It has no documented onboard PCM. A protected 2S pack is preferred. Resolve cell protection, early warning and stop, charging connector compatibility, current headroom and the source of cell measurements before battery use. The decision against external motor interlocks does not waive cell protection. Neither an XT60 nor a balance lead establishes protection.
 
@@ -34,7 +38,7 @@ Use the existing RAM-only probe via OpenSDA, no MBED file copy. The prior virtua
 
 ## 2 · Finish KiCad capture
 
-Edit the hierarchical project in this directory. Keep sym-lib-table and libraries/bot_modules.kicad_sym with it. All six pages are module wiring. Visible header names are physical, internal pin numbers are symbolic. Rev C passed KiCad 10 ERC and a netlist check. Update part numbers, connector mating details, polarity, wire gauges, protection, measured power routing and test labels once confirmed. Record the direct encoder result and any changes to C1. Re-export the PDF and inspect all sheets. Run from electronics/v2 on the current Mac.
+Edit the hierarchical project in this directory. Keep sym-lib-table and libraries/bot_modules.kicad_sym with it. All six pages are module wiring. Visible header names are physical, internal pin numbers are symbolic. Rev C passed KiCad 10 ERC and a netlist check. Update part numbers, connector mating details, polarity, wire gauges, protection, measured power routing and test labels once confirmed. Preserve the direct encoder wiring and record any changes to C1. Re-export the PDF and inspect all sheets. Run from electronics/v2 on the current Mac.
 
 ```sh
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
