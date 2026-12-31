@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "System overview")
-		(rev "C  /  V2")
+		(rev "D  /  V2")
 		(company "Self-balancing bot   /   V2 design review")
 		(comment 1 "Module wiring   |   Motor power pending qualification")
 	)
@@ -146,7 +146,7 @@
 		)
 		(uuid "6a42ab10-fd6a-4156-b7dc-7e49f84a302a")
 	)
-	(text "Self-balancing robot   /   V2   •   Revision C      |      USB bench wiring and proposed 2S propulsion system"
+	(text "Self-balancing robot   /   V2   •   Revision D      |      USB bench wiring and proposed 2S propulsion system"
 		(exclude_from_sim no)
 		(at 19.05 27.94 0)
 		(effects
@@ -196,7 +196,7 @@
 		)
 		(uuid "87598da5-c35f-41c1-aa21-5b65b422e43b")
 	)
-	(text "Rev A divider test is the baseline"
+	(text "Shared startup still pending"
 		(exclude_from_sim no)
 		(at 25.4 134.62 0)
 		(effects
@@ -269,7 +269,7 @@
 		)
 		(uuid "cd58382b-24b2-4a1d-b51a-195badc49635")
 	)
-	(text "PENDING   /   Direct GPIO"
+	(text "HAND TEST   /   Direct GPIO"
 		(exclude_from_sim no)
 		(at 25.4 114.3 0)
 		(effects

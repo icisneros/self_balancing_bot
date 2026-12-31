@@ -6,6 +6,10 @@ The selected prototype has independent front covers for electronics and battery 
 
 ![Closed and open chassis](documentation/B2_Rev13.png)
 
+## Separate Rev D electronics packaging study
+
+[Open the holder study](analysis/BatteryStudy.FCStd) · [Rebuild script](scripts/battery_study.py) · [Sizing and test limits](../../electronics/v2/rev_d.md#battery-holder). The study uses two inner straps, end stops, a taller pack and a separate protection reserve. Retain external rocker and OpenSDA access in the next tray design. Released B2 files and assembly instructions below remain Rev 13.
+
 ## Changes in Rev 13
 
 ![Motor retainer and battery straps](documentation/Retention.png)

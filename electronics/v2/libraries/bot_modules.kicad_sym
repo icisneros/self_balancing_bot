@@ -1247,7 +1247,7 @@
 			(pin passive line
 				(at -35.56 38.1 0)
 				(length 5.08)
-				(name "SDAUSB_VBUS"
+				(name "J22___VBUS"
 					(effects
 						(font
 							(size 1.32 1.32)
@@ -1391,7 +1391,7 @@
 			(pin passive line
 				(at -35.56 -35.56 0)
 				(length 5.08)
-				(name "SDAUSB_GND"
+				(name "J22___GND"
 					(effects
 						(font
 							(size 1.32 1.32)
