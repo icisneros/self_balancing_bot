@@ -13,7 +13,12 @@ p.add_argument("--seconds", type=int, default=600)
 p.add_argument("--elf", default="/tmp/botdiag/k.elf")
 p.add_argument("--hc05-idle", action="store_true", help="Monitor UART3 RX only for up to 299 seconds")
 p.add_argument("--capture-rx", type=Path, help="New TSV file for UART3 loop numbers and bytes")
+p.add_argument("--encoders", action="store_true", help="USB-only split-bus shield test with UART and both wheel encoders")
 a = p.parse_args()
+if a.encoders:
+    if (a.mode,a.bus,a.motor) != ("shield",1,0) or not 1 <= a.seconds <= 299:
+        p.error("--encoders requires shield --bus 1 --motor 0 --seconds 1..299")
+    a.hc05_idle=True
 if a.capture_rx:
     a.hc05_idle=True
     rx=a.capture_rx.open("x", buffering=1)
@@ -36,7 +41,8 @@ if session is None:
 with session:
     t = session.target
     t.reset_and_halt()
-    args = [0]*42
+    args = [0]*54
+    args[42] = 0x454e4334 if a.encoders else 0
     args[38] = 0x48433035 if a.hc05_idle else 0
     args[0] = ["scan","imu","shield"].index(a.mode)
     args[1],args[30] = a.bus,a.motor
@@ -63,8 +69,10 @@ with session:
         if a.mode != 'scan':
             if a.hc05_idle and r[41] != 4:
                 raise SystemExit("UART3 receiver not enabled")
+            if a.encoders and r[43] != args[42]:
+                raise SystemExit("Encoder initialization missing")
             start=time.monotonic()
-            print("sec loops errors firstAt firstCode accel gyro freshA freshG wrongA wrongG writes maxCycles wrongMode ax ay az gx gy gz" + (" rxBytes rxErrors" if a.hc05_idle else ""))
+            print("sec loops errors firstAt firstCode accel gyro freshA freshG wrongA wrongG writes maxCycles wrongMode ax ay az gx gy gz" + (" rxBytes rxErrors" if a.hc05_idle else "") + (" ab1 count1 edges1 invalid1 ab2 count2 edges2 invalid2 maxGapCycles" if a.encoders else ""))
             for i in range(a.seconds+1):
                 time.sleep(max(0,start+i-time.monotonic()))
                 r=read()
@@ -80,8 +88,14 @@ with session:
                             raise RuntimeError("UART ring overwritten during read")
                         rx.write("".join(f"{w>>8}\t{w&255:02x}\n" for w in data))
                         consumed+=size
+                enc = []
+                if a.encoders:
+                    enc = r[44:52] + [r[53]]
+                    for j in (1,5):
+                        if enc[j] >= 2**31:
+                            enc[j] -= 2**32
                 print(round(time.monotonic()-start,3),*r[4:16],r[31],
-                      *[x-65536 if x>=32768 else x for x in r[32:38]], *(r[39:41] if a.hc05_idle else []), flush=True)
+                      *[x-65536 if x>=32768 else x for x in r[32:38]], *(r[39:41] if a.hc05_idle else []), *enc, flush=True)
                 if a.capture_rx and a.capture_rx.with_suffix(".stop").exists():
                     break
     finally:

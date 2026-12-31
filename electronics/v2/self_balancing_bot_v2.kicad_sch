@@ -1,0 +1,574 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "61401ffd-31c4-40cb-9f53-70e15b76e948")
+	(paper "A4")
+	(title_block
+		(title "System overview")
+		(rev "C  /  V2")
+		(company "Self-balancing bot   /   V2 design review")
+		(comment 1 "Module wiring   |   Motor power pending qualification")
+	)
+	(lib_symbols)
+	(text "AGM01 on I2C1   •   HC-05 on UART3"
+		(exclude_from_sim no)
+		(at 113.03 67.31 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "00a34236-51a0-465a-9f40-e6b318dbbeb1")
+	)
+	(text "Plain labels stay on the same sheet."
+		(exclude_from_sim no)
+		(at 198.12 119.38 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "01a09119-c08c-48fa-8b76-09a66036b4cc")
+	)
+	(text "Two Pololu #3264 gearmotors"
+		(exclude_from_sim no)
+		(at 200.66 67.31 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "24f27a2c-5752-45c2-977a-b7b7e8608dc6")
+	)
+	(text "Pro Mini, HC-05 and Nunchuk"
+		(exclude_from_sim no)
+		(at 113.03 124.46 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "3159af23-33e0-49f8-976b-725ab42b2637")
+	)
+	(text "Arrows join matching nets across sheets."
+		(exclude_from_sim no)
+		(at 198.12 114.3 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "3af0156e-afc8-445a-886e-fbe929863611")
+	)
+	(text "01   /   System overview"
+		(exclude_from_sim no)
+		(at 19.05 20.32 0)
+		(effects
+			(font
+				(size 2.8 2.8)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "4d3fc580-b21b-46f0-9ee1-02e65b2df361")
+	)
+	(text "TESTED   /   Bluetooth commands"
+		(exclude_from_sim no)
+		(at 113.03 114.3 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "51351c55-9e03-4dd2-9843-6babbadfbed6")
+	)
+	(text "A successful motor test is a design assumption. No powered run has occurred."
+		(exclude_from_sim no)
+		(at 21.59 173.99 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "577dbf78-d932-49f6-b94e-e9107184110b")
+	)
+	(text "Independent 5 V logic branch"
+		(exclude_from_sim no)
+		(at 25.4 77.47 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "57d74981-e006-4bba-beba-05ee4289ef29")
+	)
+	(text "Four signal jumpers, no dividers"
+		(exclude_from_sim no)
+		(at 25.4 124.46 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "62f1b0d8-5612-45a8-a532-bfe69953d38b")
+	)
+	(text "USB BENCH CONFIGURATION"
+		(exclude_from_sim no)
+		(at 21.59 157.48 0)
+		(effects
+			(font
+				(size 1.7 1.7)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "6a42ab10-fd6a-4156-b7dc-7e49f84a302a")
+	)
+	(text "Self-balancing robot   /   V2   •   Revision C      |      USB bench wiring and proposed 2S propulsion system"
+		(exclude_from_sim no)
+		(at 19.05 27.94 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "75d41c12-add2-4aba-ba3e-a2f0aa143aed")
+	)
+	(text "READING THE SHEETS"
+		(exclude_from_sim no)
+		(at 198.12 107.95 0)
+		(effects
+			(font
+				(size 1.7 1.7)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "75f2b2b7-8dc5-473f-955f-b2fc2448af8d")
+	)
+	(text "PENDING   /   Adafruit v2.3"
+		(exclude_from_sim no)
+		(at 200.66 57.15 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "768cc3f3-c105-475c-9a1f-a216767a36f7")
+	)
+	(text "Shield on I2C0   •   3.3 V logic"
+		(exclude_from_sim no)
+		(at 113.03 77.47 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "87598da5-c35f-41c1-aa21-5b65b422e43b")
+	)
+	(text "Rev A divider test is the baseline"
+		(exclude_from_sim no)
+		(at 25.4 134.62 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "88335772-f3f5-44e3-9389-6ff95839a84e")
+	)
+	(text "Logic tested with outputs off"
+		(exclude_from_sim no)
+		(at 200.66 77.47 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "89304267-2f48-4955-9993-4d0c24efa397")
+	)
+	(text "Fuse, rocker and direct VM"
+		(exclude_from_sim no)
+		(at 25.4 67.31 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "a0c2550b-5c82-4358-be56-a6a9f50d486d")
+	)
+	(text "PROPOSED   /   2S battery pack"
+		(exclude_from_sim no)
+		(at 25.4 57.15 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "a33370c5-403b-4ac1-bdd9-d06626376406")
+	)
+	(text "SDAUSB only. Leave battery, VM and motor windings disconnected."
+		(exclude_from_sim no)
+		(at 21.59 163.83 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "bffdf6a4-0a14-4079-bc29-92715e0fe208")
+	)
+	(text "Keep the shield separate from the FRDM stack. Remove the VIN jumper."
+		(exclude_from_sim no)
+		(at 21.59 168.91 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "cd58382b-24b2-4a1d-b51a-195badc49635")
+	)
+	(text "PENDING   /   Direct GPIO"
+		(exclude_from_sim no)
+		(at 25.4 114.3 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "d6650f0b-4de2-49a0-9a1c-6e5683083553")
+	)
+	(text "Portable power still open"
+		(exclude_from_sim no)
+		(at 113.03 134.62 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "e98c3f8d-da8f-4a58-8c9b-90b273033d5a")
+	)
+	(text "Crosses mark unused connections."
+		(exclude_from_sim no)
+		(at 198.12 129.54 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "f514bdad-c871-40c3-955e-4a310877626e")
+	)
+	(text "TESTED   /   FRDM-K64F"
+		(exclude_from_sim no)
+		(at 113.03 57.15 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+				(bold yes)
+				(color 15 88 104 1)
+			)
+			(justify left)
+		)
+		(uuid "f805b85a-108f-47e9-b26a-e57287b7dea8")
+	)
+	(text "Pin names follow the orange board."
+		(exclude_from_sim no)
+		(at 198.12 124.46 0)
+		(effects
+			(font
+				(size 1.48 1.48)
+				(color 46 57 73 1)
+			)
+			(justify left)
+		)
+		(uuid "fbc8a9d9-c5ed-4e45-81e7-5d3d53226613")
+	)
+	(polyline
+		(pts
+			(xy 19.05 33.02) (xy 276.86 33.02)
+		)
+		(stroke
+			(width 0.45)
+			(type default)
+		)
+		(uuid "25c40cd3-eac9-4f88-bb87-ece3de537942")
+	)
+	(sheet
+		(at 21.59 105.41)
+		(size 78.74 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "2e122945-97cb-405b-85a3-8452534b7e2f")
+		(property "Sheetname" "05   Encoder inputs"
+			(at 21.59 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.72 1.72)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "encoder_inputs.kicad_sch"
+			(at 21.59 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v2"
+				(path "/61401ffd-31c4-40cb-9f53-70e15b76e948"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 109.22 105.41)
+		(size 78.74 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "4795fa7e-ddf1-4e4e-913a-9e1b9f96b8a3")
+		(property "Sheetname" "06   Handheld controller"
+			(at 109.22 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.72 1.72)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "remote_controller.kicad_sch"
+			(at 109.22 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v2"
+				(path "/61401ffd-31c4-40cb-9f53-70e15b76e948"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 109.22 48.26)
+		(size 78.74 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "50534df4-0027-4a52-9b57-88b3e92b1ba8")
+		(property "Sheetname" "03   Control electronics"
+			(at 109.22 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.72 1.72)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "control_electronics.kicad_sch"
+			(at 109.22 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v2"
+				(path "/61401ffd-31c4-40cb-9f53-70e15b76e948"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 21.59 48.26)
+		(size 78.74 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c4a5b975-58eb-4c8f-9cbc-9aef255df43e")
+		(property "Sheetname" "02   Power distribution"
+			(at 21.59 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.72 1.72)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "power_distribution.kicad_sch"
+			(at 21.59 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v2"
+				(path "/61401ffd-31c4-40cb-9f53-70e15b76e948"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 196.85 48.26)
+		(size 78.74 38.1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.35)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d5a4be7c-82bb-485a-8e33-ed5e30a8d50d")
+		(property "Sheetname" "04   Motor drive"
+			(at 196.85 44.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.72 1.72)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "motor_drive.kicad_sch"
+			(at 196.85 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.2 1.2)
+				)
+			)
+		)
+		(instances
+			(project "self_balancing_bot_v2"
+				(path "/61401ffd-31c4-40cb-9f53-70e15b76e948"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

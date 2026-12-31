@@ -102,3 +102,93 @@ The owner exercised all directions and C, Z and both. The second sequence confir
 Stopped after 173.018 s with 17,371 reads per sensor, 52,113 acknowledged FULL OFF writes and no reported transaction, identity, shield mode or UART errors. Maximum measured loop work was 55,927 cycles. All 12,412 bytes parsed into 1,001 frames. Button counts were 935 neither, 23 C only, 32 Z only and 11 both. X ranged from −247 to +252, Y from −275 to +246. 112 frames exceeded the intended ±255 magnitude. The final frame was S-3,24,0,0N followed by about 7.6 seconds of silence through capture end.
 
 Before steering, calibrate and bound input, transmit periodic neutral and release state, and expire stale steering and velocity requests locally while maintaining balance on valid IMU data. Keep the independent drive shutdown path for control or sensor failure. Archive in Dropbox under Bench/V2/HC05-commands-20261230-1139.
+
+## Dual encoder test
+
+With SDAUSB disconnected and MBED ejected, keep both batteries, motor supply,
+VIN jumper, RedBoard and all four winding leads isolated. Keep the separate
+I²C buses and UART wiring above. Use the orange AGM01 card numbering.
+Both blue encoder wires share J9-5 USB 5 V with the radio, both green wires
+share J9-6 ground. Check the existing common splices before adding wires.
+Never use the isolated Adafruit 5V header for encoder power (it carries 3.3 V).
+
+| Motor | Factory lead | V1 jumper | AGM01 | K64F GPIO |
+|---|---|---|---|---|
+| M1 | Yellow A | Purple | J1-7 | PTC2 |
+| M1 | White B | Grey | J1-8 | PTC3 |
+| M2 | Yellow A | Yellow | J10-1 | PTB2 |
+| M2 | White B | White | J10-2 | PTB3 |
+
+For the repeat, each encoder output feeds a separate junction through 2.2 kΩ.
+Each junction has its own 10 kΩ to GND. The owner measured up to 3 V before
+GPIO connection. Check each junction for low near 0 V and high between 2.5
+and 3.1 V while nudging the corresponding wheel. Eject and unplug before
+connecting the GPIOs. Repeat the voltage checks under load. These values
+depend on the encoder source resistance and apply only to this bench setup.
+
+From the repo root in the active environment, use a fresh directory.
+
+```sh
+out=$(mktemp -d /tmp/botdiag/enc.XXXXXX)
+clang -Wall -Werror Development/K64Probe/test_quadrature.c -o "$out/test" && "$out/test"
+sh Development/K64Probe/build.sh "$out"
+python -u Development/K64Probe/run.py shield --bus 1 --motor 0 --seconds 180 --encoders --elf "$out/k.elf" --capture-rx "$out/rx.tsv" | tee "$out/enc.log"
+python Development/K64Probe/summarize.py "$out/enc.log"
+```
+
+Hold still during startup. Mark each wheel. Slowly turn M1 one forward revolution,
+pause, reverse one revolution, pause, then repeat with M2. Use several seconds
+per turn and at least three seconds per pause. Expect about 1,633 signed counts
+in magnitude per turn, opposite signs on reversal, the idle wheel unchanged,
+and zero invalid transitions or communication errors. Record forward sign
+independently. The ab fields use A in bit 0 and B in bit 1. Counts are signed,
+edges accumulate in either direction, invalid counts two-bit jumps. maxGapCycles
+tracks the largest interval between polls. Polling can miss whole cycles even
+with zero invalid transitions. This qualifies hand motion only.
+
+### First USB capture, December 30, 2026
+
+The owner reported turning both wheels out and back. M1 was reported during
+the capture. M2 timing relative to the end of the recording is uncertain.
+The handheld was off. In 180.016 seconds, 181 snapshots showed zero edges
+and zero invalid transitions on both wheels. Both AB pairs read 00 throughout.
+18,074 reads per sensor, 54,222 acknowledged FULL OFF writes and no reported
+I²C, identity or mode errors. No received UART bytes. Maximum encoder polling
+gap was 432 cycles. This run did not validate either encoder.
+
+A subsequent 120-second SWD inspection read PCR2 and PCR3 as 0x100 and
+PDDR as zero on ports B and C. Raw inputs changed on M1 B and both M2
+channels, sometimes together. M1 A remained low at the sampled times.
+The slow raw inspection cannot count edges. Check supply and signal
+continuity before drawing conclusions. Archive in Dropbox under
+Bench/V2/Encoders-20261230-1739.
+
+With GPIO attached, the owner measured 0 V on M1 yellow, 1.52 V on M1 white
+and 1.52 V on both M2 junctions. With the meter referenced to J9-6, the rail
+and M1 blue measured 4.85 V, green 0 V, M1 white 2.55 V upstream and 1.52 V
+downstream. The ratio agrees with 3.3/(2.2+3.3). The high level suggests
+effective source resistance near (4.85−2.55) × 5.5/2.55 = 4.96 kΩ, assuming
+a resistive pull-up. This is an estimate, not a measured component value.
+The [K64 datasheet](https://www.nxp.com/docs/en/data-sheet/K64P144M120SF5.pdf)
+specifies VIH minimum 0.7 × VDD (2.31 V at 3.3 V). Avoid the 2.2/3.3 kΩ
+divider for this test. A [related Pololu model](https://forum.pololu.com/t/encoder-pull-up-resistors/23784)
+uses output pull-ups but its specified value cannot be assumed for these units.
+
+### USB repeat with 10 kΩ to ground
+
+The owner confirmed all four channels switched near 0 V and 2.5–3.1 V with
+GPIOs attached. Same RAM image as the zero-count test, 2.2 kΩ series and
+10 kΩ to ground. The measured change supports divider loading as the cause
+of the first failure. No motor power or wireless command test.
+
+| Wheel | First movement | Return | Total valid edges | Invalid | Other wheel edges during motion |
+|---|---:|---:|---:|---:|---:|
+| M1 | +1488 | −1648 | 3462 | 0 | 0 |
+| M2 | −1488 | +1600 | 3528 | 0 | 0 |
+
+180.016 s, 181 samples, 18,069 accel and 18,068 gyro reads, 54,204 acknowledged
+FULL OFF writes, zero reported I²C, identity or mode errors. Max poll gap 459
+cycles. Signed travel and total edges differ because both directions were
+recorded within individual movements. This can reflect hand motion, backlash
+or signal chatter. The first excursions were about 9% below nominal. Do not
+calibrate from this run. Archive in Bench/V2/Encoders-10k-2-20261230-1807.

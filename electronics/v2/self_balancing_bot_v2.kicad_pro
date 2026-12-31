@@ -1,0 +1,57 @@
+{
+  "board": {
+    "design_settings": {
+      "defaults": {},
+      "diff_pair_dimensions": [],
+      "drc_exclusions": [],
+      "rules": {},
+      "track_widths": [],
+      "via_dimensions": []
+    }
+  },
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  },
+  "meta": {
+    "filename": "self_balancing_bot_v2.kicad_pro",
+    "version": 1
+  },
+  "net_settings": {
+    "classes": [],
+    "meta": {
+      "version": 0
+    }
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "sheets": [
+    [
+      "61401ffd-31c4-40cb-9f53-70e15b76e948",
+      "System overview"
+    ],
+    [
+      "06828e00-9322-4106-8072-6a2d8980f9a6",
+      "Power distribution"
+    ],
+    [
+      "06968f98-1ebd-4032-bc78-541d90844564",
+      "Control electronics"
+    ],
+    [
+      "81ece7fb-d567-41fd-b3f1-5ca42670a132",
+      "Motor drive"
+    ],
+    [
+      "26017919-e8dd-4d63-b629-7ebb8d6e6eba",
+      "Encoder inputs"
+    ],
+    [
+      "74ddbd8a-8fd6-4853-a894-795e9a7e3d18",
+      "Handheld controller"
+    ]
+  ],
+  "text_variables": {}
+}

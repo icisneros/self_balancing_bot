@@ -8,8 +8,32 @@ typedef unsigned int u32;
 #define C I[2]
 #define S I[3]
 #define D I[4]
+#include "quadrature.h"
+#define ENC 0x454e4334u
+#define M1_AB ((REG(0x400ff090)>>2)&3) // GPIOC PDIR, C2/C3
+#define M2_AB ((REG(0x400ff050)>>2)&3) // GPIOB PDIR, B2/B3
+static void enc_init(void) {
+    REG(0x40048038)|=1u<<10; // PORTB, PORTC already enabled
+    REG(0x400ff094)&=~12u;
+    REG(0x400ff054)&=~12u;
+    REG(0x4004b008)=REG(0x4004b00c)=0x100;
+    REG(0x4004a008)=REG(0x4004a00c)=0x100;
+    u32 before=CY;
+    while (CY-before<21000) {}
+    R[44]=M1_AB;
+    R[48]=M2_AB;
+    R[52]=CY;
+    R[43]=ENC;
+}
 // Store the loop number and byte before publishing the monotonic producer count.
-static void poll_uart(void) {
+static void poll_inputs(void) {
+    if (R[43]==ENC) {
+        u32 now=CY, gap=now-R[52];
+        R[52]=now;
+        if (gap>R[53]) R[53]=gap;
+        decode(R+44,M1_AB);
+        decode(R+48,M2_AB);
+    }
     if (R[41]!=4) return;
     volatile u8 *uart=(void*)0x4006d000;
     u8 status=uart[4];
@@ -26,7 +50,7 @@ static void poll_uart(void) {
 static int wait_byte(unsigned bus) {
     u32 then=CY;
     while (!(S&2)) {
-        poll_uart();
+        poll_inputs();
         if (CY-then>60000) return 1;
     }
     u8 s=S;
@@ -40,7 +64,7 @@ static int send(unsigned bus, u8 value) {
 }
 static int transfer(unsigned bus,u8 addr,u8 reg,u8 *data,int n,int write) {
     u32 then=CY;
-    while (S&32) { poll_uart(); if (CY-then>60000) return 4; }
+    while (S&32) { poll_inputs(); if (CY-then>60000) return 4; }
     S=0x12;
     C=0xb0;
     int e=send(bus,addr<<1);
@@ -129,14 +153,15 @@ __attribute__((section(".text.start"),used)) void start(void) {
         uart[3]=4;
         R[41]=uart[3];
     }
+    if (mode==2 && monitor && R[42]==ENC) enc_init();
     R[3]=2;
     t=CY;
-    while (CY-t<4200000) poll_uart();
+    while (CY-t<4200000) poll_inputs();
     t=CY;
     for (;;) {
         if (monitor) {
             if (R[4]>=29900) for (;;) {} // Backup stop if the USB host drops out.
-            poll_uart();
+            poll_inputs();
         }
         u32 now=CY;
         if (now-t<209715) continue;
