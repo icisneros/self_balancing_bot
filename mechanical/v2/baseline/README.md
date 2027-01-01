@@ -1,10 +1,10 @@
 # A1-E · V2 mechanical baseline
 
-[Robot](A1-E.FCStd) · [Printable CAD](PrintedParts.FCStd) · [Middle STEP](Middle.step) · [11 print files](prints/) · [Fit samples](samples/)
+[Robot](assembly.FCStd) · [Printable CAD](printed_parts.FCStd) · [Middle STEP](middle_module.step) · [11 print files](prints/) · [Fit samples](samples/)
 
-[Front view of the electronics bay](OpenBay.png)
+[Front view of the electronics bay](open_bay.png)
 
-![Closed body, service bay and power components](Overview.png)
+![Closed body, service bay and power components](assembly_overview.png)
 
 **Configuration** · The motor bucket stays at the axle. The middle module seats at Z 38 and Z 177, measures 136 wide and 53 deep across the shell, and includes 14 mm upper keys beyond the 139 mm seam span. The crown accepts a 77 × 38 × 20 mm bare envelope in Y, Z, X order. The complete robot measures 173.7 × 70 × 270 mm across wheels, in depth and in height. Positive X faces the open cover. Positive Y points toward the switch.
 
@@ -40,7 +40,7 @@ Use mm at 100%, one of each numbered STL. Orientations are starting points. Insp
 | 07, 08 | Rocker keeper and HC-05 bridge |
 | 09, 10 | Rev E crown and hatch |
 
-Start with [ControlBay](samples/ControlBay.stl), [RadioSeat](samples/RadioSeat.stl) plus 08, [RegulatorSeat](samples/RegulatorSeat.stl) plus 06, [FuseSeat](samples/FuseSeat.stl) for the vertical fuse, and [PowerSeat](samples/PowerSeat.stl) for the capacitor and tie. PowerSeat is a local cradle sample. Check the terminals and motorboard together on 04. The samples do not replace complete assembly tests.
+Start with [ControlBay](samples/control_bay.stl), [RadioSeat](samples/radio_seat.stl) plus 08, [RegulatorSeat](samples/regulator_seat.stl) plus 06, [FuseSeat](samples/fuse_seat.stl) for the vertical fuse, and [PowerSeat](samples/power_seat.stl) for the capacitor and tie. PowerSeat is a local cradle sample. Check the terminals and motorboard together on 04. The samples do not replace complete assembly tests.
 
 ## Assembly and service
 
@@ -71,4 +71,4 @@ Allow additional strain relief ties, replacement ties and drive-specific hub har
 
 The two geometric suites overlap. They test nominal solid intersections above 0.001 mm³, selected driver and connector sweeps, sampled withdrawals, seam motion and lid access. The port probe excludes the strap envelopes. Hardware threads, tolerances, continuous flexible motion and dynamic impacts are outside these checks.
 
-In the repository, run `python3 common/build.py v2 verify` from mechanical/ with FreeCAD installed. Use rebuild or release for an isolated output tree or portable package. Source scripts live in v2/concepts/a1_k64f. The generator also reads the three-post shield assembly, board datums and battery study.
+In the repository, run `python3 common/build.py v2 verify` from mechanical/ with FreeCAD installed. Use rebuild or release for an isolated output tree or portable package. The repository keeps source code in mechanical/v2/source and records the design rationale in mechanical/v2/documentation.

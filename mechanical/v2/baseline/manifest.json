@@ -1,5 +1,5 @@
 {
-  "prints/01_MotorTub.stl": {
+  "prints/01_motor_tub.stl": {
     "size_mm": [
       48.0,
       136.0,
@@ -9,7 +9,7 @@
     "volume_error_percent": 0.00649,
     "passed": true
   },
-  "prints/02_LeftMotorPlate.stl": {
+  "prints/02_left_motor_plate.stl": {
     "size_mm": [
       44.0,
       37.0,
@@ -19,7 +19,7 @@
     "volume_error_percent": 0.00726,
     "passed": true
   },
-  "prints/03_RightMotorPlate.stl": {
+  "prints/03_right_motor_plate.stl": {
     "size_mm": [
       44.0,
       37.0,
@@ -29,7 +29,7 @@
     "volume_error_percent": 0.00738,
     "passed": true
   },
-  "prints/04_MiddleFrame.stl": {
+  "prints/04_middle_frame.stl": {
     "size_mm": [
       153.0,
       136.0,
@@ -39,7 +39,7 @@
     "volume_error_percent": 0.00179,
     "passed": true
   },
-  "prints/05_MiddleCover.stl": {
+  "prints/05_middle_cover.stl": {
     "size_mm": [
       138.4,
       136.0,
@@ -49,7 +49,7 @@
     "volume_error_percent": 0.00875,
     "passed": true
   },
-  "prints/06_RegulatorBridge.stl": {
+  "prints/06_regulator_bridge.stl": {
     "size_mm": [
       5.0,
       14.6,
@@ -59,7 +59,7 @@
     "volume_error_percent": 0.0,
     "passed": true
   },
-  "prints/07_RockerKeeper.stl": {
+  "prints/07_rocker_keeper.stl": {
     "size_mm": [
       17.6,
       42.8,
@@ -69,7 +69,7 @@
     "volume_error_percent": 0.00133,
     "passed": true
   },
-  "prints/08_BluetoothBridge.stl": {
+  "prints/08_bluetooth_bridge.stl": {
     "size_mm": [
       21.72,
       31.27,
@@ -79,7 +79,7 @@
     "volume_error_percent": 0.0076,
     "passed": true
   },
-  "prints/09_BatteryCrown.stl": {
+  "prints/09_battery_crown.stl": {
     "size_mm": [
       58.0,
       136.0,
@@ -89,7 +89,7 @@
     "volume_error_percent": 0.02237,
     "passed": true
   },
-  "prints/10_BatteryHatch.stl": {
+  "prints/10_battery_hatch.stl": {
     "size_mm": [
       39.4,
       136.0,
@@ -99,7 +99,7 @@
     "volume_error_percent": 0.00457,
     "passed": true
   },
-  "prints/11_MotorRetainer.stl": {
+  "prints/11_motor_retainer.stl": {
     "size_mm": [
       41.2,
       58.0,
@@ -109,7 +109,7 @@
     "volume_error_percent": 0.00067,
     "passed": true
   },
-  "samples/ControlBay.stl": {
+  "samples/control_bay.stl": {
     "size_mm": [
       59.0,
       100.0,
@@ -119,7 +119,7 @@
     "volume_error_percent": 0.00603,
     "passed": true
   },
-  "samples/RadioSeat.stl": {
+  "samples/radio_seat.stl": {
     "size_mm": [
       50.0,
       35.0,
@@ -129,7 +129,7 @@
     "volume_error_percent": 0.00085,
     "passed": true
   },
-  "samples/RegulatorSeat.stl": {
+  "samples/regulator_seat.stl": {
     "size_mm": [
       26.0,
       22.0,
@@ -139,7 +139,7 @@
     "volume_error_percent": 1e-05,
     "passed": true
   },
-  "samples/FuseSeat.stl": {
+  "samples/fuse_seat.stl": {
     "size_mm": [
       28.0,
       15.0,
@@ -149,7 +149,7 @@
     "volume_error_percent": 0.00368,
     "passed": true
   },
-  "samples/PowerSeat.stl": {
+  "samples/power_seat.stl": {
     "size_mm": [
       17.0,
       31.0,

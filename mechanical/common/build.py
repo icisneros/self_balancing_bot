@@ -44,9 +44,10 @@ def main():
     exe = fc/'bin/python'
     if not first and not args.rev13 and args.action in ('verify','release','rebuild'):
         import runpy
-        runpy.run_path(str(source/'baseline/build.py'))['build'](source,result,args.action,fc)
+        runpy.run_path(str(source/'source/build.py'))['build'](source,result,args.action,fc)
         return
     if not first:
+        source = source/'legacy/rev13'
         print('Historical B2 Rev 13 output. See v2/baseline for A1-E.',flush=True)
     if args.action not in ('verify','guide'):
         from importlib.util import find_spec
@@ -60,6 +61,9 @@ def main():
         scripts = work/'scripts'
         common = tmp/'common'
         shutil.copytree(source/'scripts', scripts, ignore=IGNORE)
+        if not first:
+            # Archived scripts import the shared chassis generator as rebuild.
+            shutil.copy2(ROOT/'v2/source/geometry/chassis.py', scripts/'rebuild.py')
         shutil.copytree(ROOT/'common',common,ignore=IGNORE)
         if first:
             shutil.copytree(source/'source',work/'source',ignore=IGNORE)

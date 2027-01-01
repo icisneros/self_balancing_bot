@@ -1,19 +1,20 @@
 # V2 mechanical baseline · A1-E
 
-[Assembly](baseline/A1-E.FCStd) · [Middle STEP](baseline/Middle.step) · [Printed CAD](baseline/PrintedParts.FCStd) · [Print set and assembly notes](baseline/README.md) · [Acceptance](requirements.md) · [Bench log](prototypes/README.md)
+[Assembly](baseline/assembly.FCStd) · [Middle STEP](baseline/middle_module.step) · [Printed CAD](baseline/printed_parts.FCStd) · [Print set and assembly notes](baseline/README.md) · [Acceptance](requirements.md) · [Bench log](prototypes/README.md)
 
 **Use A1-E for new work.** This is the CAD baseline for the single-plane electronics chassis with the FRDM-K64F and AGM01, rotated Adafruit shield, HC-05, Pololu regulator, rocker, fuse and VM capacitor. The motor bucket is unchanged. The crown uses the [Rev E pack envelope](../../electronics/v2/rev_e.md). The assembled envelope is 173.7 wide × 70 deep × 270 high in mm. Physical qualification is open.
 
-[Open electronics bay](baseline/OpenBay.png) · The 139 mm middle module uses a vertical fuse and lower regulator. Install the matching frame and door together.
+[Open electronics bay](baseline/open_bay.png) · The 139 mm middle module uses a vertical fuse and lower regulator. Install the matching frame and door together.
 
-![Closed chassis and service view](baseline/Overview.png)
+![Closed chassis and service view](baseline/assembly_overview.png)
 
-## Sources and verification
+## Regeneration and verification
 
-- [K64F datums and NXP archive extraction](concepts/a1_k64f/README.md) · [Shield geometry](concepts/a1_three_posts/README.md) · [Regulator and bracket history](concepts/a1_retention/README.md)
-- [Current generator](concepts/a1_k64f/retain.py) · [A1-E refinements](concepts/a1_k64f/revision.py) · [Compact shell and power layout](concepts/a1_k64f/compact.py) · [Build instructions](../common/README.md)
-- [Mounting checks](baseline/audit.json) · [Assembly and service checks](baseline/service.json) · [Mesh manifest](baseline/manifest.json)
+From `mechanical/`, run `python3 common/build.py v2 rebuild` to generate a fresh set, `python3 common/build.py v2 verify` to check the saved set or `python3 common/build.py v2 release` for a checked ZIP. Each writes to a new directory under `dist/`.
+
+- [Build environment](../common/README.md) · [Generator and input provenance](source/README.md) · [Design decisions](documentation/design_decisions.md)
+- [Mount checks](baseline/audit.json) · [Service checks](baseline/service.json) · [Mesh manifest](baseline/manifest.json)
 
 ## Historical material
 
-[B2 Rev 13](Rev13.md) retains the previous assembly, drawings, guide, print records and rebuild path. Its tray, shorter frame, battery stations and electronics instructions are obsolete for A1-E. The PDF drawing set and picture guide describe B2 only. The concept folders record design history. Use the files in baseline together.
+[B2 Rev 13](legacy/rev13/README.md) contains the predecessor chassis, guide, drawings, slicer project and test records. Its tray, frame, crown and electronics instructions do not apply to A1-E. The active build regenerates its chassis from shared hardware.

@@ -2,6 +2,8 @@
 
 From mechanical/ run `python3 common/build.py v2 verify` to check the saved A1-E assets, `python3 common/build.py v2 rebuild` for a clean output tree, or `python3 common/build.py v2 release` for a verified ZIP. Each writes to a fresh dist folder. These paths use FreeCAD Python. The overview uses Pillow and macOS Arial. Set FREECAD_ROOT to override the application Resources directory.
 
+See the [source guide](../v2/source/README.md) for inputs, regeneration stages and naming. All three commands recreate the starting chassis and intermediate assemblies from source. Release writes `baseline.zip`. The current build does not read the [historical archive](../v2/legacy/rev13/README.md).
+
 Append `--rev13` to select the historical v2 workflow. The drawings and guide actions currently produce historical B2 material only. The descriptions below apply to V1 and archived B2.
 
 # Mechanical builds

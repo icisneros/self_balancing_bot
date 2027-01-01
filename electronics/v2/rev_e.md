@@ -1,6 +1,6 @@
 # Rev E · Robot electronics for mechanical design
 
-[KiCad wiring](exports/electrical_schematics.pdf) · [Holder study](../../mechanical/v2/analysis/BatteryStudy.FCStd) · [Power calculation](power_budget.py)
+[KiCad wiring](exports/electrical_schematics.pdf) · [Battery installation](../../mechanical/v2/baseline/README.md) · [Power calculation](power_budget.py)
 
 Use this baseline for packaging. Nothing was ordered, soldered, flashed or powered. The controller, sensor stack, drive modules and radio are existing hardware. Rev C USB tests establish signal routing only. Portable remote power and firmware work are deferred.
 
@@ -8,7 +8,7 @@ Use this baseline for packaging. Nothing was ordered, soldered, flashed or power
 
 Design to **77 along Y × 38 along Z × 20 along X mm**, excluding connectors and cables. This combines the [Gens ace](https://genstattu.com/gens-ace-2s-1000mah-45c-lipo-battery-pack-with-deans-plug/) tolerance maxima (77 × 38 × 15), [BatterySpace](https://www.batteryspace.com/polymerli-ionbattery74v1500mah111wh2aratewithpcb.aspx) nominal thickness (65 × 37 × 20) and [NHX](https://nitrohobbies.com/2s1000-25xt60/?setCurrencyId=1) nominal body (65 × 33 × 13). Obtain actual wrapped dimensions before release.
 
-The [FreeCAD study script](../../mechanical/v2/scripts/battery_study.py) reads the released B2 Rev 13 assembly and writes only a separate study. It retains the hatch, front rail and four threading stations. The old 33 mm tall pack cannot represent the new limit. The study relieves the roof locally to Z 188, places the pack between Z 147.5 and 185.5 and adds end stops 78 mm apart. Use two 12 mm reusable straps through the existing **Y ±10** slots. On a centered 65 mm pack the outside strap edges are 16.5 mm inboard. The old ±30 positions overhang by 3.5 mm. Fit captured smooth end spacers for shorter bodies (nominally 6 mm per end for 65 mm, 2.5 mm for 72 mm). Keep leads clear of stops and straps. Check that straps snug down on thin packs without compressing the cells. Allow at least 118 mm around the largest rectangular body plus the actual strap routing and fastening overlap.
+The [holder generator](../../mechanical/v2/source/geometry/battery.py) modifies the predecessor crown in a temporary assembly. The [A1-E generator](../../mechanical/v2/source/generator/assembly.py) then raises the holder by 35 mm and shifts the optional protection reserve 3 mm rearward. In the final assembly the pack spans Z 182.5 to 220.5 mm and the local roof relief reaches Z 223. Use two 12 mm reusable straps through the existing **Y ±10** slots. On a centered 65 mm pack the outside strap edges are 16.5 mm inboard. The old ±30 positions overhang by 3.5 mm. Fit captured smooth end spacers for shorter bodies (nominally 6 mm per end for 65 mm, 2.5 mm for 72 mm). Keep leads clear of stops and straps. Check that straps snug down on thin packs without compressing the cells. Allow at least 118 mm around the largest rectangular body plus the actual strap routing and fastening overlap.
 
 Reserve the negative Y end of the crown for an insulated optional [BatterySpace PCM-S2A5B](https://www.batteryspace.com/protection-circuit-module-pcm-for-7-4v-li-ion-18650-18500-battery-packs-5a-limit-with-balance-function.aspx). Rotate the 32.5 × 16.5 × 1.85 mm board into **40 Z × 24 X × 10 Y mm** at Y −52 to −42. This volume represents the board, insulation and mounting allowance. Route the main connector and balance harness separately toward +Y. Keep the 106 × 13 passage clear of both strap edges. Verify real plug sweeps, including the 45 mm Gens ace balance lead, strain relief, hatch motion, retained spacer design, printed clearances, roof strength and full assembly before fabrication. The six solids pass pairwise volume checks and the bare pack clears a straight +X withdrawal with straps and hatch removed. The study excludes fasteners, loose leads and strap motion. It does not replace the production rebuild.
 
@@ -64,7 +64,7 @@ Keep the [existing rocker](https://www.amazon.com/dp/B01N2U8PK0) for geometry on
 
 ## Procurement and harness schedule
 
-Quantities are per robot. All new parts are unpurchased. Final lengths and mounting hardware depend on the [removable cover trial](../../mechanical/v2/components/ServiceBay/README.md#cover-disconnect-allocation). The trial splits existing nets across proposed detachable harnesses. Connector part numbers and contact assignments are pending verification.
+Quantities are per robot. All new parts are unpurchased. Check final lengths and mounting hardware against the [A1-E electronics bay](../../mechanical/v2/baseline/README.md#middle-chassis-review). The cover carries no wiring. The earlier cover disconnects are obsolete. Connector part numbers and contact assignments are pending verification.
 
 | Ref | Qty | Selection | Release condition |
 |---|---:|---|---|
@@ -79,7 +79,6 @@ Quantities are per robot. All new parts are unpurchased. Final lengths and mount
 | K64F solder leads | 1 pair | Flexible insulated red and black wire from U1, no plug | Verify VBUS, ground, current capacity, retention and J26 clearance |
 | C1 | 1 | Panasonic EEU-FR1C471, 470 µF 16 V | Positive at U5 VM, negative at local ground |
 | U1 input capacitor | 0 or 1 | Trial 33 µF 16 V local reservoir | Decide after routing and spike checks, fit locally if required |
-| Cover breaks | 2 mated pairs | Distinct keyed 6-way drive and 4-way logic | Confirm current, contact map, 32 mm service access and bend radius |
 | Harness | 1 set | Trial 18 AWG stranded copper trunk and U5 feed, 22 AWG U1 branch and 5 V distribution, existing motor leads, 26 AWG signal jumpers | Verify weakest lead, insulation, contacts, bend radius and fault clearing, including soldered taps |
 
 Use insulated splices and strain relief, with separate twisted motor pairs. Avoid loose jumpers on power paths. Verify shield terminal capacity before fitting C1. Keep unfused wire short and physically protected. Finalize mating details after the pack and switch are known.

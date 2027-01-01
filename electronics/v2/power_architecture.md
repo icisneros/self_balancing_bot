@@ -40,9 +40,9 @@ The owner removed the external pulse receiver and MOSFET in Rev C. No independen
 
 The [PCA9685](https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf) generates PWM independently. A wedged bus may prevent OFF writes. Resetting the K64F alone may leave PWM active. SW1 must stay accessible and rated to interrupt motor current. During Mac debug the logic can stay alive when VM is off. Clear old commands before restoring VM. Test recovery and residual energy on a secured fixture before free running.
 
-### Rev 13 packaging
+### A1-E packaging
 
-The [mechanical model](../../mechanical/v2/README.md) has a 105 × 82 tray base, a 105 × 84.5 overall tray projection and a 77 × 33 × 20 pack reference. The 106 × 13 crown passage has strap interference at the edges. These are model dimensions, not available clearances. Keep the rocker, separate hatch, tray withdrawal path and radio antenna clearance. Reserve roughly 187 mm² for U1 alone before mounting and wire clearance. Put F1 inline near J1, U1 near the switched split and C1 near the shield. Measure the FRDM stack, shield screw access, USB plug projection and restrained harness before changing the tray. No fit claim or CAD changes.
+The [electronics bay](../../mechanical/v2/baseline/README.md) mounts the boards directly to the spine. Keep the 106 × 13 mm crown passage clear and check strap overlap with the harness installed. Verify the USB plug, antenna clearance, shield screw access, vertical fuse leads and capacitor restraint with the actual parts. The [battery envelope](rev_e.md#battery-holder) excludes cables and connectors.
 
 ## Offline screening
 
