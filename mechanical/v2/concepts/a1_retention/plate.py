@@ -1,0 +1,57 @@
+from retain import *
+from PIL import Image,ImageDraw,ImageFont
+im=Image.new('RGB',(2060,1480),'white')
+d=ImageDraw.Draw(im)
+ink='#142e44';green='#087467'
+def label(x,y,msg,n=30,c=ink,bold=False):
+ f=ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial'+(' Bold' if bold else '')+'.ttf',n)
+ assert x+d.textlength(msg,font=f)<2058,msg
+ d.text((x,y),msg,font=f,fill=c,anchor='lt')
+def pic(groups,x,y,w,h,angle,scale,offset={}):
+ views.items=[views.mesh(shift(a,x=offset.get(g,0)),c) for g in groups for a,c in data[g]]
+ a=views.render(angle,0,scale)
+ a.thumbnail((w,h),Image.Resampling.LANCZOS)
+ im.paste(a,(x+(w-a.width)//2,y+(h-a.height)//2))
+d.rectangle((0,0,2060,135),ink)
+label(50,28,'A1-E    /    MECHANICAL FIT STUDY',24,'#79dbce',True)
+label(48,66,'Electronics retention and service access',49,'white',True)
+omit='Base Crown CrownBolts PackLimit PackBands Hatch PCMReserve Door U1PlugSpace Clamps Wire3 Wire4 Wire5 Wire6 Bends FuseLead PlugAllowance BendAllowance Plugs Housings'.split()
+label(52,178,'01    OPEN BAY',30,green,True)
+pic([g for g in data if g not in omit],22,235,960,1110,(1,.08,.055),10)
+label(52,1370,'K64F post locations remain provisional.',31)
+label(52,1417,'Short motor lead envelopes show the removal clearance.',27)
+d.line((1002,170,1002,1430),'#d2dce1',3)
+label(1050,178,'02    SPINE',29,green,True)
+label(1570,178,'03    INSIDE COVER',29,green,True)
+pic(['Spine'],1020,240,500,570,(1,-.55,.29),6)
+pic(['Door'],1540,240,500,570,(-1,.55,.29),6)
+label(1050,845,'Rear tie slots and saddles',27)
+label(1570,845,'Plain inner panel',27)
+d.line((1040,914,2008,914),'#d2dce1',3)
+label(1050,956,'04    HC-05 BRIDGE',29,green,True)
+pic(['HC05','RadioBridge','KeeperBolts','KeeperNuts'],1030,1015,580,429,(.72,-1,.19),17,{'KeeperBolts':41,'RadioBridge':19,'KeeperNuts':-8})
+label(1625,1090,'Two M3 × 12 screws',29,ink,True)
+label(1625,1140,'hold the printed bridge.',28)
+label(1625,1224,'The relieved left leg',28)
+label(1625,1267,'passes the motor leads',28)
+label(1625,1310,'as the bridge lifts out.',28)
+im.save('Retention.png');im.thumbnail((880,700));im.save('/tmp/retcheck.png')
+im=Image.new('RGB',(1800,970),'white')
+d=ImageDraw.Draw(im)
+d.rectangle((0,0,1800,110),ink)
+label(45,32,'U1    /    Pololu S7V8F5     •     Installed orientation',46,'white',True)
+label(58,150,'01    FRONT VIEW',29,green,True)
+label(660,150,'02    RETAINED',29,green,True)
+label(1260,150,'03    BRIDGE REMOVED',29,green,True)
+pic(['Regulator'],36,286,536,580,(1,0,0),56)
+for i,n in enumerate(['SHDN','VIN','GND','VOUT']):
+ x=170+89*i
+ d.line((x,256,x,318),ink,2)
+ label(x-30,218,n,21,ink,True)
+data['Seat']=[(back.common(b(-23,30,111,12,21,26)),'345776')]
+pic(['Seat','Regulator','BuckBridge','BuckTie'],600,212,570,660,(1,-.44,.32),38)
+pic(['Seat','Regulator','BuckBridge'],1200,212,570,660,(1,-.8,.35),38,{'BuckBridge':12})
+label(57,905,'Header projects toward the door',27)
+label(635,905,'3 mm tie over the bridge',27)
+label(1230,905,'Feet seat against the spine',27)
+im.save('U1.png');im.thumbnail((900,550));im.save('/tmp/u1rev/check.png')

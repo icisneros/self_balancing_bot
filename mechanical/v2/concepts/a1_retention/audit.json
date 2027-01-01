@@ -1,0 +1,11 @@
+{
+  "nominal_mm": {
+    "bridge_wall": 0.6499999999999986,
+    "washer_land": 0.2125033828979253,
+    "head_terminal": 0.42999999999999794,
+    "bridge_U1": 0.16000000000000014,
+    "bridge_leads": 0.801444527295363
+  },
+  "solid_pairs": 797,
+  "overlaps": []
+}
