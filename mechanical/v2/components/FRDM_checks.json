@@ -1,0 +1,65 @@
+{
+  "objects": 63,
+  "body_mm": [
+    82.55,
+    53.34,
+    31.895
+  ],
+  "jack_overlap_xy_mm": 4.92,
+  "jack_gap_mm": 1.9,
+  "overlap_mm3": {
+    "bare": {
+      "RigidTray": 0.0,
+      "SeatedCover": 6.692,
+      "Frame": 0.0
+    },
+    "straight": {
+      "RigidTray": 0.0,
+      "SeatedCover": 29.207,
+      "Frame": 0.0
+    },
+    "USB_and_reset": {
+      "RigidTray": 0.0,
+      "SeatedCover": 0.0,
+      "Frame": 383.0
+    }
+  },
+  "recessed_excluding_feet_mm3": {
+    "RigidTray": 0.0,
+    "SeatedCover": 0.0,
+    "Frame": 0.0
+  },
+  "feet_pockets_required_mm3": {
+    "RigidTray": 308.31,
+    "SeatedCover": 0.0,
+    "Frame": 0.0
+  },
+  "side_exit_cover_mm3": 117.846,
+  "minimum_smooth_inner_x_mm": 22.815,
+  "bare_bounds_mm": [
+    94.5,
+    53.34,
+    31.895
+  ],
+  "straight_depth_mm": 49.815,
+  "trial_mm3": {
+    "stack": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "adapters": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "J22": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "cover_gap_mm": 1.0,
+  "tray_gap_mm": 0.5,
+  "J22_vs_stack_mm3": 0.0
+}

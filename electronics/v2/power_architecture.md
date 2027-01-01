@@ -4,9 +4,9 @@ Evaluate a standard 2S LiPo with the existing Adafruit V2.3 shield and both Polo
 
 [Adafruit](https://learn.adafruit.com/adafruit-motor-shield-v2-for-arduino/powering-motors) specifies 5–12 V and 1.2 A per motor. At [4.2 V per cell](https://learn.adafruit.com/adabox001/lithium-polymer-battery), 2S reaches 8.4 V and 3S reaches 12.6 V. Exclude direct 3S on this shield. [Pololu 3264](https://www.pololu.com/product/3264/specs) lists 1.1 A extrapolated stall current at 12 V. Linear scaling estimates 0.77 A at 8.4 V. Reversal current and driver heating still need measurement. Avoid deliberate stalls.
 
-## Rev D layout
+## Rev E layout
 
-See [Rev D](rev_d.md) for the load envelope, harness and validation sequence.
+See [Rev E](rev_e.md) for the load envelope, harness and validation sequence.
 
 - Place a fuse close to pack positive and use a DC-rated master disconnect and per-cell low-voltage protection. Size protection after measuring currents and checking wire and connector ratings.
 - Use the path BT1 → J1 → F1 → SW1 → VM. Branch to shield U5 and regulator U1 in parallel. F1 is on the robot side immediately after the XT60 so the bought pack remains intact. Protect the unfused length. Keep VIN jumper off. Check braking transients and local decoupling before reversal tests.
@@ -30,7 +30,7 @@ Page 36 of the original notes places the [S18V20AHV](https://www.pololu.com/prod
 
 The [FRDM-K64F user guide, section on power](https://www.mouser.com/catalog/specsheets/NXP_01112019_FRDM-K64F.pdf#page=5) describes diode-isolated VIN (J3-16, 5–9 V) and USB sources for the onboard 3.3 V regulator. J3-10 (orange J9-5) is P5V_USB. VIN alone does not guarantee regulated 5 V there. The owner's photo indicates E3. The [available D1 drawing, sheet 4](https://dl.btc.pl/kamami_wa/frdm_k64f_sch.pdf#page=4) is supporting context only. Verify E3 assembly and unloaded voltages before deployment.
 
-Use U1 for J22 and the peripherals. Keep J21 open and J9-5 unused. Reserve J26 for external programming with SW1 off after verifying isolation. See [power modes](rev_d.md#programming-access-and-power).
+Solder the U1 output to the verified J22 VBUS net and PCB ground. Block J22 and keep peripheral feeds on U1. Keep J21 open and J9-5 unused. Reserve J26 for external programming with SW1 off after verifying isolation. See [power modes](rev_e.md#programming-access-and-power).
 
 ### Shutdown and battery monitoring
 

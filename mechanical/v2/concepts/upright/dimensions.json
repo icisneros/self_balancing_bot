@@ -1,0 +1,32 @@
+{
+  "1": {
+    "envelope": [
+      173.7,
+      74.0,
+      281.0
+    ],
+    "jumper_max_x": 32.596,
+    "jumper_to_inner_field": 3.404,
+    "valid_groups": 13
+  },
+  "2": {
+    "envelope": [
+      173.7,
+      70.0,
+      303.0
+    ],
+    "jumper_max_x": 28.346,
+    "jumper_to_inner_field": 3.654,
+    "valid_groups": 13
+  },
+  "3": {
+    "envelope": [
+      173.7,
+      70.0,
+      305.0
+    ],
+    "jumper_max_x": 28.346,
+    "jumper_to_inner_field": 3.654,
+    "valid_groups": 13
+  }
+}

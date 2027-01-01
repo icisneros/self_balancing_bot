@@ -6,9 +6,23 @@ The selected prototype has independent front covers for electronics and battery 
 
 ![Closed and open chassis](documentation/B2_Rev13.png)
 
+## Removable cover and carrier-free wiring
+
+[Latest service study](components/ServiceBay/README.md) · [Closed](components/ServiceBay/Closed.FCStd) · [Open](components/ServiceBay/Open32.FCStd). Use two shield posts and the printed lip. The separate radio keeper, fixed power hardware and removable harness replace the earlier placement-only trial.
+
+## Earlier direct chassis mounts · Rev E
+
+[Motor shield placement and standoff checks](components/NoCarrier.md) · [FreeCAD study](components/NoCarrier.FCStd). This version removes both carriers and the internal power plug. It retains external J26 access. Fastener fit remains open.
+
+## Earlier controller stack study
+
+[Direct rear mounting and USB clearances](components/FRDM_Rear.md) · [Open the prior fit study](components/FRDM_Rear.FCStd). This trial removes the rubber feet and full tray, with right-angle adapters and a small radio carrier.
+
+[FRDM-K64F and AGM01](components/FRDM.md) · [FreeCAD stack](components/FRDM_Stack.FCStd) · [Tray and cover trial](components/FRDM_Fit.FCStd). This preliminary fit study preserves Rev 13 and uses estimated stack dimensions.
+
 ## Separate Rev D electronics packaging study
 
-[Open the holder study](analysis/BatteryStudy.FCStd) · [Rebuild script](scripts/battery_study.py) · [Sizing and test limits](../../electronics/v2/rev_d.md#battery-holder). The study uses two inner straps, end stops, a taller pack and a separate protection reserve. Retain external rocker and OpenSDA access in the next tray design. Released B2 files and assembly instructions below remain Rev 13.
+[Open the holder study](analysis/BatteryStudy.FCStd) · [Rebuild script](scripts/battery_study.py) · [Sizing and test limits](../../electronics/v2/rev_e.md#battery-holder). The study uses two inner straps, end stops, a taller pack and a separate protection reserve. Retain external rocker and OpenSDA access in the next tray design. Released B2 files and assembly instructions below remain Rev 13.
 
 ## Changes in Rev 13
 

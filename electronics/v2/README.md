@@ -1,6 +1,6 @@
-# Self-balancing robot · V2 electrical design · Rev D
+# Self-balancing robot · V2 electrical design · Rev E
 
-[Rev D decisions, load calculations, procurement and acceptance checks](rev_d.md)
+[Rev E decisions, load calculations, procurement and acceptance checks](rev_e.md)
 
 [Open the KiCad 10 project](self_balancing_bot_v2.kicad_pro) or [read the six-sheet PDF](exports/electrical_schematics.pdf). Keep the local symbol library and sym-lib-table with the project. Edit the KiCad files directly. This is a module wiring design. Symbol pin numbers are internal identifiers. Follow the printed pin names and orange AGM01 header numbers. No footprints are assigned.
 
@@ -9,7 +9,7 @@
 | Sheet | Scope and evidence |
 |---|---|
 | [01 Overview](self_balancing_bot_v2.kicad_sch) | Open a child sheet to trace its wiring. Arrow labels cross sheet boundaries. |
-| [02 Power](power_distribution.kicad_sch) | 2S pack, XT60, axial fuse and rocker feeding VM and a 5 V regulator. Confirm pack protection. U1 supplies K64 USB J22 and peripherals. Reserve J26 for flashing. |
+| [02 Power](power_distribution.kicad_sch) | 2S pack, XT60, axial fuse and rocker feeding VM and a 5 V regulator. Confirm pack protection. U1 feeds peripherals and soldered K64 USB VBUS and ground pads. Block J22. Reserve J26 for flashing. |
 | [03 Control](control_electronics.kicad_sch) | FRDM-K64F and AGM01 replace the RedBoard and MPU6050. The external IMU and shield use separate controllers. UART3 receives joystick data. |
 | [04 Drive](motor_drive.kicad_sch) | Shield logic verified at 0x60. M1 left and M2 right follow V1 conventions. Confirm mounting and lead polarity. |
 | [05 Encoders](encoder_inputs.kicad_sch) | Four direct GPIO inputs passed the delayed-power hand test. Shared startup and powered operation remain open. |
@@ -19,8 +19,8 @@ See the [session handover](HANDOVER.md) and [battery comparison](battery_options
 
 ## Build boundaries
 
-- For USB work leave sheet 02, the motor supply and all four winding leads disconnected. Keep VIN open and power the standalone shield's header marked 5V from J9-4 at 3.3 V. J9-5 was the historical USB peripheral supply. Leave it open in Rev D.
-- Flash at J26 with SW1 off only after [isolation checks](rev_d.md#physical-validation-remaining). Leave J21 open. A K64F reset may leave the shield driving. SW1 removes VM manually.
+- For USB work leave sheet 02, the motor supply and all four winding leads disconnected. Keep VIN open and power the standalone shield's header marked 5V from J9-4 at 3.3 V. J9-5 was the historical USB peripheral supply. Leave it open in Rev E.
+- Flash at J26 with SW1 off only after [isolation checks](rev_e.md#physical-validation-remaining). Leave J21 open. A K64F reset may leave the shield driving. SW1 removes VM manually.
 
 - Select protection, wiring and power components after reviewing [power assumptions](power_architecture.md) and [inventory](inventory.md). Verify motor currents, voltage excursions, regulator headroom, shutdown and encoder integrity under PWM before releasing a harness. A clean ERC checks connectivity only.
 - The [Adafruit supply guidance](https://learn.adafruit.com/adafruit-motor-shield-v2-for-arduino/powering-motors) and [Pololu lead assignments](https://www.pololu.com/product/3264) inform the drive sheet. Keep the original 3S pack disconnected.

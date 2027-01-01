@@ -1,13 +1,13 @@
 # V2 hardware inventory
 
-[Rev D procurement schedule and conditions](rev_d.md#procurement-and-harness-schedule) supersede earlier planning notes below. No new components, battery or bench equipment acquired.
+[Rev E procurement schedule and conditions](rev_e.md#procurement-and-harness-schedule) supersede earlier planning notes below. No new components, battery or bench equipment acquired.
 
 ## Running purchase list
 
 | Item | Quantity | Status | Checks before ordering |
 |---|---|---|---|
 | Robot propulsion battery | 1 | Replacement recommended, selection pending | Confirm driver voltage range, full-charge voltage, current, protection, connector polarity, size and mass. [2S choices](battery_options.md). Use the combined 77 × 38 × 20 mm envelope. Confirm cell protection. |
-| Pololu S7V8F5 #2123 and power-only micro-USB pigtail | 1 each | J22 K64 USB only | Check connector sweep, load, spikes and standalone boot. |
+| Pololu S7V8F5 #2123 and solder leads | 1 regulator + wire pair | J22 VBUS net and PCB ground | Check pad identity, strain relief, load, spikes and standalone boot. |
 | Littelfuse 0251003.MXL axial | 1 plus spare | 3 A provisional | Check inrush, wire limits, DC interrupt rating and fuse curve. |
 | Panasonic EEU-FR1C471 | 1 | 470 µF 16 V trial | Verify space at shield terminals, polarity and braking transients. |
 | LiPo balance charger with cell display, adjustable current and storage mode | 0 to buy | Owned, availability unconfirmed | Original parts list row 60 mentions an [Accucell S60](https://www.hobbyking.com/en_us/accuell-s60-ac-charger-us-plug.html). Verify pack chemistry, cell count, main and balance leads. |
@@ -19,7 +19,7 @@ The 3.3 V rating belongs to the Pro Mini logic rail. A standard [1S LiPo](https:
 
 The owner measured 11.66 V at the output of the circa-2018 Turnigy 3S 1000 mAh 20C pack. The owner reports no visible swelling, leaks or damage. Individual cell voltages, usable capacity and load response are unknown. Recommend retiring it from propulsion duty and keeping it disconnected. No charging or load test performed.
 
-For V2, retain the motors. The [Adafruit shield](https://learn.adafruit.com/adafruit-motor-shield-v2-for-arduino/powering-motors) has a 12 V published upper limit. A full standard 3S LiPo reaches 12.6 V. Rev D feeds both U5 and U1 from the fused rocker output. Verify recovery at the lowest intended pack voltage. Plan fused, DC-switched distribution, cell-level undervoltage protection and a separate regulated logic branch. Use a secured, current-limited bench setup before battery trials.
+For V2, retain the motors. The [Adafruit shield](https://learn.adafruit.com/adafruit-motor-shield-v2-for-arduino/powering-motors) has a 12 V published upper limit. A full standard 3S LiPo reaches 12.6 V. Rev E feeds both U5 and U1 from the fused rocker output. Verify recovery at the lowest intended pack voltage. Plan fused, DC-switched distribution, cell-level undervoltage protection and a separate regulated logic branch. Use a secured, current-limited bench setup before battery trials.
 
 No adjustable DC supply, buck converter or other regulator is on hand. See the [V2 power plan](power_architecture.md) for the 2S selection and bench sequence.
 

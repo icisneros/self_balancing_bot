@@ -1247,7 +1247,7 @@
 			(pin passive line
 				(at -35.56 38.1 0)
 				(length 5.08)
-				(name "J22___VBUS"
+				(name "J22_VBUS_solder"
 					(effects
 						(font
 							(size 1.32 1.32)
@@ -1391,7 +1391,7 @@
 			(pin passive line
 				(at -35.56 -35.56 0)
 				(length 5.08)
-				(name "J22___GND"
+				(name "PCB_GND_solder"
 					(effects
 						(font
 							(size 1.32 1.32)

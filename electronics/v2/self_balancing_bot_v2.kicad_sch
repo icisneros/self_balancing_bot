@@ -6,7 +6,7 @@
 	(paper "A4")
 	(title_block
 		(title "System overview")
-		(rev "D  /  V2")
+		(rev "E  /  V2")
 		(company "Self-balancing bot   /   V2 design review")
 		(comment 1 "Module wiring   |   Motor power pending qualification")
 	)
@@ -146,7 +146,7 @@
 		)
 		(uuid "6a42ab10-fd6a-4156-b7dc-7e49f84a302a")
 	)
-	(text "Self-balancing robot   /   V2   •   Revision D      |      USB bench wiring and proposed 2S propulsion system"
+	(text "Self-balancing robot   /   V2   •   Revision E      |      USB bench wiring and proposed 2S propulsion system"
 		(exclude_from_sim no)
 		(at 19.05 27.94 0)
 		(effects

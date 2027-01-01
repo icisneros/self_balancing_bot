@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw,ImageFont
 import sys
 out=Path(__file__).resolve().parents[1]/'assembly'
-def render(direction,mode):
+def render(direction,mode,scale=4.22):
     assert mode==0
     models=[(m,c) for _,_,m,c in items]
     view=np.array(direction,float)
@@ -16,7 +16,6 @@ def render(direction,mode):
     parts=[m@axes for m,c in models]
     points=np.concatenate(parts).reshape(-1,3)
     origin=points.min(axis=0)
-    scale=4.22
     w,h=np.ceil(np.ptp(points,axis=0)[:2]*scale).astype(int)+5
     depth=np.full((h,w),-np.inf)
     rgb=np.full((h,w,3),255,np.uint8)
