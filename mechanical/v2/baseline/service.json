@@ -1,5 +1,5 @@
 {
-  "solid_pairs": 2402,
+  "solid_pairs": 2542,
   "interferences": [],
   "nominal_mm": {
     "VM_exit_to_C1_mount": 4.046999999999989,
@@ -9,6 +9,13 @@
     "fuse_crown": 6.000000000000085,
     "radio_bends_U1": 2.8719996767130347,
     "U1_switch": 2.201984386865624,
-    "jack_lateral": 1.5080099999999987
+    "jack_lateral": 1.5080099999999987,
+    "tub_and_plates_floor_-60_deg": 9.8756,
+    "tub_and_plates_floor_-45_deg": 10.8579,
+    "tub_and_plates_floor_-30_deg": 12.8038,
+    "tub_and_plates_floor_+0_deg": 19.0,
+    "tub_and_plates_floor_+30_deg": 12.8038,
+    "tub_and_plates_floor_+45_deg": 10.8579,
+    "tub_and_plates_floor_+60_deg": 9.8756
   }
 }

@@ -15,6 +15,26 @@ def check(tag,a,g,seq=None):
 def probe(name,a,exclude=()):
  for h in data:
   if h not in exclude:check(name,a,h)
+# Components within Base are invisible to the cross-group loop below.
+tub=data['Base'][16][0]
+check('motor tub',tub,'Base',data['Base'][:16]+data['Base'][17:])
+for plate,index,sign in ((7,1,1),(6,4,-1)):
+ side=data['Base'][plate][0]
+ check('motor plate',side,'Base',data['Base'][:plate]+data['Base'][plate+1:])
+ drive=C([data['Base'][index][0],side])
+ for dy in (1,5,10,15,20,30,40,55,65,75):
+  check('motor insertion',shift(drive,y=sign*dy),'Base',data['Base'][16:17])
+# Lower the socket inboard of the gusset, then slide it onto the nut.
+for sign in (-1,1):
+ for x in (bucket.AXLE_X-16,bucket.AXLE_X+16):
+  drop=b(x-4,38.5 if sign>0 else -50.5,16,8,12,45)
+  slide=Part.makeCylinder(4,24,V(x,sign*38.5,16),Y*sign)
+  for tool in (drop,slide):
+   check('plate socket',tool,'Base',[data['Base'][i] for i in (1,4,6,7,16,17)])
+# The cap drops vertically on the wheel centerline.
+for dz in (1,5,10,15,*range(18,28),30,35,40,48):
+ check('retainer insertion',shift(data['Base'][17][0],z=dz),'Base',
+       [data['Base'][i] for i in (1,4,16)])
 print('VM leads, terminal tools and tie threading',flush=True)
 leads=[]
 for y in (-4.167,-.667):
@@ -38,7 +58,7 @@ for y in (-61.5,61.5):
  for z in (61,177-rev.DROP):
   probe('lid driver',shaft(18.31,y,z,3,43))
   probe('lid nut',b(4.75,y-3.5 if y>0 else y-23.5,z-3.5,2.65,27,7),('Clamps',))
- for z,x in [(45,-2.19),(196-rev.DROP,-2.69)]:
+ for z,x in [(45,-2.19+bucket.JOINT_SHIFT),(196-rev.DROP,-2.69)]:
   probe('seam driver',shaft(x,y,z,3,45),('Door','Clamps','Hatch'))
 for dx in (.3,1,3,5,10,16,25):
  probe('lid '+str(dx),shift(panel,x=dx),('Door','Clamps'))
@@ -62,6 +82,21 @@ metrics.update(AGM01_port=port.distToShape(data['AGM01'][4][0])[0],
                radio_bends_U1=compound('BendAllowance').distToShape(compound('Regulator'))[0],
                U1_switch=compound('U1PlugSpace').distToShape(compound('Switch'))[0],
                jack_lateral=compound('Controller').optimalBoundingBox(False).YMin-rev.RJ_LIMIT)
+# Compare the lower assembly with the seed at equal tilt about the wheel axle.
+# Include the end plates, which can now be closer to the floor than the tub.
+def ground_gap(s,angle):
+ t=s.copy()
+ t.rotate(V(),Y,angle)
+ return 35+t.optimalBoundingBox(False).ZMin
+
+lower=installed(C([data['Base'][i][0] for i in (6,7,16)]))
+centered_tub=installed(tub)
+for angle in range(-60,61,5):
+ gap=ground_gap(lower,angle)
+ assert abs(gap-ground_gap(centered_tub,-angle))<.001
+ assert gap>=ground_gap(item('Base',16),angle)-1e-5
+ if angle in (-60,-45,-30,0,30,45,60):
+  metrics['tub_and_plates_floor_%+d_deg'%angle]=round(gap,4)
 assert abs(compound('Crown').optimalBoundingBox(False).ZMax-(246-rev.DROP))<1e-4
 assert abs(bounds('FuseSleeve').ZLength-22)<1e-5
 print(n,metrics,bad,flush=True)

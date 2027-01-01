@@ -46,7 +46,8 @@ def main():
         import runpy
         runpy.run_path(str(source/'source/build.py'))['build'](source,result,args.action,fc)
         return
-    if not first:
+    current_drawings = not first and not args.rev13 and args.action == 'drawings'
+    if not first and not current_drawings:
         source = source/'legacy/rev13'
         print('Historical B2 Rev 13 output. See v2/baseline for A1-E.',flush=True)
     if args.action not in ('verify','guide'):
@@ -58,10 +59,11 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         work = tmp/version
-        scripts = work/'scripts'
+        script_dir = 'source/drawing' if current_drawings else 'scripts'
+        scripts = work/script_dir
         common = tmp/'common'
-        shutil.copytree(source/'scripts', scripts, ignore=IGNORE)
-        if not first:
+        shutil.copytree(source/script_dir, scripts, ignore=IGNORE)
+        if not first and not current_drawings:
             # Archived scripts import the shared chassis generator as rebuild.
             shutil.copy2(ROOT/'v2/source/geometry/chassis.py', scripts/'rebuild.py')
         shutil.copytree(ROOT/'common',common,ignore=IGNORE)
@@ -107,6 +109,9 @@ def main():
                 run('rebuild')
                 if (source/full).exists():
                     run('compare',source/full,work/full)
+        elif current_drawings:
+            for name in ('assembly.FCStd', 'printed_parts.FCStd'):
+                shutil.copy2(source/'baseline'/name, work/name)
         else:
             for folder in (['assembly','parts','reference'] if first else ['assembly']):
                 for file in (source/folder).glob('*.FCStd'):
@@ -151,7 +156,8 @@ def main():
         if args.action!='verify':
             geometry = tmp/'geometry.json'
             drawings = result/'drawings'
-            run('drawing_geometry',*([geometry] if first else [work/full,geometry]))
+            model = work if current_drawings else work/full
+            run('drawing_geometry',*([geometry] if first else [model,geometry]))
             run('drawings',geometry,drawings)
             run('drawing_book',drawings)
             book = tag+'_Drawings.FCStd'

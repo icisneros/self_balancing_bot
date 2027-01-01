@@ -1,45 +1,45 @@
 {
-  "prints/01_motor_tub.stl": {
+  "../stl_files/01_motor_tub.stl": {
     "size_mm": [
       48.0,
       136.0,
       67.0
     ],
-    "volume_mm3": 77268.336,
-    "volume_error_percent": 0.00649,
+    "volume_mm3": 77172.961,
+    "volume_error_percent": 0.00762,
     "passed": true
   },
-  "prints/02_left_motor_plate.stl": {
+  "../stl_files/02_left_motor_plate.stl": {
     "size_mm": [
-      44.0,
-      37.0,
+      45.0,
+      36.5,
       2.5
     ],
-    "volume_mm3": 3772.137,
-    "volume_error_percent": 0.00726,
+    "volume_mm3": 3691.84,
+    "volume_error_percent": 0.00324,
     "passed": true
   },
-  "prints/03_right_motor_plate.stl": {
+  "../stl_files/03_right_motor_plate.stl": {
     "size_mm": [
-      44.0,
-      37.0,
+      45.0,
+      36.5,
       2.5
     ],
-    "volume_mm3": 3772.141,
-    "volume_error_percent": 0.00738,
+    "volume_mm3": 3691.844,
+    "volume_error_percent": 0.00312,
     "passed": true
   },
-  "prints/04_middle_frame.stl": {
+  "../stl_files/04_middle_frame.stl": {
     "size_mm": [
       153.0,
       136.0,
       34.0
     ],
-    "volume_mm3": 140303.656,
-    "volume_error_percent": 0.00179,
+    "volume_mm3": 139586.734,
+    "volume_error_percent": 0.00211,
     "passed": true
   },
-  "prints/05_middle_cover.stl": {
+  "../stl_files/05_middle_cover.stl": {
     "size_mm": [
       138.4,
       136.0,
@@ -49,7 +49,7 @@
     "volume_error_percent": 0.00875,
     "passed": true
   },
-  "prints/06_regulator_bridge.stl": {
+  "../stl_files/06_regulator_bridge.stl": {
     "size_mm": [
       5.0,
       14.6,
@@ -59,7 +59,7 @@
     "volume_error_percent": 0.0,
     "passed": true
   },
-  "prints/07_rocker_keeper.stl": {
+  "../stl_files/07_rocker_keeper.stl": {
     "size_mm": [
       17.6,
       42.8,
@@ -69,7 +69,7 @@
     "volume_error_percent": 0.00133,
     "passed": true
   },
-  "prints/08_bluetooth_bridge.stl": {
+  "../stl_files/08_bluetooth_bridge.stl": {
     "size_mm": [
       21.72,
       31.27,
@@ -79,7 +79,7 @@
     "volume_error_percent": 0.0076,
     "passed": true
   },
-  "prints/09_battery_crown.stl": {
+  "../stl_files/09_battery_crown.stl": {
     "size_mm": [
       58.0,
       136.0,
@@ -89,7 +89,7 @@
     "volume_error_percent": 0.02237,
     "passed": true
   },
-  "prints/10_battery_hatch.stl": {
+  "../stl_files/10_battery_hatch.stl": {
     "size_mm": [
       39.4,
       136.0,
@@ -99,7 +99,7 @@
     "volume_error_percent": 0.00457,
     "passed": true
   },
-  "prints/11_motor_retainer.stl": {
+  "../stl_files/11_motor_retainer.stl": {
     "size_mm": [
       41.2,
       58.0,

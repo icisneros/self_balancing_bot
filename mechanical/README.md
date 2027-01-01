@@ -3,7 +3,7 @@
 | Design | Start here | CAD | A3 drawings |
 |---|---|---|---|
 | V1 | [Reconstruction](v1/README.md) · [Known collisions](v1/verification.md) | [Full assembly](v1/assembly/V1_Full.FCStd) | [9 sheets](v1/drawings/V1_Engineering.pdf) |
-| V2 | [A1-E baseline](v2/README.md) · [Print set and build notes](v2/baseline/README.md) · [Bench log](v2/prototypes/README.md) | [Complete assembly](v2/baseline/assembly.FCStd) · [Middle STEP](v2/baseline/middle_module.step) | [CAD overview](v2/baseline/assembly_overview.png) |
+| V2 | [A1-E baseline](v2/README.md) · [Print set and build notes](v2/baseline/README.md) · [Bench log](v2/prototypes/README.md) | [Complete assembly](v2/baseline/assembly.FCStd) · [Middle STEP](v2/baseline/middle_module.step) | [13 sheets](v2/drawings/V2_Engineering.pdf) |
 
 V1 preserves the original motor nut interference. V2 is a prototype pending physical tests.
 

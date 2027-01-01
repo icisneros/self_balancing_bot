@@ -6,7 +6,8 @@ Use the [assembly notes](../baseline/README.md) for dimensions, fasteners and in
 
 | Decision | Reason and consequence |
 |---|---|
-| Mount the boards on one upright spine | The horizontal layouts required a 212 × 138 mm footprint or stacked shelves. The upright layout preserves the motor tub and gives front access to each board. The complete robot is 173.7 × 70 × 270 mm. |
+| Center the entire bucket on the axle | Issue 04 moves the upper assembly 2 mm rearward. The 48 mm deep shell now meets straight bucket walls at X = ±24. Matching centered tongues and frame sockets replace the offset joint. The internal retainer drops straight down. Recheck the balance point on the physical robot. |
+| Mount the boards on one upright spine | The horizontal layouts required a 212 × 138 mm footprint or stacked shelves. The upright layout preserves the motor mounting pattern and gives front access to each board. The complete robot is 173.7 × 70 × 270 mm. |
 | Keep the cover free of wiring | The old tray and wired cover needed room to move the harness during removal. The current door comes off independently. The proposed pair of cover connectors and the old 32 mm service position no longer set harness lengths. |
 | Keep Ethernet and use J26 | A side pocket accommodates the installed jack without board modification. J22 stays blocked. Check the real J26 overmold against the side wall. |
 | Rotate the motor shield 180° | VM faces up and the motor leads exit toward the radio. Three posts replace the two-post lip. Remove the unused servo headers and inspect the nearby pads before seating the hardware. |

@@ -4,7 +4,7 @@ From mechanical/ run `python3 common/build.py v2 verify` to check the saved A1-E
 
 See the [source guide](../v2/source/README.md) for inputs, regeneration stages and naming. All three commands recreate the starting chassis and intermediate assemblies from source. Release writes `baseline.zip`. The current build does not read the [historical archive](../v2/legacy/rev13/README.md).
 
-Append `--rev13` to select the historical v2 workflow. The drawings and guide actions currently produce historical B2 material only. The descriptions below apply to V1 and archived B2.
+Append `--rev13` to select the historical v2 workflow. The guide action still produces historical B2 material. Run `python3 common/build.py v2 drawings` for the [A1-E sheets](../v2/drawings/V2_Engineering.pdf) using the drawing dependencies below. The drawing command reads the saved CAD independently of rebuild. The A1-E ZIP contains sibling `baseline/` and `stl_files/` folders. The descriptions below apply to V1 and archived B2.
 
 # Mechanical builds
 

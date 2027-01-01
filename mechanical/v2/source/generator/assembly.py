@@ -28,6 +28,16 @@ def bounds(g):return compound(g).BoundBox
 spine=item('Spine')
 door=union([a for a,c in orig['Door']])
 boss=[];cuts=[]
+import bucket
+data['Base']=orig['Base'].copy()
+for i,shape in [(16,bucket.housing(item('Base',16))),(6,bucket.plate(-1)),(7,bucket.plate(1))]:
+ data['Base'][i]=(shape,orig['Base'][i][1])
+# Keep board, harness and tool calculations in their original construction
+# coordinates. The drive axis coincides with the shell mid-plane.
+data['Base']=[(shift(s,x=bucket.JOINT_SHIFT if 8<=i<16 else bucket.AXLE_X),color)
+              for i,(s,color) in enumerate(data['Base'])]
+def installed(shape):
+ return shift(shape,x=-bucket.AXLE_X)
 import compact as rev
 spine,door=rev.shell(spine,door,data,shift)
 remove('Spine','Door','Blank','Posts','Servo','Screws','Radio','Fuse','VMcapacitor','Regulator','Crown')
@@ -164,7 +174,7 @@ for g in ('CrownBolts','Crown','Hatch','PackLimit','PackBands','PCMReserve'):
  data[g]=[(shift(t,z=-rev.DROP),c) for t,c in data[g]]
 # Rear ribs already support the pack. Leave the relief behind each strap open.
 print('construct Frame',flush=True)
-back=spine.fuse(boss).cut(C(cuts)).removeSplitter()
+back=bucket.centered_joint(spine.fuse(boss).cut(C(cuts)).removeSplitter())
 panel=door.removeSplitter()
 add('Spine',back,'284861');add('Door',panel,cyan)
 for g in ('Spine','Door','RadioBridge','BuckBridge'):

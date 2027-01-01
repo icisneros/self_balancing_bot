@@ -1,6 +1,6 @@
 # A1-E · V2 mechanical baseline
 
-[Robot](assembly.FCStd) · [Printable CAD](printed_parts.FCStd) · [Middle STEP](middle_module.step) · [11 print files](prints/) · [Fit samples](samples/)
+[Robot](assembly.FCStd) · [Printable CAD](printed_parts.FCStd) · [Middle STEP](middle_module.step) · [11 print files](../stl_files/) · [Fit samples](samples/)
 
 [Front view of the electronics bay](open_bay.png)
 
@@ -10,9 +10,25 @@
 
 This is the design reference for prototyping. Physical fit, shock retention, balance, electrical operation and manufacturing tolerances remain open. The B2 Rev 13 guide, print files and drawing sheets use different parts and datums.
 
+## Motor bucket · drawing issue 04
+
+Use [01 motor tub](../stl_files/01_motor_tub.stl) and [04 middle frame](../stl_files/04_middle_frame.stl) from issue 04 together. The lower frame sockets now match the centered tongues. Reuse the issue 03 plates, [11 retainer](../stl_files/11_motor_retainer.stl) and hardware. [Compare the side profiles](../documentation/motor_bucket_fit.png).
+
+The bucket is symmetric about X = 0 through the axle, encoder openings, braces and tongues. The 3 mm walls stay at X = ±24 from the lower curves to the top rim. The width increases from 130 to 136 mm along Y above the plates. Both R10 floor curves meet the bottom at Z = −16. Each plate follows the bottom and sides with a 1.5 mm inset and R8.5 lower corners.
+
+The middle shell and crown sit 2 mm farther back relative to the axle than in issue 03. Check balance again with the assembled hardware. The lower joint uses the same fasteners. Each tongue is 5.5 mm thick with a 5.8 mm slot in the frame. Check the fit after printing.
+
+With nominal Ø70 wheels on level ground, clearance under the tub and plates is 19 mm upright, 12.80 mm at ±30°, 10.86 mm at ±45° and 9.88 mm at ±60°. Inspect the curved undersides and the encoder openings in the slicer. Check plate seating, tool access, bracket travel and wheel clearance on the print.
+
+### Drive installation
+
+1. Slide four M3 nuts outward from the center into the internal saddle slots. Attach each motor to its plate with two M3 × 8 screws. The two outer holes and encoder connector face up.
+2. Slide each drive in through its own end, with 02 on +Y and 03 on −Y. Secure each plate with two M3 × 12 screws and two internal nuts. Lower the socket inside the gusset and slide it toward the plate. Check the encoder connectors before fitting 11.
+3. Lower 11 straight down through the open top, centered over the axle. Seat both arches and start all four M3 × 12 screws from above. Check that no wires are trapped before tightening evenly.
+
 ## Compact revision
 
-The compact frame and cover shorten the middle module by 11 mm. Use 04 and 05 together. The motor bucket and crown parts are unchanged. The rocker and upper lid hardware sit 11 mm lower. The upper seam now sits at Z 177. The 106 × 13 cable passage includes a 7 mm approach below that seam. A 12 mm reduction would cross the AGM01 PCB by 0.34 mm. The chosen cut leaves 0.66 mm to the reserved approach.
+The compact frame and cover shorten the middle module by 11 mm. Use 04 and 05 together. The crown parts are unchanged. The rocker and upper lid hardware sit 11 mm lower. The upper seam now sits at Z 177. The 106 × 13 cable passage includes a 7 mm approach below that seam. A 12 mm reduction would cross the AGM01 PCB by 0.34 mm. The chosen cut leaves 0.66 mm to the reserved approach.
 
 | Feature | Location looking into the open bay |
 |---|---|

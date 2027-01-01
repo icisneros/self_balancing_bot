@@ -8,4 +8,4 @@
 | FAB, REL | 11 printable meshes and 5 samples, saved CAD and STEP readback | Review slicer supports and fit on the selected printer. Rev 13 drawings are historical |
 | ELE, SVC | Direct mounting, J26 and tool envelopes, sampled service travel | Check the actual board revision, unplugging, strain relief, radio and three removal cycles |
 | PWR | Rev E bare body and cable passage, straps at ±10, VM entry probes | Check wrapped pack, connectors, switch, solder clearance and retention with an inert pack |
-| DRV, TET, BAL | Existing bucket and crown suspension geometry | Drive access, inert retention and impact tests, suspension load and balance remain open |
+| DRV, TET, BAL | Revised bucket, sampled drive insertion and ±60° floor checks, existing crown suspension geometry | Drive access, inert retention and impact tests, suspension load and balance remain open |

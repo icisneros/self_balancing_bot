@@ -11,10 +11,11 @@ def save(name,parts):
  for o in f.Objects:assert o.Shape.isValid(),o.Name
  print(name,'valid',len(f.Objects),flush=True)
 out=Path('../baseline').resolve()
-dest=out/'prints'
+dest=out.parent/'stl_files'
 dest.mkdir(exist_ok=True,parents=True)
-(out/'samples').mkdir(exist_ok=True)
-save(str(out/'assembly'),data)
+(out/'samples').mkdir(parents=True,exist_ok=True)
+placed={g:[(installed(s),c) for s,c in seq] for g,seq in data.items()}
+save(str(out/'assembly'),placed)
 # Explicit source shapes for the complete print set. No tray or cover stops.
 jobs=[
  ('01_MotorTub','Base',16,X,0),
@@ -28,7 +29,7 @@ jobs=[
  ('09_BatteryCrown','Crown',0,Y,-90),
  ('10_BatteryHatch','Hatch',0,Y,90),
  ('11_MotorRetainer','Base',17,X,0)]
-parts={name[3:]:[data[g][i]] for name,g,i,_,_ in jobs}
+parts={name[3:]:[placed[g][i]] for name,g,i,_,_ in jobs}
 save(str(out/'printed_parts'),parts)
 middle=C([parts[n[3:]][0][0] for n,*_ in jobs[3:8]])
 middle.exportStep(str(out/'middle_module.step'))
@@ -52,7 +53,7 @@ def mesh(name,source,axis,angle):
  checks=[m.isSolid(),m.countComponents()==1,not m.hasNonManifolds(),not m.hasSelfIntersections(),error<.002,abs(m.BoundBox.ZMin)<.001,all(abs(a-b)<.03 for a,b in zip(size,(m.BoundBox.XLength,m.BoundBox.YLength,m.BoundBox.ZLength)))]
  print(name,checks,flush=True)
  manifest[name+'.stl']=dict(size_mm=[round(v,3) for v in size],volume_mm3=round(m.Volume,3),volume_error_percent=round(error*100,5),passed=all(checks))
-for n,g,i,axis,angle in jobs:mesh('prints/'+mesh_name(n),data[g][i][0],axis,angle)
+for n,g,i,axis,angle in jobs:mesh('../stl_files/'+mesh_name(n),placed[g][i][0],axis,angle)
 for name,y,z,w,h,l in [('ControlBay',-69,113,101,59,36),('RadioSeat',21,45,35,50,12),('RegulatorSeat',32,103,22,26,12),('FuseSeat',34,146,15,28,12),('PowerSeat',-12,95,31,17,13)]:
  mesh('samples/'+mesh_name(name),back.common(b(-23,y,z,l,w,h)).removeSplitter(),Y,-90)
 (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

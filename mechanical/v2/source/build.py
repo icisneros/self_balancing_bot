@@ -57,6 +57,9 @@ def build(source, result, action, freecad):
             shutil.copytree(source / 'baseline', dest, ignore=shutil.ignore_patterns(
                 '__pycache__', '*.FCBak', '.DS_Store', '*.FCStd[0-9]*'))
 
+            shutil.copytree(source / 'stl_files', root / 'stl_files',
+                            ignore=shutil.ignore_patterns('.DS_Store'))
+
         for stage in ('battery', 'upright', 'ports', 'motor', 'radio', 'mounts'):
             run(code / 'geometry' / (stage + '.py'))
         if action == 'rebuild':
@@ -72,10 +75,16 @@ def build(source, result, action, freecad):
                 actual = json.loads((dest / name).read_text())
                 if not equivalent(saved, actual):
                     raise ValueError(f'Saved report differs from generated {name}')
+        shutil.copytree(dest, result / 'baseline')
+        shutil.copytree(root / 'stl_files', result / 'stl_files')
         if action == 'release':
-            archive = shutil.make_archive(str(result / 'baseline'), 'zip', root, 'baseline')
+            archive = result / 'baseline.zip'
+            with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
+                for folder in ('baseline', 'stl_files'):
+                    for path in sorted((result / folder).rglob('*')):
+                        if path.is_file():
+                            z.write(path, path.relative_to(result))
             with zipfile.ZipFile(archive) as z:
                 if z.testzip() is not None:
                     raise ValueError('Invalid baseline archive')
-        shutil.copytree(dest, result / 'baseline')
         print('PASS A1-E', result, flush=True)
