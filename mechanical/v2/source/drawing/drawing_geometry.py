@@ -33,7 +33,6 @@ def section(key,names,axis,pos,indices):
     out[key]=paths
 
 assembly=App.openDocument(str(source/'assembly.FCStd'))
-base=assembly.Base.Shape.childShapes()
 parts=[shape(name) for name in ('MotorTub','LeftMotorPlate','RightMotorPlate',
     'MiddleFrame','MiddleCover','RegulatorBridge','RockerKeeper','BluetoothBridge',
     'BatteryCrown','BatteryHatch','MotorRetainer')]
@@ -48,14 +47,15 @@ for i,(solid,letters) in enumerate(zip(parts,['FLI','LFI','RI','FLI','FLI','FLPI
 Y=(0,1,0)
 Z=(0,0,1)
 project('driveEnd',Part.makeCompound(parts[:3]),*views['L'])
-section('saddle',[parts[0],parts[10],*base[22:26],base[1]],Y,24,(0,2))
+section('saddle',[parts[0],parts[10],assembly.LeftRetainerHardware.Shape,assembly.LeftMotor.Shape],Y,24,(0,2))
 section('gusset',[parts[0]],Y,52.7,(0,2))
 section('split',parts[8:10],Z,179.5,(1,0))
 section('seam',[parts[i] for i in (0,3,4,8,9)],Y,61.5,(0,2))
 section('key',parts[3:5],Z,85,(1,0))
 section('bay',[*parts[8:10],assembly.PackLimit.Shape],Y,0,(0,2))
-section('plate',[parts[0],parts[1],*base[34:37]],Z,16,(1,0))
-outer=[parts[i] for i in (0,1,2,3,4,6,8,9)]+[base[i] for i in (0,2,3,5)]+[assembly.Switch.Shape.childShapes()[0]]
+section('plate',[parts[0],parts[1],*assembly.LeftPlateHardware.Shape.childShapes()[:3]],Z,16,(1,0))
+outer=[parts[i] for i in (0,1,2,3,4,6,8,9)]+[assembly.LeftWheel.Shape,assembly.LeftHub.Shape,
+    assembly.RightWheel.Shape,assembly.RightHub.Shape,assembly.Switch.Shape]
 for v in 'FLI':
     project('outer'+v,Part.makeCompound(outer),*views[v])
 project('open',Part.makeCompound([parts[i] for i in (0,1,2,3,5,6,7,8)]),*views['I'])

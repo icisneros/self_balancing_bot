@@ -1,15 +1,28 @@
 """Check the saved baseline independently of rendering and GUI availability."""
 from assembly import *
-import Mesh
+import Mesh,assembly_tree
 out=Path('../baseline')
 doc=load(out/'assembly.FCStd')
-assert set(data)=={o.Name for o in doc.Objects}
-for o in doc.Objects:
+components=assembly_tree.components(data)
+features=[o for o in doc.Objects if o.TypeId=='Part::Feature']
+assert set(components)=={o.Name for o in features}
+def check_tree(objects,branch):
+ if isinstance(branch,str):
+  assert [o.Name for o in objects]==branch.split()
+  return [o.Name for o in objects]
+ assert [o.Label for o in objects]==list(branch)
+ return [name for o in objects for name in check_tree(o.Group,branch[o.Label])]
+assert sorted(check_tree(doc.RootObjects,assembly_tree.TREE))==sorted(components)
+for side,sign in (('Left',1),('Right',-1)):
+ for suffix in ('Wheel','Hub','WheelHardware','Motor','MotorPlate','MotorScrews','PlateHardware','RetainerHardware'):
+  part=doc.getObject(side+suffix)
+  assert sign*part.Shape.optimalBoundingBox(False).Center.y>0,part.Name
+for o in features:
  a=o.Shape
- t=installed(compound(o.Name))
+ t=installed(C([s for s,c in components[o.Name]]))
  assert a.isValid() and len(a.Solids)==len(t.Solids),o.Name
  assert abs(a.Volume-t.Volume)<.001 and (a.BoundBox.Center-t.BoundBox.Center).Length<.0001,o.Name
- assert list(o.Palette)==[c for s,c in data[o.Name]],o.Name
+ assert list(o.Palette)==[c for s,c in components[o.Name]],o.Name
 for name in ('audit','service'):
  report=json.loads((out/(name+'.json')).read_text())
  assert report['solid_pairs']>0 and not report.get('interferences',report.get('overlaps',True))
@@ -17,7 +30,7 @@ parts=load(out/'printed_parts.FCStd')
 # Check the installed seam independently of the overall STL bounding box.
 # The key tips alone reached ±68 on the old, narrower bucket.
 saved_tub=parts.MotorTub.Shape
-assert abs(saved_tub.Volume-doc.Base.Shape.childShapes()[16].Volume)<.001
+assert abs(saved_tub.Volume-doc.MotorTub.Shape.Volume)<.001
 seam=saved_tub.common(b(-30,-75,37,60,150,.9)).optimalBoundingBox(False)
 assert all(abs(a-bb)<.001 for a,bb in zip(
  (seam.XMin,seam.XMax,seam.YMin,seam.YMax),(-24,24,-68,68)))
@@ -28,11 +41,11 @@ for sign in (-1,1):
 reflection=saved_tub.mirror(V(),X)
 assert saved_tub.cut(reflection).Volume<.001
 assert abs(doc.Spine.Shape.optimalBoundingBox(False).XMin+24)<.001
-assert abs(doc.Base.Shape.childShapes()[0].optimalBoundingBox(False).Center.x)<.001
+assert abs(doc.LeftWheel.Shape.optimalBoundingBox(False).Center.x)<.001
 body=saved_tub.common(b(-30,-70,-17,60,140,39)).optimalBoundingBox(False)
 assert abs(body.XMin+24)<.001 and abs(body.XMax-24)<.001
-for plate,index in ((parts.LeftMotorPlate,7),(parts.RightMotorPlate,6)):
- assert abs(plate.Shape.Volume-doc.Base.Shape.childShapes()[index].Volume)<.001
+for plate in (parts.LeftMotorPlate,parts.RightMotorPlate):
+ assert abs(plate.Shape.Volume-doc.getObject(plate.Name).Shape.Volume)<.001
  size=plate.Shape.optimalBoundingBox(False)
  assert abs(size.XLength-45)<.001 and abs(size.ZMin+14.5)<.001
 manifest=json.loads((out/'manifest.json').read_text())
@@ -74,7 +87,7 @@ for i in range(13):
  pts.append(V(6+r*math.sin(t),y,z0+.25+r*(2-math.cos(t))))
 pts.append(V(10,y,188-rev.DROP+7))
 sweep=installed(C([Part.makeCylinder(1.15,(q-p).Length,p,q-p) for p,q in zip(pts,pts[1:])]))
-for o in doc.Objects:
+for o in features:
  if o.Shape.BoundBox.intersect(sweep.BoundBox):
   assert sweep.common(o.Shape).Volume<.001,o.Name
 print('F1 lead probe through the battery passage passed.')

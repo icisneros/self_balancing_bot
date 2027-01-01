@@ -1,21 +1,23 @@
 from assembly import *
 import MeshPart,Mesh
-def save(name,parts):
+import assembly_tree
+def save(name,parts,organized=False):
  doc=A.newDocument()
  for g,seq in parts.items():
   o=doc.addObject('Part::Feature',g)
   o.Shape=C([s for s,c in seq]) if len(seq)>1 else seq[0][0]
   o.addProperty('App::PropertyStringList','Palette').Palette=[c for s,c in seq]
+ if organized:assembly_tree.organize(doc)
  doc.recompute();doc.saveAs(str(Path(name+'.FCStd').resolve()));A.closeDocument(doc.Name)
  f=load(name+'.FCStd')
- for o in f.Objects:assert o.Shape.isValid(),o.Name
+ for g in parts:assert f.getObject(g).Shape.isValid(),g
  print(name,'valid',len(f.Objects),flush=True)
 out=Path('../baseline').resolve()
 dest=out.parent/'stl_files'
 dest.mkdir(exist_ok=True,parents=True)
 (out/'samples').mkdir(parents=True,exist_ok=True)
 placed={g:[(installed(s),c) for s,c in seq] for g,seq in data.items()}
-save(str(out/'assembly'),placed)
+save(str(out/'assembly'),assembly_tree.components(placed),organized=True)
 # Explicit source shapes for the complete print set. No tray or cover stops.
 jobs=[
  ('01_MotorTub','Base',16,X,0),

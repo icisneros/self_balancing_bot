@@ -10,6 +10,18 @@
 
 This is the design reference for prototyping. Physical fit, shock retention, balance, electrical operation and manufacturing tolerances remain open. The B2 Rev 13 guide, print files and drawing sheets use different parts and datums.
 
+## FreeCAD model tree
+
+Select a folder or part in the Model tree and press **Space** to hide or show it. Left is +Y (the switch side). Right is −Y.
+
+- **Drive → Wheels** toggles both wheel assemblies. Expand either side to show or hide the wheel, hub and fasteners separately.
+- **Drive → Motor plates** contains the left and right plates. The motors and mounting hardware stay visible when the plates are hidden.
+- **Drive → Motor housing** contains the tub and retainer.
+- **Middle chassis → Middle cover** opens the electronics bay. Hide **Cover hardware** to remove its fasteners from view.
+- **Clearance envelopes** groups the reserved spaces for plugs, cable bends, motor exits and the optional PCM.
+
+The tree organizes installed shapes for inspection. It has no motion constraints or parametric feature history.
+
 ## Motor bucket · drawing issue 04
 
 Use [01 motor tub](../stl_files/01_motor_tub.stl) and [04 middle frame](../stl_files/04_middle_frame.stl) from issue 04 together. The lower frame sockets now match the centered tongues. Reuse the issue 03 plates, [11 retainer](../stl_files/11_motor_retainer.stl) and hardware. [Compare the side profiles](../documentation/motor_bucket_fit.png).
