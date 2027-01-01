@@ -1,3 +1,5 @@
+> **Archived B2 Rev 13.** Use the [A1-E print set](../baseline/README.md) for the current robot.
+
 # B2 Rev 13 slicer guide
 
 Import each mesh separately in **mm at 100%**. Arrange one of each numbered part. Origins are independent. Orientations are untested. Check bed size, supports and layer preview before printing.

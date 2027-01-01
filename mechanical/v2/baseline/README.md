@@ -1,0 +1,74 @@
+# A1-E · V2 mechanical baseline
+
+[Robot](A1-E.FCStd) · [Printable CAD](PrintedParts.FCStd) · [Middle STEP](Middle.step) · [11 print files](prints/) · [Fit samples](samples/)
+
+[Front view of the electronics bay](OpenBay.png)
+
+![Closed body, service bay and power components](Overview.png)
+
+**Configuration** · The motor bucket stays at the axle. The middle module seats at Z 38 and Z 177, measures 136 wide and 53 deep across the shell, and includes 14 mm upper keys beyond the 139 mm seam span. The crown accepts a 77 × 38 × 20 mm bare envelope in Y, Z, X order. The complete robot measures 173.7 × 70 × 270 mm across wheels, in depth and in height. Positive X faces the open cover. Positive Y points toward the switch.
+
+This is the design reference for prototyping. Physical fit, shock retention, balance, electrical operation and manufacturing tolerances remain open. The B2 Rev 13 guide, print files and drawing sheets use different parts and datums.
+
+## Compact revision
+
+The compact frame and cover shorten the middle module by 11 mm. Use 04 and 05 together. The motor bucket and crown parts are unchanged. The rocker and upper lid hardware sit 11 mm lower. The upper seam now sits at Z 177. The 106 × 13 cable passage includes a 7 mm approach below that seam. A 12 mm reduction would cross the AGM01 PCB by 0.34 mm. The chosen cut leaves 0.66 mm to the reserved approach.
+
+| Feature | Location looking into the open bay |
+|---|---|
+| F1 | Vertical at Y 41.5 and Z 160, spanning Z 149–171. Both saddles, ties and wall slots rotated with the sleeve. |
+| U1 | Center Y 43 and Z 116.5, down 8 and right 2.5. The lower stop is on the right to clear the radio plugs. |
+| J13 | Lateral recess reduced from 9.01 to 1.51 mm beyond the modeled jack. J26 stays at its original position. |
+| Door screws | Y ±61.5 at Z 61 and 166. The upper USB-side nut loads sideways in a blind channel. |
+
+## Middle chassis review
+
+- **Motor power.** C1 moved 11 mm toward the switch. The lead end faces the motor supply terminal. The strain-relief slots moved clear of the saddle. Two Ø2.4 × 15 straight wire probes clear the mount by 4.05. Keep the logic jumpers to the left of the two VM screwdriver axes. Wire3 through Wire6 illustrate routes. MotorExits, PlugAllowance, BendAllowance and U1PlugSpace reserve room. A complete harness and actual connector bends still require a bench fit.
+- **Regulator.** The transverse bridge stays centered between the relocated fences with 0.5 at each end. Edge play in depth is 0.16. Check the printed lips on the real PCB before tensioning. The feet seat against the spine. Install its straight pins at the top, pointing out through the open cover. Confirm SHDN, VIN, GND, VOUT from left to right against the board markings.
+- **Battery interface.** The optional PCM allowance moved 3 rearward to clear the 106 × 13 passage. This is a space reservation only. It reaches the rear wall. Finalize the real pack, insulation and lead exits separately. Allow for the straps crossing the rear edge of the passage locally.
+- **Access.** The J26 plug probe has 1.29 nominal wall clearance. J22 remains blocked. The closest Ethernet pocket edge clears the jack by 1.03 vertically, with 1.51 at the side. The radio bridge clears the motor exits by 0.80 and the side wall by 0.65. The nearest illustrated jumper has 1.04 cover clearance. The plain cover carries no boards or wiring and removes independently. No cover-mounted stops are fitted.
+
+## Print and fit
+
+Use mm at 100%, one of each numbered STL. Orientations are starting points. Inspect bridges, rear recesses, thin radio fingers, tie slots and unsupported rails in the slicer. There is no shrinkage or printer compensation. [Mesh dimensions and volume checks](manifest.json) include all 11 parts and five optional samples.
+
+| Print | Installation |
+|---|---|
+| 01, 02, 03, 11 | Motor tub, +Y and −Y plates and motor retainer |
+| 04, 05 | Electronics spine and detachable door |
+| 06 | Regulator bridge. The former tray is obsolete |
+| 07, 08 | Rocker keeper and HC-05 bridge |
+| 09, 10 | Rev E crown and hatch |
+
+Start with [ControlBay](samples/ControlBay.stl), [RadioSeat](samples/RadioSeat.stl) plus 08, [RegulatorSeat](samples/RegulatorSeat.stl) plus 06, [FuseSeat](samples/FuseSeat.stl) for the vertical fuse, and [PowerSeat](samples/PowerSeat.stl) for the capacitor and tie. PowerSeat is a local cradle sample. Check the terminals and motorboard together on 04. The samples do not replace complete assembly tests.
+
+## Assembly and service
+
+1. Fit the motors, side plates, retainer and hubs with the robot supported. Check for free rotation and encoder clearance. Align the spine keys before tightening either seam. Install the rocker and 07 before fitting the regulator. Confirm both switch positions and nut access.
+2. Remove the development board feet and both unused Adafruit servo headers. Keep the shield power jumper removed. Pre-thread the upper supply tie before fitting the K64F. Install the seven posts with their studs facing the rear. Fit the bare K64F with four screws before plugging in the AGM01. Check the real board revision against PCB 28163 E and the 2.6 Ethernet gap. The AGM01 is header-retained. Check retention with the door closed before impact trials.
+3. Fit the shield rotated 180°, VM up and motor exits toward the radio. Align the nearest hex flat to the former servo pads. The modeled washer is only 0.21 from copper, less than the radial screw play. Inspect both faces for residual solder and use insulated hardware where necessary. Reject side loading or conductive contact. Secure C1 in its cradle. Keep both VM entry lanes open.
+4. Seat the HC-05 pins up, fit 08 with two M3 × 12 screws, and catch both rear nuts. The 7 mm unplug test leaves 0.245 mm below U1 in projection. Check your housing length. Remove the regulator first if needed. Release the bridge forward. Fit U1, 06 and its tie. Strap the insulated fuse ends separately. The upper sleeve end has 6 mm to the crown. A trial Ø2.3 lead with two 4 mm centerline bends clears the passage in CAD. Verify actual supply lead radius, splice lengths and passage entry before trimming wires. Keep tie locks at the rear and solder joints free of wire strain. Verify plug removal and the side USB cable with power disconnected.
+5. Fasten the crown and use an inert pack for the fit trial. Thread two 12 mm straps at Y ±10. Use captured spacers for shorter packs. Keep the lead exit on the switch side. Confirm the hatch can open with the electronics door installed. Check the door seats without compressing the jumpers. Remove four cover screws for electronics service. Support loose nuts and washers.
+6. Check three complete removal cycles, printed gaps, strap security and load retention before powered use. Verify the physical switch, fuse, battery and power interfaces against the electronics Rev E requirements. CAD clearances do not establish electrical or fall safety.
+
+## Hardware per robot
+
+| Hardware | Quantity | Allocation |
+|---|---:|---|
+| M2.5 × 5 screws, 5 mm male/female posts with 5 mm studs, rear nuts and Ø4.5 × 0.25 insulating washers | 7 each | K64F 4, Adafruit 3 |
+| M3 × 8 | 4 | Gearboxes, verify thread and depth |
+| M3 × 12 | 16 | Door 4, hatch 2, HC-05 2, motor cap 4, end plates 4 |
+| M3 × 16 | 6 | Module joints 4, rocker 2 |
+| M3 nuts | 22 | All 12 and 16 mm M3 screws |
+| Ø7 × 0.5 washers | 16 | Door 8, lower seam 4, rocker 4 |
+| Ties and straps | 4 ties, 2 straps | Two 2.5 mm fuse ties, two 3 mm ties for C1 and U1, two 12 mm battery straps |
+
+Allow additional strain relief ties, replacement ties and drive-specific hub hardware. Confirm head diameters, nut flats, standoff depth and washer inventory. The M2.5 heads are modeled at Ø4.5. The free thread beyond the nuts is nominally 0.65 at the posts and 0.6 at the radio.
+
+## Evidence
+
+[Mounts and clearances](audit.json) · [Service and cross-group checks](service.json) · [Mesh manifest](manifest.json)
+
+The two geometric suites overlap. They test nominal solid intersections above 0.001 mm³, selected driver and connector sweeps, sampled withdrawals, seam motion and lid access. The port probe excludes the strap envelopes. Hardware threads, tolerances, continuous flexible motion and dynamic impacts are outside these checks.
+
+In the repository, run `python3 common/build.py v2 verify` from mechanical/ with FreeCAD installed. Use rebuild or release for an isolated output tree or portable package. Source scripts live in v2/concepts/a1_k64f. The generator also reads the three-post shield assembly, board datums and battery study.

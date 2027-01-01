@@ -1,0 +1,162 @@
+{
+  "prints/01_MotorTub.stl": {
+    "size_mm": [
+      48.0,
+      136.0,
+      67.0
+    ],
+    "volume_mm3": 77268.336,
+    "volume_error_percent": 0.00649,
+    "passed": true
+  },
+  "prints/02_LeftMotorPlate.stl": {
+    "size_mm": [
+      44.0,
+      37.0,
+      2.5
+    ],
+    "volume_mm3": 3772.137,
+    "volume_error_percent": 0.00726,
+    "passed": true
+  },
+  "prints/03_RightMotorPlate.stl": {
+    "size_mm": [
+      44.0,
+      37.0,
+      2.5
+    ],
+    "volume_mm3": 3772.141,
+    "volume_error_percent": 0.00738,
+    "passed": true
+  },
+  "prints/04_MiddleFrame.stl": {
+    "size_mm": [
+      153.0,
+      136.0,
+      34.0
+    ],
+    "volume_mm3": 140303.656,
+    "volume_error_percent": 0.00179,
+    "passed": true
+  },
+  "prints/05_MiddleCover.stl": {
+    "size_mm": [
+      138.4,
+      136.0,
+      22.0
+    ],
+    "volume_mm3": 91027.125,
+    "volume_error_percent": 0.00875,
+    "passed": true
+  },
+  "prints/06_RegulatorBridge.stl": {
+    "size_mm": [
+      5.0,
+      14.6,
+      8.7
+    ],
+    "volume_mm3": 244.144,
+    "volume_error_percent": 0.0,
+    "passed": true
+  },
+  "prints/07_RockerKeeper.stl": {
+    "size_mm": [
+      17.6,
+      42.8,
+      2.0
+    ],
+    "volume_mm3": 1051.9,
+    "volume_error_percent": 0.00133,
+    "passed": true
+  },
+  "prints/08_BluetoothBridge.stl": {
+    "size_mm": [
+      21.72,
+      31.27,
+      9.8
+    ],
+    "volume_mm3": 1316.2,
+    "volume_error_percent": 0.0076,
+    "passed": true
+  },
+  "prints/09_BatteryCrown.stl": {
+    "size_mm": [
+      58.0,
+      136.0,
+      48.0
+    ],
+    "volume_mm3": 119667.492,
+    "volume_error_percent": 0.02237,
+    "passed": true
+  },
+  "prints/10_BatteryHatch.stl": {
+    "size_mm": [
+      39.4,
+      136.0,
+      14.0
+    ],
+    "volume_mm3": 25385.932,
+    "volume_error_percent": 0.00457,
+    "passed": true
+  },
+  "prints/11_MotorRetainer.stl": {
+    "size_mm": [
+      41.2,
+      58.0,
+      15.7
+    ],
+    "volume_mm3": 5120.829,
+    "volume_error_percent": 0.00067,
+    "passed": true
+  },
+  "samples/ControlBay.stl": {
+    "size_mm": [
+      59.0,
+      100.0,
+      34.0
+    ],
+    "volume_mm3": 35744.613,
+    "volume_error_percent": 0.00603,
+    "passed": true
+  },
+  "samples/RadioSeat.stl": {
+    "size_mm": [
+      50.0,
+      35.0,
+      11.0
+    ],
+    "volume_mm3": 6238.04,
+    "volume_error_percent": 0.00085,
+    "passed": true
+  },
+  "samples/RegulatorSeat.stl": {
+    "size_mm": [
+      26.0,
+      22.0,
+      8.4
+    ],
+    "volume_mm3": 2030.484,
+    "volume_error_percent": 1e-05,
+    "passed": true
+  },
+  "samples/FuseSeat.stl": {
+    "size_mm": [
+      28.0,
+      15.0,
+      10.0
+    ],
+    "volume_mm3": 1471.765,
+    "volume_error_percent": 0.00368,
+    "passed": true
+  },
+  "samples/PowerSeat.stl": {
+    "size_mm": [
+      17.0,
+      31.0,
+      10.6
+    ],
+    "volume_mm3": 1898.158,
+    "volume_error_percent": 0.00864,
+    "passed": true
+  }
+}

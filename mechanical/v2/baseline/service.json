@@ -1,0 +1,14 @@
+{
+  "solid_pairs": 2402,
+  "interferences": [],
+  "nominal_mm": {
+    "VM_exit_to_C1_mount": 4.046999999999989,
+    "closed_wire_gap": 1.0404037914713768,
+    "bridge_fence": 0.4999999999999716,
+    "AGM01_port": 0.6599999999999966,
+    "fuse_crown": 6.000000000000085,
+    "radio_bends_U1": 2.8719996767130347,
+    "U1_switch": 2.201984386865624,
+    "jack_lateral": 1.5080099999999987
+  }
+}

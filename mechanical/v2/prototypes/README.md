@@ -1,3 +1,18 @@
+# A1-E · Bench log
+
+[Build notes](../baseline/README.md) · [Samples](../baseline/samples/) · [Acceptance criteria](../requirements.md)
+
+| Test | Record | Status |
+|---|---|---|
+| ControlBay | Board marking, four-post fit, J26 shell, J13 and AGM01 clearance | Open |
+| RadioSeat and bridge | Board play, driver access, motor leads during extraction | Open |
+| RegulatorSeat and bridge | Edge capture, rear solder clearance, tie and plug | Open |
+| FuseSeat | Vertical sleeve, two bands, lead bend to the crown | Open |
+| PowerSeat | Capacitor, actual terminals and wire exits, tie threading | Open |
+| Full body | Seams, cover travel, straps, dummy retention, balance | Open |
+
+The earlier log follows.
+
 # B2 Rev 13 • Prototype plan and bench log
 
 No physical passes are recorded. Start with the [four samples](samples/), [assembly guide](../documentation/V2_Assembly.pdf) and [acceptance criteria](../requirements.md). Record each trial, including failures, in mm, kg and seconds.

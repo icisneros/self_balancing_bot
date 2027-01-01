@@ -1,3 +1,9 @@
+## Current v2 workflow
+
+From mechanical/ run `python3 common/build.py v2 verify` to check the saved A1-E assets, `python3 common/build.py v2 rebuild` for a clean output tree, or `python3 common/build.py v2 release` for a verified ZIP. Each writes to a fresh dist folder. These paths use FreeCAD Python. The overview uses Pillow and macOS Arial. Set FREECAD_ROOT to override the application Resources directory.
+
+Append `--rev13` to select the historical v2 workflow. The drawings and guide actions currently produce historical B2 material only. The descriptions below apply to V1 and archived B2.
+
 # Mechanical builds
 
 From `mechanical/`, run the commands below with Python 3 and FreeCAD installed. The tested Mac uses FreeCAD 26.3 at `/Applications/FreeCAD.app/Contents/Resources`. Override `FREECAD_ROOT` for another installation with `bin/python` and `lib`. Use FreeCAD's bundled scientific packages. The drawing renderer runs in the calling Python environment and uses macOS Arial and Arial Bold.
@@ -7,7 +13,7 @@ python3 -m venv /tmp/bot-drawings
 source /tmp/bot-drawings/bin/activate
 python -m pip install reportlab==4.4.9 pypdf==6.21.4
 python common/build.py v1 rebuild
-python common/build.py v2 rebuild
+python common/build.py v2 rebuild --rev13
 ~~~
 
 Replace `rebuild` with any action below. Each run prints its own output directory under `dist/`. Inspect `build.log` if a step fails. Only a final PASS means all requested steps completed. Direct stage scripts can overwrite their inputs.

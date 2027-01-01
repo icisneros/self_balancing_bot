@@ -28,6 +28,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('design', choices=['v1','v2'])
     parser.add_argument('action', choices=['rebuild','verify','drawings','release','guide'])
+    parser.add_argument('--rev13',action='store_true',help='Use the archived V2 B2 workflow')
     args = parser.parse_args()
     if args.action=='guide' and args.design!='v2':
         parser.error('Only V2 has a picture guide')
@@ -41,6 +42,12 @@ def main():
     print('Output',result,flush=True)
     fc = Path(os.getenv('FREECAD_ROOT','/Applications/FreeCAD.app/Contents/Resources'))
     exe = fc/'bin/python'
+    if not first and not args.rev13 and args.action in ('verify','release','rebuild'):
+        import runpy
+        runpy.run_path(str(source/'baseline/build.py'))['build'](source,result,args.action,fc)
+        return
+    if not first:
+        print('Historical B2 Rev 13 output. See v2/baseline for A1-E.',flush=True)
     if args.action not in ('verify','guide'):
         from importlib.util import find_spec
         if any(find_spec(name) is None for name in ('reportlab','pypdf')):
