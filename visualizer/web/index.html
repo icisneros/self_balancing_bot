@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Balance Bench · V2 Calibration</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">
+    {"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}
+  </script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="identity" href="/" aria-label="Balance Bench home">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 28 28"><path d="M3 15h5l4-8 4 14 4-8h5"/></svg>
+      </span>
+      <span><strong>Balance Bench</strong><small>V2 HARDWARE CALIBRATION</small></span>
+    </a>
+    <div class="connection">
+      <span id="link-state" class="link-state" data-kind="demo" role="status"><i></i> Demo mode</span>
+      <select id="source" aria-label="Telemetry source"><option value="">Demo</option></select>
+      <button id="connect" type="button">Connect USB</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div><h1>Motion verification</h1><p>Compare the robot’s physical movement with its firmware reference frame.</p></div>
+      <a class="button export" href="/api/capture"><span aria-hidden="true">↓</span> Export CSV</a>
+    </div>
+
+    <div class="dashboard">
+      <section class="viewport" aria-labelledby="cad-title">
+        <div id="scene" class="scene" aria-label="Interactive 3D FreeCAD assembly"></div>
+        <div class="viewport-head">
+          <div><h2 id="cad-title">Robot assembly</h2><p>A1-E <span>·</span> assembly.FCStd</p></div>
+          <div class="view-buttons" aria-label="Camera view">
+            <button class="active" type="button" data-view="orbit" aria-pressed="true" title="Reset orbit camera">Orbit</button>
+            <button type="button" data-view="front" aria-pressed="false">Front</button>
+            <button type="button" data-view="side" aria-pressed="false">Side</button>
+          </div>
+        </div>
+        <p id="scene-message" class="scene-message" role="status">Loading CAD assembly…</p>
+        <div class="viewport-foot">
+          <button id="axes" class="axes-button" type="button" aria-pressed="true">
+            <span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span> Body axes
+          </button>
+          <span class="orbit-help">Drag to orbit <b>·</b> Scroll to zoom</span>
+        </div>
+      </section>
+
+      <aside class="telemetry" aria-label="Live telemetry and controls">
+        <section class="card attitude">
+          <div class="card-head"><h2>Orientation</h2><button class="text-button" id="zero-heading" type="button" disabled>Zero heading</button></div>
+          <div class="angles">
+            <div><span><i class="key roll"></i> Roll</span><strong id="roll">—</strong></div>
+            <div><span><i class="key pitch"></i> Pitch</span><strong id="pitch">—</strong></div>
+            <div><span><i class="key yaw"></i> Yaw</span><strong id="yaw">—</strong></div>
+          </div>
+          <div class="plot"><canvas id="history" aria-label="Roll, pitch and yaw over the last twelve seconds" role="img"></canvas></div>
+          <div class="plot-labels"><span>−12 s</span><span>Now</span></div>
+        </section>
+
+        <section class="card encoders">
+          <div class="card-head"><h2>Wheel encoders</h2><button class="text-button" id="zero-wheels" type="button" disabled>Zero wheels</button></div>
+          <div class="wheel-details">
+            <div><span>M1 · LEFT</span><p><strong id="left-rpm">—</strong> <small>RPM</small></p><span id="left-count">— counts</span></div>
+            <div><span>M2 · RIGHT</span><p><strong id="right-rpm">—</strong> <small>RPM</small></p><span id="right-count">— counts</span></div>
+          </div>
+        </section>
+
+        <section class="card motor">
+          <div class="card-head"><h2>Motor jog</h2><span id="motor-state" class="minor-status">DISARMED</span></div>
+          <div class="motor-settings">
+            <label>Target<select id="motors"><option value="1">M1 · Left</option><option value="2">M2 · Right</option><option value="3">Both wheels</option></select></label>
+            <label>PWM duty<span class="duty"><input id="duty" type="number" min="1" max="30" step="1" value="15" required><span>%</span></span></label>
+          </div>
+          <div class="motor-commands">
+            <button id="arm" class="arm" type="button" disabled>Arm jog</button>
+            <button id="reverse" type="button" disabled>← Reverse</button>
+            <button id="forward" type="button" disabled>Forward →</button>
+            <button id="stop" class="stop" type="button" disabled>Stop</button>
+          </div>
+          <p id="motor-note" class="motor-note" role="status">One 350 ms pulse per click.</p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="card diagnostics" aria-label="Raw telemetry">
+      <div class="card-head"><h2>Raw telemetry</h2><span class="diag-transport" id="sample-status">Waiting for frames</span></div>
+      <dl>
+        <div><dt>ACCEL X / Y / Z <small>g</small></dt><dd id="accel">—</dd></div>
+        <div><dt>GYRO X / Y / Z <small>°/s</small></dt><dd id="gyro">—</dd></div>
+        <div><dt>ENCODER INVALID <small>M1 / M2</small></dt><dd id="invalid">—</dd></div>
+        <div><dt>IMU / SERIAL ERRORS</dt><dd id="errors">—</dd></div>
+        <div><dt>MAX ENCODER POLL <small>µs</small></dt><dd id="poll-gap">—</dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
+</html>
