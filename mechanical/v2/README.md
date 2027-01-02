@@ -2,7 +2,7 @@
 
 [Engineering drawings · 13 A3 sheets](drawings/V2_Engineering.pdf) · [FreeCAD drawing book](drawings/V2_Drawings.FCStd) · [11 STLs](stl_files/)
 
-[Individual FreeCAD parts](parts/) · [Assembly](baseline/assembly.FCStd) · [Middle STEP](baseline/middle_module.step) · [Printed CAD](baseline/printed_parts.FCStd) · [Print set and assembly notes](baseline/README.md) · [Acceptance](requirements.md) · [Bench log](prototypes/README.md)
+[Individual FreeCAD parts](parts/) · [Assembly](baseline/assembly.FCStd) · [Middle STEP](baseline/middle_module.step) · [Print set and assembly notes](baseline/README.md) · [Acceptance](requirements.md) · [Bench log](prototypes/README.md)
 
 **Use A1-E for new work.** This is the CAD baseline for the single-plane electronics chassis with the FRDM-K64F and AGM01, rotated Adafruit shield, HC-05, Pololu regulator, rocker, fuse and VM capacitor. The [revised motor bucket](documentation/motor_bucket_fit.png) is symmetric from the axle to the mounting tabs. Use issue 04 parts 01 and 04 together. The crown uses the [Rev E pack envelope](../../electronics/v2/rev_e.md). The assembled envelope is 173.7 wide × 70 deep × 270 high in mm. Physical qualification is open.
 
@@ -12,7 +12,7 @@
 
 ## Editing a part
 
-Open the numbered file in [parts](parts/) and activate its Part Design Body. Add features to that Body and save. Each Body starts with the installed solid from the original design. Keep its placement, file name and original Body so the links stay valid. Both assembly files use relative links. Keep the `parts/` and `baseline/` directories together when moving the design.
+Open the numbered file in [parts](parts/) and activate its Part Design Body. Add features to that Body and save. Each Body starts with the installed solid from the original design. Keep its placement, file name and original Body so the links stay valid. The assembly links to each numbered part by relative path. Keep the `parts/` and `baseline/` directories together when moving the design.
 
 FreeCAD uses the current Body tip. Recompute the assembly after editing in the same session, or reopen it if you edited elsewhere. STL, STEP, previews and drawings are exported snapshots.
 

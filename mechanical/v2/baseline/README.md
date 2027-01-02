@@ -1,6 +1,6 @@
 # A1-E · V2 mechanical baseline
 
-[Robot](assembly.FCStd) · [Printable CAD](printed_parts.FCStd) · [Middle STEP](middle_module.step) · [11 print files](../stl_files/) · [Fit samples](samples/)
+[Robot](assembly.FCStd) · [Individual FreeCAD parts](../parts/) · [Middle STEP](middle_module.step) · [11 print files](../stl_files/) · [Fit samples](samples/)
 
 [Front view of the electronics bay](open_bay.png)
 
@@ -20,7 +20,7 @@ Select a folder or part in the Model tree and press **Space** to hide or show it
 - **Middle chassis → Middle cover** opens the electronics bay. Hide **Cover hardware** to remove its fasteners from view.
 - **Clearance envelopes** groups the reserved spaces for plugs, cable bends, motor exits and the optional PCM.
 
-Both assembly.FCStd and printed_parts.FCStd link to the 11 [individual FreeCAD parts](../parts/). Keep this directory next to parts/ when copying. Edit the original Body in each part file and save. See [editing and exporting](../README.md#editing-a-part). The assembly has no motion constraints.
+[assembly.FCStd](assembly.FCStd) links directly to the 11 [individual FreeCAD parts](../parts/). Keep this directory next to parts/ when copying. Edit the original Body in each part file and save. See [editing and exporting](../README.md#editing-a-part). The assembly has no motion constraints.
 
 ## Battery crown · drawing issue 05
 

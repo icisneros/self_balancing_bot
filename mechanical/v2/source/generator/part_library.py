@@ -36,32 +36,26 @@ def load_bodies(directory):
 
 
 def save_links(out, bodies, components):
-    """Save both entry points beside the parts directory so paths stay relative."""
+    """Save the assembly with relative links to the individual part files."""
     import assembly_tree
-    for filename in ('assembly', 'printed_parts'):
+    # FreeCAD needs a saved owner before links can be assigned. Stage alongside
+    # baseline so relative links stay valid and the initial backup stays temporary.
+    target = out / 'assembly.FCStd'
+    with TemporaryDirectory(dir=out.parent) as stage:
+        saved = Path(stage) / target.name
         doc = App.newDocument()
-        # FreeCAD requires a saved owner before assigning external links.
-        # Stage beside baseline to preserve relative paths and discard its empty backup.
-        stage = TemporaryDirectory(dir=out.parent)
-        target = out / (filename + '.FCStd')
-        doc.saveAs(str(Path(stage.name) / target.name))
-        for name in (components if filename == 'assembly' else bodies):
+        doc.saveAs(str(saved))
+        for name, seq in components.items():
             if name in bodies:
-                body = bodies[name]
-                obj = doc.addObject('App::Link', name if filename == 'assembly' else body.Name)
-                obj.LinkedObject = body
+                obj = doc.addObject('App::Link', name)
+                obj.LinkedObject = bodies[name]
                 obj.LinkTransform = True
-                obj.Label = body.Label
             else:
-                seq = components[name]
                 obj = doc.addObject('Part::Feature', name)
                 obj.Shape = Part.makeCompound([s for s,c in seq]) if len(seq)>1 else seq[0][0]
                 obj.addProperty('App::PropertyStringList','Palette').Palette = [c for s,c in seq]
-        if filename == 'assembly':
-            assembly_tree.organize(doc)
+        assembly_tree.organize(doc)
         doc.recompute()
         doc.save()
-        saved = Path(doc.FileName)
         App.closeDocument(doc.Name)
         saved.replace(target)
-        stage.cleanup()

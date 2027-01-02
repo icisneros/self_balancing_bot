@@ -112,9 +112,12 @@ def main():
                 if (source/full).exists():
                     run('compare',source/full,work/full)
         elif current_drawings:
-            shutil.copytree(source/'parts', work.parent/'parts', ignore=IGNORE)
-            for name in ('assembly.FCStd', 'printed_parts.FCStd'):
-                shutil.copy2(source/'baseline'/name, work/name)
+            (work/'source/generator').mkdir()
+            shutil.copy2(source/'source/generator/part_library.py', work/'source/generator')
+            for part in (source/'parts').glob('*.FCStd'):
+                shutil.copy2(part,work/'parts')
+            (work/'baseline').mkdir()
+            shutil.copy2(source/'baseline/assembly.FCStd',work/'baseline')
         else:
             for folder in (['assembly','parts','reference'] if first else ['assembly']):
                 for file in (source/folder).glob('*.FCStd'):
@@ -159,7 +162,7 @@ def main():
         if args.action!='verify':
             geometry = tmp/'geometry.json'
             drawings = result/'drawings'
-            model = work if current_drawings else work/full
+            model = work/'baseline' if current_drawings else work/full
             run('drawing_geometry',*([geometry] if first else [model,geometry]))
             run('drawings',geometry,drawings)
             run('drawing_book',drawings)

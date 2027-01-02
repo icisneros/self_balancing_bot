@@ -3,12 +3,12 @@ import FreeCAD as App
 import TechDraw, Part
 from pathlib import Path
 import sys, json
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'generator'))
+from part_library import JOBS, load_bodies
 V=App.Vector
 source=Path(sys.argv[1]).resolve()
-doc=App.openDocument(str(source/"printed_parts.FCStd"))
+bodies=load_bodies(source.parent/'parts')
 out={}
-def shape(name):
-    return doc.getObject(name).Shape.copy()
 def points(e):
     return e.discretize(Deflection=.015) if not isinstance(e.Curve,Part.Line) else [e.valueAt(e.FirstParameter),e.valueAt(e.LastParameter)]
 def project(key,solid,direction,up=(0,0,1)):
@@ -33,9 +33,7 @@ def section(key,names,axis,pos,indices):
     out[key]=paths
 
 assembly=App.openDocument(str(source/'assembly.FCStd'))
-parts=[shape(name) for name in ('MotorTub','LeftMotorPlate','RightMotorPlate',
-    'MiddleFrame','MiddleCover','RegulatorBridge','RockerKeeper','BluetoothBridge',
-    'BatteryCrown','BatteryHatch','MotorRetainer')]
+parts=[bodies[name].Shape.copy() for _,name,*_ in JOBS]
 for name in ('ControlScrews','ShieldScrews','KeeperBolts','CrownBolts','Clamps','PackLimit'):
     centers=[s.optimalBoundingBox(False).Center for s in assembly.getObject(name).Shape.childShapes()]
     out[name]=[[round(c.y,4),round(c.z,4)] for c in centers]

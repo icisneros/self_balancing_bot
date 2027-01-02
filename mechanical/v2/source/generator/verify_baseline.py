@@ -36,17 +36,15 @@ assert b(-16.5,-32.5,185,50,65,33).common(doc.Crown.Shape).Volume<.001
 for name in ('audit','service'):
  report=json.loads((out/(name+'.json')).read_text())
  assert report['solid_pairs']>0 and not report.get('interferences',report.get('overlaps',True))
-parts=load(out/'printed_parts.FCStd')
-# Both entry points must resolve the same live Body, including after relocation.
+# The relocated assembly must resolve each numbered file's original Body.
 for name,body in bodies.items():
- for link in (doc.getObject(name),parts.getObject(body.Name)):
-  assert link.TypeId=='App::Link' and link.LinkedObject==body and link.LinkTransform,name
-  assert abs(link.Shape.Volume-body.Shape.Volume)<.001,name
-  assert (link.Shape.Solids[0].CenterOfMass-body.Shape.Solids[0].CenterOfMass).Length<.0001,name
+ link=doc.getObject(name)
+ assert link.TypeId=='App::Link' and link.LinkedObject==body and link.LinkTransform,name
+ assert abs(link.Shape.Volume-body.Shape.Volume)<.001,name
+ assert (link.Shape.Solids[0].CenterOfMass-body.Shape.Solids[0].CenterOfMass).Length<.0001,name
 # Check the installed seam independently of the overall STL bounding box.
 # The key tips alone reached ±68 on the old, narrower bucket.
-saved_tub=parts.MotorTub.Shape
-assert abs(saved_tub.Volume-doc.MotorTub.Shape.Volume)<.001
+saved_tub=bodies['MotorTub'].Shape
 seam=saved_tub.common(b(-30,-75,37,60,150,.9)).optimalBoundingBox(False)
 assert all(abs(a-bb)<.001 for a,bb in zip(
  (seam.XMin,seam.XMax,seam.YMin,seam.YMax),(-24,24,-68,68)))
@@ -60,13 +58,12 @@ assert abs(doc.Spine.Shape.optimalBoundingBox(False).XMin+24)<.001
 assert abs(doc.LeftWheel.Shape.optimalBoundingBox(False).Center.x)<.001
 body=saved_tub.common(b(-30,-70,-17,60,140,39)).optimalBoundingBox(False)
 assert abs(body.XMin+24)<.001 and abs(body.XMax-24)<.001
-for plate in (parts.LeftMotorPlate,parts.RightMotorPlate):
- assert abs(plate.Shape.Volume-doc.getObject(plate.Name).Shape.Volume)<.001
+for plate in (bodies['LeftMotorPlate'],bodies['RightMotorPlate']):
  size=plate.Shape.optimalBoundingBox(False)
  assert abs(size.XLength-45)<.001 and abs(size.ZMin+14.5)<.001
 manifest=json.loads((out/'manifest.json').read_text())
-assert len(parts.Objects)==11 and len(manifest)==16
-expected={'assembly.FCStd','printed_parts.FCStd','middle_module.step','manifest.json',
+assert len(bodies)==11 and len(manifest)==16
+expected={'assembly.FCStd','middle_module.step','manifest.json',
           'audit.json','service.json','open_bay.png','assembly_overview.png','README.md'}
 actual={p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}
 actual.update('../stl_files/'+p.relative_to(out.parent/'stl_files').as_posix()
@@ -74,19 +71,19 @@ actual.update('../stl_files/'+p.relative_to(out.parent/'stl_files').as_posix()
 assert actual==expected|set(manifest),actual^(expected|set(manifest))
 assert {file for file in manifest if file.startswith('samples/')}=={
  'samples/'+name+'.stl' for name in ('control_bay','fuse_seat','power_seat','radio_seat','regulator_seat')}
-assert sorted(Path(file).name[:3] for file in manifest if file.startswith('../stl_files/'))==[
- f'{i:02}_' for i in range(1,12)]
+print_bodies={'../stl_files/'+stem+'.stl':bodies[name] for stem,name,*_ in JOBS}
+assert {file for file in manifest if file.startswith('../stl_files/')}==set(print_bodies)
 for file,info in manifest.items():
  m=Mesh.Mesh(str((out/file).resolve()))
  assert m.isSolid() and m.countComponents()==1 and not m.hasNonManifolds() and not m.hasSelfIntersections(),file
  assert abs(m.Volume-info['volume_mm3'])<.001 and info['passed'],file
  if file.startswith('../stl_files/'):
-  t=parts.getObject(Path(file).stem[3:].title().replace('_','')).Shape
+  t=print_bodies[file].Shape
   assert t.isValid() and abs(m.Volume/t.Volume-1)<.002,file
 r=Part.read(str((out/'middle_module.step').resolve()))
 assert r.isValid() and len(r.Solids)==5
-for name in ['MiddleFrame','MiddleCover','BluetoothBridge','RegulatorBridge','RockerKeeper']:
- s=parts.getObject(name).Shape.Solids[0]
+for _,name,*_ in JOBS[3:8]:
+ s=bodies[name].Shape.Solids[0]
  assert any(abs(t.Volume/s.Volume-1)<1e-6 and (t.CenterOfMass-s.CenterOfMass).Length<.001 for t in r.Solids),name
 print('Verified saved A1-E documents, 5 STEP solids, 11 printed parts and 5 test pieces.')
 # Trial supply lead from upper end of F1, via the positive-Y part of the port.
