@@ -27,11 +27,13 @@ def package(target, base, files, temp):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('design', choices=['v1','v2'])
-    parser.add_argument('action', choices=['rebuild','verify','drawings','release','guide'])
+    parser.add_argument('action', choices=['rebuild','verify','drawings','release','guide','stl'])
     parser.add_argument('--rev13',action='store_true',help='Use the archived V2 B2 workflow')
     args = parser.parse_args()
     if args.action=='guide' and args.design!='v2':
         parser.error('Only V2 has a picture guide')
+    if args.action=='stl' and (args.design!='v2' or args.rev13):
+        parser.error('The STL-only action uses the active V2 parts library')
     version = args.design
     first = version == 'v1'
     tag = version.upper()
@@ -42,7 +44,7 @@ def main():
     print('Output',result,flush=True)
     fc = Path(os.getenv('FREECAD_ROOT','/Applications/FreeCAD.app/Contents/Resources'))
     exe = fc/'bin/python'
-    if not first and not args.rev13 and args.action in ('verify','release','rebuild'):
+    if not first and not args.rev13 and args.action in ('verify','release','rebuild','stl'):
         import runpy
         runpy.run_path(str(source/'source/build.py'))['build'](source,result,args.action,fc)
         return
@@ -110,6 +112,7 @@ def main():
                 if (source/full).exists():
                     run('compare',source/full,work/full)
         elif current_drawings:
+            shutil.copytree(source/'parts', work.parent/'parts', ignore=IGNORE)
             for name in ('assembly.FCStd', 'printed_parts.FCStd'):
                 shutil.copy2(source/'baseline'/name, work/name)
         else:

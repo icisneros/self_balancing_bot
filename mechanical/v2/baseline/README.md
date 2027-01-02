@@ -20,7 +20,7 @@ Select a folder or part in the Model tree and press **Space** to hide or show it
 - **Middle chassis → Middle cover** opens the electronics bay. Hide **Cover hardware** to remove its fasteners from view.
 - **Clearance envelopes** groups the reserved spaces for plugs, cable bends, motor exits and the optional PCM.
 
-The tree organizes installed shapes for inspection. It has no motion constraints or parametric feature history.
+Both assembly.FCStd and printed_parts.FCStd link to the 11 [individual FreeCAD parts](../parts/). Keep this directory next to parts/ when copying. Edit the original Body in each part file and save. See [editing and exporting](../README.md#editing-a-part). The assembly has no motion constraints.
 
 ## Battery crown · drawing issue 05
 

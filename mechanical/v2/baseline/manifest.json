@@ -5,8 +5,8 @@
       136.0,
       67.0
     ],
-    "volume_mm3": 77172.961,
-    "volume_error_percent": 0.00762,
+    "volume_mm3": 77172.867,
+    "volume_error_percent": 0.00774,
     "passed": true
   },
   "../stl_files/02_left_motor_plate.stl": {
@@ -15,8 +15,8 @@
       36.5,
       2.5
     ],
-    "volume_mm3": 3691.84,
-    "volume_error_percent": 0.00324,
+    "volume_mm3": 3691.841,
+    "volume_error_percent": 0.00322,
     "passed": true
   },
   "../stl_files/03_right_motor_plate.stl": {
@@ -35,8 +35,8 @@
       136.0,
       34.0
     ],
-    "volume_mm3": 139586.734,
-    "volume_error_percent": 0.00211,
+    "volume_mm3": 139586.703,
+    "volume_error_percent": 0.00213,
     "passed": true
   },
   "../stl_files/05_middle_cover.stl": {
@@ -45,8 +45,8 @@
       136.0,
       22.0
     ],
-    "volume_mm3": 91027.125,
-    "volume_error_percent": 0.00875,
+    "volume_mm3": 91027.117,
+    "volume_error_percent": 0.00876,
     "passed": true
   },
   "../stl_files/06_regulator_bridge.stl": {
@@ -85,8 +85,8 @@
       136.0,
       48.0
     ],
-    "volume_mm3": 117627.5,
-    "volume_error_percent": 0.02275,
+    "volume_mm3": 117627.523,
+    "volume_error_percent": 0.02273,
     "passed": true
   },
   "../stl_files/10_battery_hatch.stl": {
@@ -115,8 +115,8 @@
       100.0,
       34.0
     ],
-    "volume_mm3": 35744.613,
-    "volume_error_percent": 0.00603,
+    "volume_mm3": 35744.609,
+    "volume_error_percent": 0.00604,
     "passed": true
   },
   "samples/radio_seat.stl": {
@@ -136,7 +136,7 @@
       8.4
     ],
     "volume_mm3": 2030.484,
-    "volume_error_percent": 1e-05,
+    "volume_error_percent": 0.0,
     "passed": true
   },
   "samples/fuse_seat.stl": {
@@ -145,8 +145,8 @@
       15.0,
       10.0
     ],
-    "volume_mm3": 1471.765,
-    "volume_error_percent": 0.00368,
+    "volume_mm3": 1471.766,
+    "volume_error_percent": 0.00369,
     "passed": true
   },
   "samples/power_seat.stl": {

@@ -44,6 +44,15 @@ def build(source, result, action, freecad):
                 subprocess.run([freecad / 'bin/python', '-u', script], cwd=work, env=env,
                                check=True, stdout=log, stderr=subprocess.STDOUT)
 
+        shutil.copytree(source / 'parts', root / 'parts', ignore=shutil.ignore_patterns(
+            '*.FCBak', '.DS_Store', '*.FCStd[0-9]*'))
+        if action == 'stl':
+            run(code / 'generator/export_stl.py')
+            for folder in ('baseline', 'stl_files'):
+                shutil.copytree(root / folder, result / folder)
+            print('PASS A1-E STL', result, flush=True)
+            return
+
         # Chassis coordinates and library paths are shared with the archived workflow.
         shutil.copytree(source.parent / 'common/components', root / 'common/components')
         scripts = root / 'seed/scripts'
@@ -64,6 +73,7 @@ def build(source, result, action, freecad):
             run(code / 'geometry' / (stage + '.py'))
         if action == 'rebuild':
             run(code / 'generator/publish.py')
+            run(code / 'generator/link_views.py')
             run(code / 'generator/overview.py')
         for stage in ('audit', 'service', 'verify_baseline'):
             run(code / 'generator' / (stage + '.py'))
@@ -75,12 +85,13 @@ def build(source, result, action, freecad):
                 actual = json.loads((dest / name).read_text())
                 if not equivalent(saved, actual):
                     raise ValueError(f'Saved report differs from generated {name}')
+        shutil.copytree(root / 'parts', result / 'parts')
         shutil.copytree(dest, result / 'baseline')
         shutil.copytree(root / 'stl_files', result / 'stl_files')
         if action == 'release':
             archive = result / 'baseline.zip'
             with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
-                for folder in ('baseline', 'stl_files'):
+                for folder in ('baseline', 'parts', 'stl_files'):
                     for path in sorted((result / folder).rglob('*')):
                         if path.is_file():
                             z.write(path, path.relative_to(result))

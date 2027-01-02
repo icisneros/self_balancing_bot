@@ -4,7 +4,7 @@ import Mesh,assembly_tree
 out=Path('../baseline')
 doc=load(out/'assembly.FCStd')
 components=assembly_tree.components(data)
-features=[o for o in doc.Objects if o.TypeId=='Part::Feature']
+features=[o for o in doc.Objects if o.TypeId in ('Part::Feature','App::Link')]
 assert set(components)=={o.Name for o in features}
 def check_tree(objects,branch):
  if isinstance(branch,str):
@@ -37,6 +37,12 @@ for name in ('audit','service'):
  report=json.loads((out/(name+'.json')).read_text())
  assert report['solid_pairs']>0 and not report.get('interferences',report.get('overlaps',True))
 parts=load(out/'printed_parts.FCStd')
+# Both entry points must resolve the same live Body, including after relocation.
+for name,body in bodies.items():
+ for link in (doc.getObject(name),parts.getObject(body.Name)):
+  assert link.TypeId=='App::Link' and link.LinkedObject==body and link.LinkTransform,name
+  assert abs(link.Shape.Volume-body.Shape.Volume)<.001,name
+  assert (link.Shape.Solids[0].CenterOfMass-body.Shape.Solids[0].CenterOfMass).Length<.0001,name
 # Check the installed seam independently of the overall STL bounding box.
 # The key tips alone reached ±68 on the old, narrower bucket.
 saved_tub=parts.MotorTub.Shape

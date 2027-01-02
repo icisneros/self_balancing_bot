@@ -180,3 +180,14 @@ add('Spine',back,'284861');add('Door',panel,cyan)
 for g in ('Spine','Door','RadioBridge','BuckBridge'):
  a=compound(g)
  print(g,a.isValid(),len(a.Solids),flush=True)
+
+# Replace the construction references with the saved designs for checks and views.
+# The individual bodies use installed coordinates, while data uses the old axle offset.
+from part_library import JOBS, load_bodies
+bodies=load_bodies(Path('../parts'))
+for _,name,group,index,_,_ in JOBS:
+ data[group][index]=(shift(bodies[name].Shape,x=bucket.AXLE_X),data[group][index][1])
+back=data['Spine'][0][0]
+panel=data['Door'][0][0]
+clip=data['RadioBridge'][0][0]
+arch=data['BuckBridge'][0][0]
