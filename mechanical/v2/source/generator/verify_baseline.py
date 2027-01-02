@@ -23,6 +23,16 @@ for o in features:
  assert a.isValid() and len(a.Solids)==len(t.Solids),o.Name
  assert abs(a.Volume-t.Volume)<.001 and (a.BoundBox.Center-t.BoundBox.Center).Length<.0001,o.Name
  assert list(o.Palette)==[c for s,c in components[o.Name]],o.Name
+# Closed bay behind the front rail, then the deeper region above it.
+for probe in (b(-16.5,-53,180,32.5,106,41), b(-16.5,-53,182,37.5,106,39),
+              b(-21,-40,180,24,80,2.5)):
+ for wall in (doc.Crown,doc.Hatch):
+  assert probe.common(wall.Shape).Volume<.001,wall.Name
+# Provisional NHX body at the Rev E envelope center height, against the strap bridge.
+nhx=b(-16.5,-32.5,185,13,65,33)
+for obstacle in (doc.Crown,doc.Hatch,doc.PCMReserve,doc.PackBands):
+ assert nhx.common(obstacle.Shape).Volume<.001,obstacle.Name
+assert b(-16.5,-32.5,185,50,65,33).common(doc.Crown.Shape).Volume<.001
 for name in ('audit','service'):
  report=json.loads((out/(name+'.json')).read_text())
  assert report['solid_pairs']>0 and not report.get('interferences',report.get('overlaps',True))

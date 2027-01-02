@@ -164,7 +164,7 @@ vm_station=(-8,104)
 inlet_station=(29,165)
 for y,z in [inlet_station,(25.5,108),vm_station,(22,49),(-34,48)]:
  for yy in (y-3.4,y+3.4):cuts.append(b(-23,yy-.8,z-2,5,1.6,4))
-# Incorporate the Rev E end fences and taller pack envelope using the existing holder study.
+# Incorporate the flat-floor crown and Rev E pack envelope using the existing holder study.
 for i in range(2,10):add('CrownBolts',*orig['Crown'][i])
 for key,g,c in [('CrownStudy','Crown',cyan),('Hatch','Hatch',dark),('PackLimit','PackLimit','455467'),('LeftBand','PackBands',gold),('RightBand','PackBands',gold),('PCMReserve','PCMReserve','bd8caa')]:
  add(g,shift(bat.getObject(key).Shape,z=46),c)

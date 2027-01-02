@@ -23,11 +23,10 @@ def add(name, shape):
 
 
 # Increase the internal roof height locally for 38 mm tall packs and straps.
-# Preserve the rib pattern, threading stations, seam and hatch.
+# Flatten the five legacy ribs to the original floor, stopping at the cable port.
+# Leave the rear strap bridge intact and omit the former end fences.
 crown = source.CrownFrame.Shape.cut(box(-19, -40, 185, 30, 80, 3))
-for sign in (-1, 1):
-    # Fixed end fences. Fit separate spacers for shorter bodies.
-    crown = crown.fuse(box(-16, 39 if sign > 0 else -41, 153, 12, 2, 20))
+crown = crown.cut(box(-19, -40, 145, 24, 80, 3))
 assert len(crown.Solids) == 1
 add('CrownStudy', crown.removeSplitter())
 add('Hatch', source.BatteryFace.Shape)

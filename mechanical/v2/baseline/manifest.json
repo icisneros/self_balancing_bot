@@ -85,8 +85,8 @@
       136.0,
       48.0
     ],
-    "volume_mm3": 119667.492,
-    "volume_error_percent": 0.02237,
+    "volume_mm3": 117627.5,
+    "volume_error_percent": 0.02275,
     "passed": true
   },
   "../stl_files/10_battery_hatch.stl": {

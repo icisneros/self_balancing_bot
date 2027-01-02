@@ -25,7 +25,7 @@ def start(n,scale):
     txt(15,20,name,6.6,ink,True)
     txt(405,19,'V2   /   SELF-BALANCING ROBOT      •      '+code,3.6,teal,True,'end')
     for y in (26,268):line(8,y,412,y,grey,.32)
-    for x,s,t in [(15,'DESIGN BASIS','A1-E'),(87,'PROJECTION','As labelled'),(138,'UNITS','mm'),(181,'SCALE AT A3',scale),(248,'STATUS','Prototype   /   Nominal'),(319,'ISSUE','04'),(365,'SHEET',f'{n:02}   /   13')]:
+    for x,s,t in [(15,'DESIGN BASIS','A1-E'),(87,'PROJECTION','As labelled'),(138,'UNITS','mm'),(181,'SCALE AT A3',scale),(248,'STATUS','Prototype   /   Nominal'),(319,'ISSUE','05'),(365,'SHEET',f'{n:02}   /   13')]:
         if x!=15:line(x-6,268,x-6,289,faint,.2)
         txt(x,275,s,2.65,grey,True)
         txt(x,283,t,3.6,ink,True)
@@ -204,12 +204,12 @@ end(8)
 
 start(9,'AS SHOWN')
 detail('9F',135,92,1.5,'136','58','FRONT   /   3:2')
-detail('bay',333,102,1.75,'48','58','SECTION Y = 0   /   PACK SEATED   /   7:4',True)
+detail('bay',333,102,1.75,'48','58','SECTION Y = 0   /   PACK ENVELOPE   /   7:4',True)
 detail('9P',134,210,1.5,'136','48','TOP   /   3:2')
 block(183,'REV E   /   BARE PACK LIMIT',[
-    '20 × 77 × 38 in X, Y, Z. Seat at Z = 182.5.',
-    'X = −16.5 to 3.5. End fences at Y = ±39.',
-    'Use an inert pack. Check insulation and lead exits.'])
+    '20 × 77 × 38 in X, Y, Z. Base at Z = 182.5.',
+    'Flat floor Z = 180. Width 106. No end stops.',
+    'Fit foam around an inert pack. Keep leads clear.'])
 block(211,'RETENTION',['Two 12 wide straps at Y = ±10. Park both clear',
     'of the +X withdrawal path before removing the pack.'])
 block(234,'SUSPENSION',['Bar centers Y = ±32. Bar Ø7.5 at Z = 230.75.',

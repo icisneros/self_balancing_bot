@@ -22,6 +22,14 @@ Select a folder or part in the Model tree and press **Space** to hide or show it
 
 The tree organizes installed shapes for inspection. It has no motion constraints or parametric feature history.
 
+## Battery crown · drawing issue 05
+
+[09 Battery crown](../stl_files/09_battery_crown.stl) has a flat floor at Z 180. The two end stops and five 2.5 mm floor ribs have been removed. Keep the existing hatch and rear strap bridge. The assembly shows the Rev E pack envelope and illustrative straps. Foam is fitted at assembly.
+
+With the hatch closed, the walls span 106 mm along Y. The floor to roof height is 41 mm, increasing to 43 mm in the central relief. The rear strap bridge to hatch depth is 37.5 mm above the 2 mm front lip. A 106 × 41 × 32.5 mm box clears the shell behind that lip. The cable opening starts 19.5 mm forward of the bridge. Keep it clear when fitting foam.
+
+The [provisional NHX 2S](../../../electronics/v2/battery_options.md) body is 65 × 33 × 13 mm in Y, Z, X. Centered at Y 0 and Z 201.5 against the bridge, it leaves 20.5 mm at each end, 5 mm above and below and 24.5 mm to the hatch. The optional PCM reserve reduces the negative-Y gap to 9.5 mm. These are geometric gaps before straps, leads, padding and print tolerances. Use the two inner straps and fit foam around the actual wrapped body, leaving the lead exit clear.
+
 ## Motor bucket · drawing issue 04
 
 Use [01 motor tub](../stl_files/01_motor_tub.stl) and [04 middle frame](../stl_files/04_middle_frame.stl) from issue 04 together. The lower frame sockets now match the centered tongues. Reuse the issue 03 plates, [11 retainer](../stl_files/11_motor_retainer.stl) and hardware. [Compare the side profiles](../documentation/motor_bucket_fit.png).
@@ -40,7 +48,7 @@ With nominal Ø70 wheels on level ground, clearance under the tub and plates is 
 
 ## Compact revision
 
-The compact frame and cover shorten the middle module by 11 mm. Use 04 and 05 together. The crown parts are unchanged. The rocker and upper lid hardware sit 11 mm lower. The upper seam now sits at Z 177. The 106 × 13 cable passage includes a 7 mm approach below that seam. A 12 mm reduction would cross the AGM01 PCB by 0.34 mm. The chosen cut leaves 0.66 mm to the reserved approach.
+The compact frame and cover shorten the middle module by 11 mm. Use 04 and 05 together. The rocker and upper lid hardware sit 11 mm lower. The upper seam now sits at Z 177. The 106 × 13 cable passage includes a 7 mm approach below that seam. A 12 mm reduction would cross the AGM01 PCB by 0.34 mm. The chosen cut leaves 0.66 mm to the reserved approach.
 
 | Feature | Location looking into the open bay |
 |---|---|
@@ -76,7 +84,7 @@ Start with [ControlBay](samples/control_bay.stl), [RadioSeat](samples/radio_seat
 2. Remove the development board feet and both unused Adafruit servo headers. Keep the shield power jumper removed. Pre-thread the upper supply tie before fitting the K64F. Install the seven posts with their studs facing the rear. Fit the bare K64F with four screws before plugging in the AGM01. Check the real board revision against PCB 28163 E and the 2.6 Ethernet gap. The AGM01 is header-retained. Check retention with the door closed before impact trials.
 3. Fit the shield rotated 180°, VM up and motor exits toward the radio. Align the nearest hex flat to the former servo pads. The modeled washer is only 0.21 from copper, less than the radial screw play. Inspect both faces for residual solder and use insulated hardware where necessary. Reject side loading or conductive contact. Secure C1 in its cradle. Keep both VM entry lanes open.
 4. Seat the HC-05 pins up, fit 08 with two M3 × 12 screws, and catch both rear nuts. The 7 mm unplug test leaves 0.245 mm below U1 in projection. Check your housing length. Remove the regulator first if needed. Release the bridge forward. Fit U1, 06 and its tie. Strap the insulated fuse ends separately. The upper sleeve end has 6 mm to the crown. A trial Ø2.3 lead with two 4 mm centerline bends clears the passage in CAD. Verify actual supply lead radius, splice lengths and passage entry before trimming wires. Keep tie locks at the rear and solder joints free of wire strain. Verify plug removal and the side USB cable with power disconnected.
-5. Fasten the crown and use an inert pack for the fit trial. Thread two 12 mm straps at Y ±10. Use captured spacers for shorter packs. Keep the lead exit on the switch side. Confirm the hatch can open with the electronics door installed. Check the door seats without compressing the jumpers. Remove four cover screws for electronics service. Support loose nuts and washers.
+5. Fasten the crown and use an inert pack for the fit trial. Thread two 12 mm straps at Y ±10. Fit foam to prevent sliding and leave space under the pack for the straps. Keep the lead exit on the switch side. Confirm the hatch can open with the electronics door installed. Check the door seats without compressing the jumpers. Remove four cover screws for electronics service. Support loose nuts and washers.
 6. Check three complete removal cycles, printed gaps, strap security and load retention before powered use. Verify the physical switch, fuse, battery and power interfaces against the electronics Rev E requirements. CAD clearances do not establish electrical or fall safety.
 
 ## Hardware per robot

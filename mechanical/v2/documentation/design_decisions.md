@@ -14,7 +14,7 @@ Use the [assembly notes](../baseline/README.md) for dimensions, fasteners and in
 | Mount the radio pins up | The bridge moves the plugs clear of the motor exits. The unplug sweep leaves only 0.245 mm in projection below the regulator. Verify removal on the physical sample. |
 | Shorten the middle by 11 mm | The upper seam moves from Z 188 to Z 177. Another millimeter would intrude 0.34 mm into the reserved cable approach at the AGM01. Use the matched frame and cover. |
 | Move the fuse and regulator | The vertical fuse, lower regulator and shifted capacitor preserve the cable passage and terminal access. The regulator has four electrical holes, so a bridge and tie capture the edges. The connector envelope is a space reservation. Follow the [electrical plan](../../../electronics/v2/rev_e.md) for termination. |
-| Retain two inner battery straps | The Y ±10 mm stations fit short bodies better than the outer stations. End fences and captured spacers constrain sliding. Check the wrapped pack, lead exits, hatch and optional protection space together. |
+| Retain two inner battery straps | The Y ±10 mm stations fit short bodies better than the outer stations. Issue 05 removes the end fences and floor ribs. Fit foam to the wrapped pack and leave room for the straps underneath. Check the wrapped pack, lead exits, hatch and optional protection space together. |
 
 ## Manufacturing references
 
