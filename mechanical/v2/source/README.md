@@ -26,3 +26,20 @@ Inspect the new output and build log under `mechanical/dist/`. Rebuild checks it
 ## Naming
 
 Use lowercase snake_case for active filenames, preserve the native `.FCStd` extension and use `README.md` for directory entry points. Print files begin with a two-digit installation identifier. Keep revision identity in the design documentation and Git history. The archived files retain their original names to preserve drawing references and historical tooling.
+
+## A1-E illustrated assembly guide
+
+The [guide](../documentation/V2_Assembly.pdf) uses the installed shapes and palettes in the saved assembly. The existing common build command for `guide` targets historical Rev 13. For A1-E, run these commands in `mechanical/v2` using a Python environment with numpy, Pillow, reportlab and pypdf, plus macOS Arial, FreeCAD and a C++17 compiler.
+
+```sh
+D=$(mktemp -d)
+F=${FREECAD_ROOT:-/Applications/FreeCAD.app/Contents/Resources}
+c++ -O3 -std=c++17 ../common/drawing/studio.cpp -o "$D/studio"
+PYTHONPATH="$F/lib" FREECAD_USER_HOME="$D" QT_QPA_PLATFORM=offscreen \
+  "$F/bin/python" source/guide/meshes.py "$D/model.npz"
+python3 source/guide/views.py "$D"
+python3 -B source/guide/book.py "$D" "$D/V2_Assembly.pdf"
+echo "$D/V2_Assembly.pdf"
+```
+
+Edit guide/steps.py for wording and quantities. After changing a view, append the step numbers to the views.py command to redraw just those panels. Regenerate all views after CAD changes. The book checks inventory totals and page text. Check the images before replacing the published PDF. Exploded views show assembly order and direction. Offsets are illustrative and have not been tested as continuous insertion paths.
