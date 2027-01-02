@@ -4,9 +4,22 @@ import struct
 
 MAGIC = b"BCH1"
 FRAME = struct.Struct("<4s7I4f6hH2b2H")
+ACK_MAGIC = b"ACK2"
+ACK_FRAME = struct.Struct("<4sIHBBH")
 COUNTS_PER_TURN = 48 * 34.014
 POSE, FRESH, JOG, SHIELD, DRIVE_FAULT, UPRIGHT, LEFT_POS, RIGHT_POS = (1 << n for n in range(8))
 MAX_DUTY = 30
+ACK_CAPABLE = 1 << 8
+ACK_RESULTS = {
+    1: ("Accepted", ""), 2: ("Stopped", ""),
+    3: ("Firmware rejected", "Jog output is disabled."),
+    4: ("Firmware rejected", "Invalid motor or duty."),
+    5: ("Firmware rejected", "A jog or cooldown is in progress."),
+    6: ("Firmware rejected", "The request timestamp expired."),
+    7: ("Firmware rejected", "IMU feedback is stale or faulted."),
+    8: ("Firmware rejected", "The robot is outside the upright limit."),
+    9: ("Shield fault", "The controller could not confirm the drive state."),
+}
 
 
 def checksum(data):
@@ -21,8 +34,11 @@ def signed32(value):
     return ((value + 2**31) % 2**32) - 2**31
 
 
-def command(stamp, motors, duty):
-    data = struct.pack("<4sIBb", b"JOG1", stamp, motors, duty)
+def command(stamp, motors, duty, request_id=None):
+    if request_id is None:
+        data = struct.pack("<4sIBb", b"JOG1", stamp, motors, duty)
+    else:
+        data = struct.pack("<4sIHBb", b"JOG2", stamp, request_id, motors, duty)
     return data + struct.pack("<H", checksum(data))
 
 
@@ -34,21 +50,27 @@ class Decoder:
     def feed(self, data):
         self.buffer.extend(data)
         while self.buffer:
-            start = self.buffer.find(MAGIC)
-            if start < 0:
+            markers = [(self.buffer.find(magic), layout) for magic, layout in
+                       ((MAGIC, FRAME), (ACK_MAGIC, ACK_FRAME))]
+            matches = [(start, layout) for start, layout in markers if start >= 0]
+            if not matches:
                 del self.buffer[:-3]
                 break
+            start, layout = min(matches)
             del self.buffer[:start]
-            if len(self.buffer) < FRAME.size:
+            if len(self.buffer) < layout.size:
                 break
-            fields = FRAME.unpack_from(self.buffer)
-            q = fields[8:12]
-            if (checksum(self.buffer[:FRAME.size - 2]) != fields[-1] or
-                    not .99 < sum(x*x for x in q) < 1.01):
+            fields = layout.unpack_from(self.buffer)
+            if (checksum(self.buffer[:layout.size - 2]) != fields[-1]
+                    or (layout is FRAME and not .99 < sum(x*x for x in fields[8:12]) < 1.01)):
                 self.bad_frames += 1
                 del self.buffer[0]
                 continue
-            del self.buffer[:FRAME.size]
+            del self.buffer[:layout.size]
+            if layout is ACK_FRAME:
+                yield {"ms": fields[1], "ack": fields[2], "result": fields[3]}
+                continue
+            q = fields[8:12]
             flags = fields[18]
             yield {
                 "ms": fields[1], "counts": [signed32(c) for c in fields[2:4]],

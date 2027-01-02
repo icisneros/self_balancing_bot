@@ -5,15 +5,17 @@ import csv
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
+from itertools import takewhile
 import json
 import mimetypes
 from pathlib import Path
 import secrets
 from threading import Lock, Thread
 import time
+from urllib.parse import parse_qs, urlsplit
 
-from protocol import (COUNTS_PER_TURN, DRIVE_FAULT, FRESH, JOG, MAX_DUTY, POSE, SHIELD,
-                      UPRIGHT, Decoder, command, demo_sample, signed32)
+from protocol import (ACK_CAPABLE, ACK_RESULTS, COUNTS_PER_TURN, DRIVE_FAULT, FRESH, JOG,
+                      MAX_DUTY, POSE, SHIELD, UPRIGHT, Decoder, command, demo_sample, signed32)
 
 HERE = Path(__file__).resolve().parent
 FRESH_SECONDS = .25
@@ -45,6 +47,11 @@ class Bench:
         self.error = None
         self.decoder = Decoder()
         self.history = deque(maxlen=3000)
+        self.trace = deque(maxlen=1000)
+        self.trace_seq = 0
+        self.trace_session = secrets.token_hex(8)
+        self.pending = {}
+        self.request_id = 0
         self.speed_window = deque(maxlen=32)
         self.latest = None
         self.received = 0
@@ -58,6 +65,8 @@ class Bench:
         self.latest = None
         self.received = 0
         self.history.clear()
+        self.trace.clear()
+        self.pending.clear()
         self.speed_window.clear()
         self.travel = [0, 0]
         self.last_jog = float("-inf")
@@ -99,12 +108,35 @@ class Bench:
             finally:
                 link.close()
 
-    def publish(self, sample, now):
+    def append_trace(self, kind, now, **fields):
+        self.trace_seq += 1
+        self.trace.append(dict(seq=self.trace_seq, kind=kind, t=round(now * 1000), **fields))
+
+    def acknowledge(self, packet, now):
+        request = self.pending.pop(packet["ack"], None)
+        if request is not None:
+            sent, motors, duty = request
+            label, reason = ACK_RESULTS.get(packet["result"], ("Unknown reply", ""))
+            self.append_trace("event", max(sent, now), label=label, detail=reason, request=packet["ack"],
+                              motors=motors, duty=duty, device_ms=packet["ms"])
+
+    def expire_requests(self, now):
+        for request, (sent, motors, duty) in list(self.pending.items()):
+            if now - sent >= .75:
+                del self.pending[request]
+                self.append_trace("event", now, label="No reply", detail="No acknowledgement received.",
+                                  request=request, motors=motors, duty=duty)
+
+    def publish(self, sample, now, trace_time=None):
         if self.latest is not None and sample["ms"] < self.latest["ms"]:
             self.reset_stream()
+        when = now if trace_time is None else trace_time
         if self.latest is not None:
             self.travel = [total + signed32(curr - prev) for total, curr, prev in
                            zip(self.travel, sample["counts"], self.latest["counts"])]
+            if any(self.latest["applied"]) and not any(sample["applied"]):
+                self.append_trace("event", when, label="Output cleared",
+                                  detail="Both reported duties returned to zero.", motors=0, duty=0)
         else:
             self.travel = list(sample["counts"])
         sample["turn_counts"] = [sign*count for sign, count in zip(sample["signs"], self.travel)]
@@ -119,6 +151,7 @@ class Bench:
         self.latest = sample
         self.received = now
         self.history.append(sample)
+        self.append_trace("sample", when, sample=sample)
 
     def read(self):
         while True:
@@ -149,18 +182,33 @@ class Bench:
                 continue
             with self.lock:
                 if link is self.serial:
-                    for sample in self.decoder.feed(data):
-                        self.publish(sample, time.monotonic())
+                    packets = list(self.decoder.feed(data))
+                    now = time.monotonic()
+                    for packet in packets:
+                        # Preserve device spacing within one serial read. Clock resets
+                        # and delayed packets are bounded to this receive window.
+                        delay = max(0, min(.25, (packets[-1]["ms"] - packet["ms"]) / 1000))
+                        if "ack" in packet:
+                            self.acknowledge(packet, now - delay)
+                        else:
+                            self.publish(packet, now, now - delay)
 
-    def state(self):
+    def state(self, after=None):
         with self.lock:
-            age = time.monotonic() - self.received
-            return {"source": self.source, "port": self.port, "revision": self.revision,
+            now = time.monotonic()
+            age = now - self.received
+            state = {"source": self.source, "port": self.port, "revision": self.revision,
                     "connected": self.serial is not None, "error": self.error,
                     "age_ms": round(age*1000) if self.latest is not None else None,
                     "host_jog": self.allow_jog or self.source == "demo",
                     "bad_frames": self.decoder.bad_frames if self.source == "usb" else 0,
                     "sample": self.latest}
+            if after is not None:
+                self.expire_requests(now)
+                recent = takewhile(lambda item: item["seq"] > after, reversed(self.trace))
+                state["trace"] = {"session": self.trace_session, "cursor": self.trace_seq,
+                                  "now": round(now * 1000), "records": list(reversed(list(recent)))}
+            return state
 
     def motor(self, motors, duty):
         if type(motors) is not int or type(duty) is not int or not (
@@ -168,25 +216,47 @@ class Bench:
             raise ValueError("Select a motor and 1–30% PWM duty.")
         with self.lock:
             now = time.monotonic()
-            if motors and now - self.last_jog < .65:
-                raise ValueError("Wait for the current jog and cooldown to finish.")
-            if self.source == "demo":
-                self.demo_drive = [duty if motors & (1 << side) else 0 for side in range(2)]
-            else:
-                if self.serial is None or not self.allow_jog:
-                    raise ValueError("USB jog output is disabled.")
-                sample = self.latest
-                if motors and (sample is None or now - self.received >= FRESH_SECONDS
-                               or sample["flags"] & REQUIRED_JOG_FLAGS != REQUIRED_JOG_FLAGS
-                               or sample["flags"] & DRIVE_FAULT or sample["imu_errors"]):
-                    raise ValueError("The controller is stale, tilted, faulted or still calibrating.")
-                try:
-                    self.serial.write(command(sample["ms"] if sample else 0, motors, duty))
-                except OSError as exc:
-                    self.disconnect()
-                    self.error = "USB command write failed."
-                    raise ValueError(self.error) from exc
+            self.request_id = self.request_id % 65535 + 1
+            fields = dict(request=self.request_id, motors=motors, duty=duty)
+            self.append_trace("event", now, label="Jog requested" if motors else "Stop requested",
+                              detail="", **fields)
+            try:
+                if motors and now - self.last_jog < .65:
+                    raise ValueError("Wait for the current jog and cooldown to finish.")
+                if self.source == "demo":
+                    self.demo_drive = [duty if motors & (1 << side) else 0 for side in range(2)]
+                    self.append_trace("event", now, label="Accepted" if motors else "Stopped",
+                                      detail="Demo response.", **fields)
+                else:
+                    self.send_motor(now, motors, duty, fields)
+            except ValueError as exc:
+                self.append_trace("event", time.monotonic(), label="Bridge rejected",
+                                  detail=str(exc), **fields)
+                raise
             self.last_jog = now
+
+    def send_motor(self, now, motors, duty, fields):
+        if self.serial is None or not self.allow_jog:
+            raise ValueError("USB jog output is disabled.")
+        sample = self.latest
+        if motors and (sample is None or now - self.received >= FRESH_SECONDS
+                       or sample["flags"] & REQUIRED_JOG_FLAGS != REQUIRED_JOG_FLAGS
+                       or sample["flags"] & DRIVE_FAULT or sample["imu_errors"]):
+            raise ValueError("The controller is stale, tilted, faulted or still calibrating.")
+        supported = sample is not None and sample["flags"] & ACK_CAPABLE
+        request = fields["request"]
+        try:
+            self.serial.write(command(sample["ms"] if sample else 0, motors, duty,
+                                      request if supported else None))
+        except OSError as exc:
+            self.disconnect()
+            self.error = "USB command write failed."
+            raise ValueError(self.error) from exc
+        if supported:
+            self.pending[request] = (now, motors, duty)
+        else:
+            self.append_trace("event", now, label="Sent",
+                              detail="This firmware does not report command acknowledgements.", **fields)
 
     def capture(self):
         with self.lock:
@@ -232,8 +302,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.FORBIDDEN)
             return
         bench = self.server.bench
-        if self.path == "/api/state":
-            self.json(bench.state())
+        url = urlsplit(self.path)
+        if url.path == "/api/state":
+            query = parse_qs(url.query)
+            try:
+                after = int(query["after"][0]) if "after" in query else None
+            except ValueError:
+                self.send_error(HTTPStatus.BAD_REQUEST)
+                return
+            self.json(bench.state(after))
             return
         if self.path == "/api/ports":
             self.json({"ports": ports(), "token": self.server.token})
@@ -245,6 +322,7 @@ class Handler(BaseHTTPRequestHandler):
         files = {
             "/": HERE / "web/index.html", "/app.js": HERE / "web/app.js",
             "/scene.js": HERE / "web/scene.js", "/style.css": HERE / "web/style.css",
+            "/timeline.js": HERE / "web/timeline.js", "/verify.js": HERE / "web/verify.js",
             "/assembly.glb": HERE / ".build/assembly.glb",
             "/three/build/three.module.js": three / "build/three.module.js",
             "/three/build/three.core.js": three / "build/three.core.js",

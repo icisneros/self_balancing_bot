@@ -23,7 +23,11 @@ typedef uint32_t u32;
 
 enum {
     POSE = 1, FRESH = 2, JOG_ENABLED = 4, SHIELD = 8, DRIVE_FAULT = 16,
-    UPRIGHT = 32, LEFT_POSITIVE = 64, RIGHT_POSITIVE = 128,
+    UPRIGHT = 32, LEFT_POSITIVE = 64, RIGHT_POSITIVE = 128, ACK_CAPABLE = 256,
+};
+
+enum {
+    ACCEPTED = 1, STOPPED, DISABLED, INVALID, BUSY, EXPIRED, IMU_FAULT, TILTED, SHIELD_FAULT,
 };
 
 typedef struct {
@@ -37,7 +41,18 @@ typedef struct {
 _Static_assert(sizeof(Telemetry) == 68 && offsetof(Telemetry, check) == 66,
                "Telemetry layout changed");
 
+typedef struct {
+    u32 magic, ms;
+    uint16_t id;
+    u8 result, reserved;
+    uint16_t check;
+} Ack;
+enum { ACK_BYTES = 14, ACK_QUEUE_SIZE = 4 };
+_Static_assert(offsetof(Ack, check) == ACK_BYTES - 2, "Acknowledgement layout changed");
+
 static Telemetry sample;
+static Ack acknowledgements[ACK_QUEUE_SIZE];
+static unsigned ack_head, ack_count, ack_sent;
 static unsigned wheel[2][4];
 static u32 last_poll, max_gap, last_accel, last_gyro, last_pose;
 static u32 jog_started, stopped, retry_stop, now_ms;
@@ -46,7 +61,7 @@ static Vec bias_sum, bias;
 static int jog_enabled, shield_ready, drive_fault, moving;
 static int8_t applied[2];
 static int uart_ready, tx_remaining, rx_length;
-static u8 command[12];
+static u8 command[14];
 static int command_ready;
 
 static unsigned checksum(const u8 *data, unsigned length) {
@@ -71,19 +86,29 @@ static void poll_inputs(void) {
         if (status & 15) {
             rx_length = command_ready = 0;
         } else if ((status & 32) && !command_ready) {
-            static const u8 magic[] = {'J', 'O', 'G', '1'};
-            if (rx_length < 4 && byte != magic[rx_length]) {
+            static const u8 prefix[] = {'J', 'O', 'G'};
+            if ((rx_length < 3 && byte != prefix[rx_length])
+                || (rx_length == 3 && byte != '1' && byte != '2')) {
                 rx_length = byte == 'J' ? 1 : 0;
                 command[0] = 'J';
             } else {
                 command[rx_length++] = byte;
-                command_ready = rx_length == sizeof(command);
+                command_ready = rx_length == (command[3] == '2' ? 14 : 12);
             }
         }
     }
-    if ((status & 0x80) && tx_remaining) {
-        UART[7] = ((const u8 *)&sample)[sizeof(sample) - tx_remaining];
-        tx_remaining--;
+    if (status & 0x80) {
+        if (tx_remaining) {
+            UART[7] = ((const u8 *)&sample)[sizeof(sample) - tx_remaining];
+            tx_remaining--;
+        } else if (ack_count) {
+            UART[7] = ((const u8 *)&acknowledgements[ack_head])[ack_sent++];
+            if (ack_sent == ACK_BYTES) {
+                ack_sent = 0;
+                ack_head = (ack_head + 1) % ACK_QUEUE_SIZE;
+                ack_count--;
+            }
+        }
     }
 }
 
@@ -219,32 +244,47 @@ static void run_jog(unsigned motors, int percent) {
     }
 }
 
-static void service_drive(void) {
-    if (!jog_enabled || !shield_ready) {
-        command_ready = rx_length = 0;
-        return;
+static u8 execute_command(unsigned motors, int percent, u32 age) {
+    if (!jog_enabled) return DISABLED;
+    if (!shield_ready) return SHIELD_FAULT;
+    if (!motors && !percent) {
+        stop_drive();
+        return drive_fault ? SHIELD_FAULT : STOPPED;
     }
-    if ((moving && (now_ms-jog_started >= JOG_MS || !fresh() || !upright() || sample.imu_errors))
-        || (drive_fault && now_ms-retry_stop >= 100)) stop_drive();
+    if (motors < 1 || motors > 3 || !percent || percent < -MAX_DUTY || percent > MAX_DUTY)
+        return INVALID;
+    if (drive_fault) return SHIELD_FAULT;
+    if (moving || now_ms-stopped < COOLDOWN_MS) return BUSY;
+    if (age > 250) return EXPIRED;
+    if (!fresh() || sample.imu_errors || bias_count != 100) return IMU_FAULT;
+    if (!upright()) return TILTED;
+    run_jog(motors, percent);
+    return drive_fault ? SHIELD_FAULT : ACCEPTED;
+}
+
+static void service_drive(void) {
+    if (jog_enabled && shield_ready &&
+        ((moving && (now_ms-jog_started >= JOG_MS || !fresh() || !upright() || sample.imu_errors))
+         || (drive_fault && now_ms-retry_stop >= 100))) stop_drive();
     if (!command_ready) return;
 
-    unsigned valid = checksum(command, 10) == (unsigned)(command[10] | command[11]<<8);
-    u32 stamp = (u32)command[4] | (u32)command[5]<<8 | (u32)command[6]<<16 | (u32)command[7]<<24;
-    unsigned motors = command[8];
-    int percent = (int8_t)command[9];
-    if (valid && !motors && !percent) {
-        stop_drive();
-    } else if (valid && motors >= 1 && motors <= 3 && percent &&
-               percent >= -MAX_DUTY && percent <= MAX_DUTY &&
-               !drive_fault && !moving && now_ms-stopped >= COOLDOWN_MS &&
-               now_ms-stamp <= 250 && fresh() && upright() && !sample.imu_errors) {
-        run_jog(motors, percent);
+    int version2 = command[3] == '2';
+    unsigned payload = version2 ? 12 : 10;
+    if (checksum(command, payload) == (unsigned)(command[payload] | command[payload + 1]<<8)) {
+        u32 stamp = (u32)command[4] | (u32)command[5]<<8 | (u32)command[6]<<16 | (u32)command[7]<<24;
+        u8 result = execute_command(command[payload - 2], (int8_t)command[payload - 1], now_ms - stamp);
+        if (version2 && ack_count < ACK_QUEUE_SIZE) {
+            Ack *ack = &acknowledgements[(ack_head + ack_count) % ACK_QUEUE_SIZE];
+            *ack = (Ack){0x324b4341, now_ms, command[8] | command[9]<<8, result, 0, 0}; // "ACK2"
+            ack->check = checksum((const u8 *)ack, offsetof(Ack, check));
+            ack_count++;
+        }
     }
     command_ready = rx_length = 0;
 }
 
 static void send_sample(void) {
-    if (tx_remaining) return;
+    if (tx_remaining || ack_count) return;
     sample.ms = now_ms;
     sample.max_gap = max_gap;
 
@@ -253,7 +293,7 @@ static void send_sample(void) {
         sample.invalid[i] = wheel[i][3];
         sample.applied[i] = applied[i];
     }
-    sample.flags = (bias_count == 100 ? POSE : 0) | (fresh() ? FRESH : 0)
+    sample.flags = ACK_CAPABLE | (bias_count == 100 ? POSE : 0) | (fresh() ? FRESH : 0)
         | (jog_enabled ? JOG_ENABLED : 0) | (shield_ready ? SHIELD : 0)
         | (drive_fault ? DRIVE_FAULT : 0) | (upright() ? UPRIGHT : 0)
         | (LEFT_ENCODER_SIGN > 0 ? LEFT_POSITIVE : 0)

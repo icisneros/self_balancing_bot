@@ -1,4 +1,6 @@
 import { createScene } from "./scene.js";
+import { createTimeline } from "./timeline.js";
+import { createGuide } from "./verify.js";
 
 const $ = id => document.getElementById(id);
 const POSE = 1, FRESH = 2, JOG = 4, SHIELD = 8, FAULT = 16, UPRIGHT = 32;
@@ -19,6 +21,8 @@ let state;
 let lastUpdate = 0;
 let previousMs = null;
 let revision = null;
+let traceSession = null;
+let cursor = 0;
 let heading = 0;
 let wheelZero = [0, 0];
 let wheelSnap = true;
@@ -28,6 +32,8 @@ let sending = false;
 let busyUntil = 0;
 let notice = "";
 let noticeUntil = 0;
+const timeline = createTimeline();
+const guide = createGuide(() => applyMotorState());
 
 function euler([x, y, z, w]) {
   return [
@@ -93,7 +99,7 @@ function fresh() {
 }
 
 function jogReady() {
-  return token && fresh() && state.host_jog && (state.sample.flags & READY) === READY &&
+  return !guide.capturing() && token && fresh() && state.host_jog && (state.sample.flags & READY) === READY &&
     !(state.sample.flags & FAULT) && !state.sample.imu_errors;
 }
 
@@ -242,17 +248,26 @@ function resetReference() {
 
 async function poll() {
   try {
-    state = await get("/api/state");
+    state = await get("/api/state?after=" + cursor);
     lastUpdate = performance.now();
-    if (state.revision !== revision) {
+    if (state.revision !== revision || state.trace.session !== traceSession) {
       revision = state.revision;
+      traceSession = state.trace.session;
       resetReference();
+      timeline.reset();
+      guide.reset();
       refreshPorts(state.port || "").catch(() => {});
     }
+    cursor = state.trace.cursor;
+    timeline.update(state.trace);
+    guide.update(state, state.trace.records.filter(entry => entry.kind === "sample").map(entry => entry.sample),
+      Boolean(fresh()), armed || sending);
   } catch {
     state = null;
     revision = null;
+    cursor = 0;
     armed = false;
+    guide.update(null, [], false, false);
   }
   render();
   setTimeout(poll, 38);
@@ -323,6 +338,7 @@ $("arm").addEventListener("click", () => {
     noticeUntil = 0;
     applyMotorState();
   }
+  guide.update(state, [], Boolean(fresh()), armed || sending);
 });
 
 async function jog(direction) {
@@ -334,6 +350,7 @@ async function jog(direction) {
   busyUntil = performance.now() + 700;
   showNotice("Sending jog…");
   applyMotorState();
+  guide.update(state, [], Boolean(fresh()), true);
   try {
     await post("/api/motor", { motors: Number($("motors").value), duty: direction*duty });
     noticeUntil = 0;
@@ -350,6 +367,7 @@ function stop() {
   armed = false;
   busyUntil = performance.now() + 700;
   applyMotorState();
+  guide.update(state, [], Boolean(fresh()), false);
   post("/api/motor", { motors: 0, duty: 0 }, true).catch(error => showNotice(error.message));
 }
 $("reverse").addEventListener("click", () => jog(-1));

@@ -29,7 +29,11 @@
   <main>
     <div class="intro">
       <div><h1>Motion verification</h1><p>Compare the robot’s physical movement with its firmware reference frame.</p></div>
-      <a class="button export" href="/api/capture"><span aria-hidden="true">↓</span> Export CSV</a>
+      <div class="dashboard-links">
+        <a href="#timeline">Timeline</a>
+        <a href="#verify">Verify</a>
+        <a class="button export" href="/api/capture"><span aria-hidden="true">↓</span> Export CSV</a>
+      </div>
     </div>
 
     <div class="dashboard">
@@ -88,6 +92,53 @@
         </section>
       </aside>
     </div>
+
+    <section id="timeline" class="card bench-section" aria-labelledby="timeline-title">
+      <div class="card-head section-head">
+        <div><h2 id="timeline-title">Command &amp; response</h2><p>Compare jog requests, reported output, and wheel motion on one clock.</p></div>
+        <label class="timeline-window">Window <select id="timeline-window"><option value="5000">5 s</option><option value="12000" selected>12 s</option></select></label>
+      </div>
+      <div class="timeline-layout">
+        <div class="timeline-chart">
+          <div class="timeline-legend">
+            <span><i class="trace-left"></i>M1 · Left</span><span><i class="trace-right"></i>M2 · Right</span>
+            <span><i class="trace-request"></i>Requested</span><span><i></i>Reported</span>
+          </div>
+          <canvas id="drive-chart" role="img" aria-label="Synchronized requested and reported duty, wheel RPM, and encoder travel"></canvas>
+          <p id="drive-values" class="drive-values">Waiting for telemetry</p>
+        </div>
+        <div class="timeline-events">
+          <h3>Command events</h3>
+          <p id="event-empty">Jog or stop a motor to see its command and response here.</p>
+          <ol id="event-list" aria-label="Recent command events"></ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="verify" class="card bench-section" aria-labelledby="verify-title">
+      <div class="card-head section-head">
+        <div><h2 id="verify-title">Frame &amp; polarity checks</h2><p>Compare known hand motions with reported axes and wheel signs. Keep drive power off.</p></div>
+        <button id="reset-checks" type="button" class="text-button">Reset checks</button>
+      </div>
+      <div class="verify-layout">
+        <div id="check-steps" class="check-steps" aria-label="Verification steps"></div>
+        <div class="check-work">
+          <div class="check-heading"><h3 id="check-title">Upright reference</h3><span id="check-status" class="check-badge">Ready</span></div>
+          <p id="check-instructions"></p>
+          <div id="check-result" class="check-result" role="status"></div>
+          <div class="check-actions">
+            <button id="check-action" class="check-primary" type="button" disabled>Capture reference</button>
+            <button id="check-cancel" type="button" hidden>Cancel capture</button>
+            <button id="check-next" type="button" hidden>Next check →</button>
+          </div>
+        </div>
+        <div class="check-preview">
+          <h3>Firmware preview</h3>
+          <p id="frame-preview-note">Complete the checks to preview settings for frames.h.</p>
+          <pre id="frame-preview" hidden></pre>
+        </div>
+      </div>
+    </section>
 
     <section class="card diagnostics" aria-label="Raw telemetry">
       <div class="card-head"><h2>Raw telemetry</h2><span class="diag-transport" id="sample-status">Waiting for frames</span></div>

@@ -72,6 +72,17 @@ changes the display yaw origin while preserving tilt. **Zero wheels** sets
 the display count and wheel angle origin. Both leave captured values and
 firmware calibration intact.
 
+Use **Verify** to run the upright, forward tilt, right tilt, left yaw, M1
+and M2 checks in order or individually. Keep drive power off and the robot
+still for each baseline. Start capture before moving, then hold the final
+pose or wheel position before selecting **Evaluate motion**. The checks
+report the observed axes and signs and flag mixed motion, dropped telemetry,
+unexpected wheel activity and invalid encoder transitions. **Firmware
+preview** shows candidate entries for `frames.h` when the observations
+support a consistent signed axis permutation or encoder polarity. Review the
+entries before making any firmware changes. **Simulate step** runs the same
+checks against synthetic input in demo mode.
+
 1. With the wheels lifted and VM off, tip the real chassis forward and right
    separately. Check the 3D pose, pitch and roll signs, and raw gyro axes.
    Rotate the chassis left to check yaw. Look at raw acceleration on known
@@ -123,6 +134,16 @@ telemetry goes stale or the tab is hidden. The motor time limit runs on the
 target if USB drops out. This is a RAM bench image with the K64 watchdog
 disabled, as in the existing probe.
 
+**Timeline** aligns the requested PWM pulse, firmware-reported duty, signed
+RPM, and encoder travel with jog, acknowledgement, rejection, and stop
+markers. The time axis uses the bridge's monotonic receive clock and
+preserves device sample spacing within each serial read. Encoder travel is
+relative to the first displayed sample. Duty is a controller report rather
+than a measurement of motor voltage. Use a 5 s window to inspect a single
+jog or 12 s to compare several. Older firmware still streams telemetry and
+accepts the original commands. Rebuild and load the bench image to get
+explicit firmware command results.
+
 ## Wire format
 
 Little-endian telemetry starts with `BCH1` and uses
@@ -133,3 +154,9 @@ counts, maximum poll gap in cycles and IMU errors. The remaining fields are
 M1/M2 duty, a reserved field and Fletcher-16. The 12-byte host command
 starts with `JOG1`, then the latest device timestamp, a motor bitmask,
 signed duty and Fletcher-16. Mask and duty both zero request stop.
+
+Telemetry flag bit 8 advertises command acknowledgements. A capable bridge
+sends a 14-byte `JOG2` command with a 16-bit request ID between the timestamp
+and motor mask. The firmware replies with a 14-byte `ACK2` packet containing
+device uptime, the echoed request ID, an 8-bit result, an 8-bit reserved field
+and Fletcher-16. Result codes are listed in [protocol.py](protocol.py).
